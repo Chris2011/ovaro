@@ -1,0 +1,32 @@
+{
+  "workload": {
+    "name": "Auslastung",
+    "description": "Wer wie viel zu tun hat, Tag für Tag, gemessen an der Kapazität – und Ausgleich per Ziehen von Aufgaben.",
+    "subtitle": "Erkenne Überlastung und verschiebe Arbeit, bevor es wehtut.",
+    "scope": "Einbezogene Arbeit",
+    "allWork": "Alle Projekte",
+    "portfolio": "Portfolio",
+    "measure": "Aufwand messen in",
+    "measures": { "count": "Anzahl Aufgaben", "hours": "Geschätzte Stunden" },
+    "units": { "tasks": "Aufgaben" },
+    "zoom": "Zoom",
+    "days": "Tage",
+    "weeks": "Wochen",
+    "earlier": "Früher",
+    "today": "Heute",
+    "later": "Später",
+    "person": "Person",
+    "showTasks": "Aufgaben von {name} zeigen",
+    "hideTasks": "Aufgaben von {name} ausblenden",
+    "capacity": "Kapazität (Stunden pro Woche)",
+    "noTasksInView": "Keine Aufgaben mit Terminen in diesem Zeitraum.",
+    "hint": "Der Aufwand verteilt sich gleichmäßig auf die Arbeitstage von Start bis Fälligkeit. Zieh eine Aufgabe zu einer anderen Person oder einem anderen Tag, um sie zu verschieben; die gestrichelte Linie ist die Kapazität.",
+    "over": "über der Kapazität",
+    "noTasks": "Keine Aufgaben.",
+    "settingsOf": "Kapazität und Urlaub von {name}",
+    "vacation": "Urlaub",
+    "vacationFrom": "Urlaub ab",
+    "vacationTo": "Urlaub bis",
+    "clearVacation": "Urlaub entfernen"
+  }
+}

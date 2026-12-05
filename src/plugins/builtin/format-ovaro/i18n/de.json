@@ -1,0 +1,11 @@
+{
+  "format-ovaro": {
+    "name": "Sicherung (.ovaro)",
+    "description": "Den ganzen Arbeitsbereich als eine Datei herunterladen und als neuen Arbeitsbereich wiederherstellen.",
+    "format": "Ovaro-Sicherung",
+    "title": "Sichern & wiederherstellen",
+    "hint": "Eine Sicherung enthält den ganzen Arbeitsbereich. Beim Wiederherstellen entsteht ein neuer Arbeitsbereich – nichts wird überschrieben.",
+    "download": "Sicherung herunterladen",
+    "restore": "Aus Sicherung wiederherstellen"
+  }
+}

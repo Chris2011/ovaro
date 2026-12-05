@@ -1,0 +1,73 @@
+{
+  "time-tracking": {
+    "name": "Time tracking",
+    "description": "Estimates, a timer and time entries on tasks, weekly timesheets, and budgets and rates per project.",
+    "subtitle": "Where the time went – and how much is left.",
+    "title": "Time tracking",
+    "start": "Start timer",
+    "stop": "Stop",
+    "estimate": "Estimate",
+    "spent": "Time spent",
+    "spentOfEstimate": "Time spent of the estimate",
+    "duration": "Duration",
+    "durationPlaceholder": "e.g. 1:30 or 45m",
+    "date": "Date",
+    "note": "Note",
+    "log": "Log time",
+    "deleteEntry": "Delete time entry",
+    "badDuration": "Enter a duration like 1:30, 1.5 or 45m.",
+    "timesheet": "Timesheet",
+    "budgets": "Budgets & rates",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "weekOf": "Week of {date}",
+    "submitted": "Submitted",
+    "submit": "Submit week",
+    "reopen": "Reopen week",
+    "addRow": "Add task …",
+    "task": "Task",
+    "total": "Total",
+    "emptyWeek": "No time logged this week. Add a task to start.",
+    "timesheetHint": "Hours per day; you can also type 1:30 or 45m. Changes update your time entries.",
+    "project": "Project",
+    "budgetHours": "Budget (hours)",
+    "rate": "Hourly rate",
+    "spentVsBudget": "Spent / budget",
+    "cost": "Cost / budget",
+    "budgetOf": "Budget hours of {name}",
+    "rateOf": "Hourly rate of {name}",
+    "spentOf": "Time spent on {name}",
+    "budgetHint": "Time spent counts every time entry on the project's tasks and subtasks. Budgets and rates are kept on this device.",
+    "commands": {
+      "add": "Log time",
+      "update": "Change time entry",
+      "delete": "Delete time entry",
+      "submit": "Hand in a timesheet",
+      "reopen": "Take a timesheet back",
+      "decide": "Approve or send back a timesheet"
+    },
+    "approvals": "Approvals",
+    "approvalsHint": "Timesheets handed in by the team. Approve one, or send it back with a note – then it opens again.",
+    "approve": "Approve",
+    "reject": "Send back",
+    "rejectNote": "Why does it go back?",
+    "noApprovals": "Nothing to approve.",
+    "hoursOf": "{name} · week of {date} · {hours} h",
+    "status": {
+      "submitted": "Handed in",
+      "approved": "Approved",
+      "rejected": "Sent back"
+    }
+  },
+  "errors": {
+    "time-tracking": {
+      "notFound": "This time entry does not exist.",
+      "badMinutes": "Minutes must be between 1 and 1440.",
+      "badDate": "Dates look like YYYY-MM-DD.",
+      "noTask": "Task not found.",
+      "locked": "This week is handed in. Take it back first.",
+      "approved": "This week is approved and stays as it is.",
+      "notSubmitted": "This week is not handed in."
+    }
+  }
+}

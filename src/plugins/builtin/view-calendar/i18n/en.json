@@ -1,0 +1,25 @@
+{
+  "view-calendar": {
+    "name": "Calendar view",
+    "description": "Tasks on their due dates in a month or week calendar – drag them to reschedule.",
+    "today": "Today",
+    "previous": "Previous",
+    "next": "Next",
+    "mode": "Calendar range",
+    "month": "Month",
+    "week": "Week",
+    "colorBy": "Colour by",
+    "colorByProject": "Project colour",
+    "weekends": "Weekends",
+    "showCompleted": "Completed tasks",
+    "unscheduled": "Unscheduled",
+    "unscheduledHint": "Drag a task onto a day to give it a due date.",
+    "noUnscheduled": "Every task has a due date.",
+    "closeUnscheduled": "Close unscheduled tasks",
+    "addOn": "Add a task on {date}",
+    "newTaskName": "New task name",
+    "untitled": "Untitled task",
+    "chipHint": "{name} – drag to another day or press Alt + arrow keys",
+    "keyboardHint": "Tip: focus a task and press Alt + arrow keys to move it by a day or a week."
+  }
+}

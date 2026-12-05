@@ -1,0 +1,95 @@
+{
+  "guide": {
+    "name": "Ovi",
+    "description": "Ovi, dein Guide: bemerkt, was helfen könnte, erklärt die Seite, gibt ein Tagesbriefing und beantwortet Fragen.",
+    "open": "Ovi – dein Guide",
+    "toggle": "Ovi ein- oder ausblenden",
+    "close": "Schließen",
+    "back": "Zurück",
+    "hello": "Hallo, ich bin Ovi! Klick mich jederzeit an – ich erkläre diese Seite, sage dir, was ansteht, und finde Antworten.",
+    "notNow": "Nicht jetzt",
+    "never": "Nicht mehr zeigen",
+    "showPage": "Zeig mir diese Seite",
+    "brief": "Mein Tag",
+    "ask": "Frag Ovi",
+    "allCommands": "Alle Befehle",
+    "quickAdd": "Schnell eine Aufgabe anlegen",
+    "doIt": "Ausführen",
+    "askPlaceholder": "z. B. Wie lege ich eine Unteraufgabe an?",
+    "noAnswer": "Ich habe nichts gefunden – versuch andere Wörter.",
+    "askAi": "KI-Assistent fragen",
+    "errorHelp": "Das hat nicht geklappt: „{error}“. Soll ich dir zeigen, wie diese Seite funktioniert?",
+    "briefIntro": "Heute: {overdue} überfällig, {today} heute fällig, {soon} in den nächsten 3 Tagen.",
+    "briefEmpty": "Nichts Dringendes – ein guter Tag zum Vorausplanen!",
+    "briefGroups": {
+      "overdue": "Überfällig",
+      "today": "Heute fällig",
+      "soon": "Nächste 3 Tage",
+      "waiting": "Wartet auf andere",
+      "approvals": "Wartet auf deine Genehmigung"
+    },
+    "tips": {
+      "list": "Das ist die Liste des Projekts. Enter im Aufgabennamen legt die nächste an, zieh Aufgaben zwischen Abschnitten und nutze oben Filter, Sortieren und Gruppieren.",
+      "board": "Das Board zeigt jeden Abschnitt als Spalte – zieh Karten von Schritt zu Schritt. Ein ✓ an einer Spalte erledigt Karten, die dorthin kommen.",
+      "timeline": "Die Zeitleiste zeigt, wann gearbeitet wird. Zieh Balken zum Verschieben, ihre Enden zum Ändern der Daten, und verbinde Balken, damit eine Aufgabe auf eine andere wartet.",
+      "calendar": "Der Kalender zeigt Aufgaben an ihrem Fälligkeitstag. Klick auf einen Tag, um eine Aufgabe anzulegen, zieh Aufgaben zum Verschieben.",
+      "myTasks": "Meine Aufgaben sammelt alles, was dir zugewiesen ist – aus allen Projekten. Sortiere es in Heute, Nächste Woche und Später.",
+      "inbox": "Deine Inbox: was andere an deinen Aufgaben getan haben. J und K blättern, I archiviert.",
+      "home": "Home zeigt deine Woche auf einen Blick. Tab+Q legt von überall eine Aufgabe an.",
+      "goals": "Ziele verbinden deine Arbeit mit dem, was zählt. Verknüpfe Projekte mit einem Ziel – der Fortschritt füllt sich von selbst.",
+      "portfolios": "Portfolios zeigen viele Projekte auf einmal – Status, Fortschritt und Termine.",
+      "rules": "Regeln erledigen Routinearbeit: Passiert etwas mit einer Aufgabe, handeln sie für dich.",
+      "pages": "Seiten sind das Wiki deines Teams – tippe / für Überschriften, Listen und mehr."
+    },
+    "suggest": {
+      "overdue": "Sieht so aus, als hättest du {n} überfällige Aufgaben. Soll ich sie auf heute verschieben?",
+      "unassigned": "Du hast gerade {n} Aufgaben ohne Zuständige angelegt. Soll ich sie dir zuweisen?",
+      "dateWord": "Ein Datum im Aufgabennamen? Die Schnelleingabe (Tab+Q) versteht „morgen“ oder „freitag“ und setzt die Fälligkeit für dich.",
+      "statusStale": "„{project}“ hat seit über einer Woche kein Status-Update. Möchtest du eins posten?",
+      "sections": "Dieses Projekt wird lang. Abschnitte halten es übersichtlich – soll ich einen anlegen?",
+      "blocked": "{n} Aufgaben in „{project}“ warten auf überfällige Arbeit. Soll ich die erste öffnen?",
+      "dueToday": "Du hast heute {n} fällige Aufgaben. Soll ich Meine Aufgaben öffnen?"
+    },
+    "actions": {
+      "moveToToday": "Auf heute verschieben",
+      "assignToMe": "Mir zuweisen",
+      "showQuickAdd": "Zeig mal",
+      "postStatus": "Status posten",
+      "addSection": "Abschnitt anlegen",
+      "openFirst": "Öffnen",
+      "openMyTasks": "Meine Aufgaben öffnen"
+    },
+    "keys": {
+      "palette": "Strg+K öffnet die Befehlsleiste: alles suchen und jeden Befehl ausführen.",
+      "quickAdd": "Tab+Q legt von überall eine Aufgabe an.",
+      "assignMe": "Tab+M weist dir die offene Aufgabe zu.",
+      "complete": "Strg+Enter kann die offene Aufgabe erledigen – in den Einstellungen einschalten.",
+      "sidebar": "Tab+O blendet die Seitenleiste für mehr Platz aus.",
+      "fullscreen": "Tab+X zeigt die offene Aufgabe im Vollbild.",
+      "commands": "Tippe > in der Befehlsleiste, um nur Befehle zu sehen.",
+      "undo": "Strg+Z macht jede Änderung rückgängig – auch die der KI.",
+      "ai": "Tab+J öffnet den KI-Assistenten."
+    },
+    "chattiness": { "quiet": "Still", "normal": "Normal", "chatty": "Gesprächig" },
+    "setting": {
+      "show": "Ovi in der Ecke zeigen",
+      "chattiness": "Wie viel Ovi von sich aus sagt",
+      "chattinessHint": "Still: nur wenn du ihn anklickst. Normal: Wichtiges (überfällige Arbeit, alter Status). Gesprächig: auch Tipps.",
+      "speaks": "Sprechblase vorlesen (Gerätestimme)"
+    },
+    "faq": {
+      "who": {
+        "question": "Wer ist Ovi?",
+        "answer": "Ovi ist der Guide von Ovaro unten rechts. Klick ihn an für Hilfe zur Seite, dein Tagesbriefing und Antworten. Er weist dich auch auf Dinge hin, die helfen könnten – in den Einstellungen kannst du ihn still stellen."
+      },
+      "quiet": {
+        "question": "Wie stelle ich Ovi still?",
+        "answer": "Einstellungen → Ovi → „Still“, oder schalte ihn aus. „Nicht mehr zeigen“ in seiner Sprechblase stellt eine Art von Tipp stumm."
+      },
+      "brief": {
+        "question": "Was ist das Tagesbriefing?",
+        "answer": "Klick Ovi → „Mein Tag“: deine überfälligen Aufgaben, was heute und in den nächsten drei Tagen fällig ist, was auf andere wartet und Genehmigungen, die auf dich warten."
+      }
+    }
+  }
+}

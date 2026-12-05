@@ -1,0 +1,945 @@
+{
+  "app": {
+    "name": "Ovaro",
+    "tagline": "Plan, track and finish work together.",
+    "loading": "Loading Ovaro …"
+  },
+  "nav": {
+    "home": "Home",
+    "settings": "Settings",
+    "palette": "Command bar",
+    "undo": "Undo",
+    "redo": "Redo",
+    "plugins": "Plugins",
+    "skipToContent": "Skip to content",
+    "close": "Close",
+    "hubs": "Hubs",
+    "myTasks": "My tasks",
+    "projects": "Projects",
+    "people": "People",
+    "teams": "Teams",
+    "favorites": "Favorites",
+    "filterProjects": "Filter favorites and projects",
+    "sort": "Sort favorites and projects",
+    "sortBy": {
+      "name": "Name (A–Z)",
+      "newest": "Newest first",
+      "added": "Order added"
+    },
+    "noTeam": "No team",
+    "syncedGroup": "Synced with {app}"
+  },
+  "mode": {
+    "label": "Mode",
+    "simple": "Simple",
+    "pro": "Pro",
+    "simpleHint": "Big buttons, no jargon. Perfect for getting started.",
+    "proHint": "All features, shortcuts and detailed settings.",
+    "nowSimple": "Simple mode is on.",
+    "nowPro": "Pro mode is on."
+  },
+  "theme": {
+    "label": "Appearance",
+    "system": "Match device",
+    "light": "Light",
+    "dark": "Dark",
+    "toggle": "Toggle light/dark"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "How Ovaro looks and behaves.",
+    "subtaskDepth": "Subtask levels",
+    "defaultView": "Projects open in",
+    "defaultViewFirst": "Their first tab",
+    "defaultViewHint": "Used when you click a project; you can switch tabs any time.",
+    "completeShortcut": "Ctrl+Enter completes the open task",
+    "completeShortcutHint": "Off: Ctrl+Enter only sends what you write (a comment, a quick task).",
+    "subtaskDepthHint": "How deep subtasks may go (subtasks of subtasks …). Lowering it deletes nothing: deeper subtasks move up to the deepest allowed level.",
+    "subtaskDepthMoved": "{n} subtasks moved up one or more levels."
+  },
+  "palette": {
+    "title": "Command bar",
+    "placeholder": "Search or type > for commands, {'@'} people, # projects",
+    "empty": "Nothing found.",
+    "hint": "↑↓ select · Enter opens · Shift+Enter keeps open · Esc closes",
+    "groups": {
+      "recent": "Recent",
+      "commands": "Commands",
+      "tasks": "Tasks",
+      "projects": "Projects",
+      "people": "People",
+      "goals": "Goals",
+      "portfolios": "Portfolios",
+      "pages": "Pages",
+      "tags": "Tags",
+      "teams": "Teams",
+      "create": "Create"
+    },
+    "createTask": "Create task “{name}”"
+  },
+  "commands": {
+    "palette": "Open the command bar",
+    "settings": "Open settings",
+    "toggleMode": "Toggle simple/pro",
+    "toggleTheme": "Toggle light/dark",
+    "undo": "Undo",
+    "redo": "Redo",
+    "projectNew": "New project",
+    "setMode": "Set mode",
+    "setTheme": "Set appearance",
+    "setDefaultView": "Set the view projects open in",
+    "setSidebarSort": "Sort favorites and projects",
+    "setCompleteShortcut": "Ctrl+Enter completes the open task",
+    "openPlugins": "Open plugins",
+    "pluginsSetEnabled": "Turn plugin on or off",
+    "pluginsSetPackageEnabled": "Turn package on or off",
+    "help": "Show help and shortcuts",
+    "projectGet": "Read project",
+    "commandList": "Show all commands",
+    "search": "Search",
+    "goHome": "Go to Home",
+    "goMyTasks": "Go to My tasks",
+    "goInbox": "Go to Inbox",
+    "goProjects": "Browse projects",
+    "goPeople": "Go to People",
+    "goPlugins": "Go to Plugins",
+    "toggleSidebar": "Show or hide the sidebar",
+    "openHub": "Open hub",
+    "createMenu": "Open the Create menu",
+    "quickAdd": "Quick add task",
+    "taskOpen": "Open task",
+    "taskClose": "Close task details",
+    "taskFullscreen": "Task details full screen",
+    "taskCompleteOpen": "Complete the open task",
+    "assignToMe": "Assign the open task to me",
+    "likeOpen": "Like the open task",
+    "followOpen": "Follow or leave the open task",
+    "deleteOpen": "Delete the open task",
+    "duplicateOpen": "Duplicate the open task",
+    "copyLink": "Copy task link",
+    "focus": {
+      "assignee": "Set assignee",
+      "due": "Set due date",
+      "tags": "Add tag",
+      "projects": "Add to project",
+      "subtasks": "Go to subtasks",
+      "comment": "Write a comment",
+      "description": "Edit description"
+    },
+    "taskGet": "Read a task",
+    "taskCreate": "Create task",
+    "taskUpdate": "Change task",
+    "taskCreateMany": "Create several tasks",
+    "taskBulkUpdate": "Change tasks",
+    "taskComplete": "Complete task",
+    "taskDelete": "Delete task",
+    "taskDuplicate": "Duplicate task",
+    "taskMove": "Move task",
+    "taskMoveToProject": "Move tasks to another project",
+    "taskAddToProject": "Add task to project",
+    "taskRemoveFromProject": "Remove task from project",
+    "taskSetParent": "Make subtask",
+    "taskRollupDates": "Dates from subtasks",
+    "taskShift": "Move task and the tasks waiting for it",
+    "taskSetField": "Set field",
+    "taskAddTag": "Add tag",
+    "taskRemoveTag": "Remove tag",
+    "taskAddDependency": "Add dependency",
+    "taskRemoveDependency": "Remove dependency",
+    "taskFollow": "Follow task",
+    "taskLike": "Like task",
+    "commentAdd": "Add comment",
+    "commentEdit": "Edit comment",
+    "commentDelete": "Delete comment",
+    "commentLike": "Like comment",
+    "commentPin": "Pin comment",
+    "projectList": "List projects",
+    "projectCreate": "Create project",
+    "projectOpen": "Open project",
+    "projectUpdate": "Change project",
+    "projectDelete": "Delete project",
+    "projectDuplicate": "Duplicate project",
+    "projectSetMembers": "Change members",
+    "projectSetViewConfig": "Change view",
+    "projectSetViews": "Change tabs",
+    "projectAddField": "Add field to project",
+    "sectionCreate": "Add section",
+    "sectionUpdate": "Change section",
+    "sectionMove": "Move section",
+    "sectionDelete": "Delete section",
+    "fieldCreate": "Create field",
+    "fieldUpdate": "Change field",
+    "fieldDelete": "Delete field",
+    "tagUpdate": "Change tag",
+    "tagDelete": "Delete tag",
+    "favoriteToggle": "Star",
+    "favoriteMove": "Move favorite",
+    "workspaceGet": "Read workspace",
+    "workspaceRename": "Rename workspace",
+    "workspaceCreate": "New workspace",
+    "workspaceOpen": "Switch workspace",
+    "workspaceList": "List workspaces",
+    "workspaceDelete": "Delete workspace",
+    "workspaceVisit": "Remember visit",
+    "userCreate": "Add person",
+    "userUpdate": "Change person",
+    "userDelete": "Remove person",
+    "teamCreate": "Create team",
+    "teamUpdate": "Change team",
+    "go": "Go to page",
+    "importFragment": "Import data",
+    "dataImport": "Import a file…",
+    "dataExport": "Export",
+    "pluginsInstall": "Install plugin from URL",
+    "pluginsInstallFile": "Install plugin from file",
+    "pluginsUninstall": "Uninstall plugin",
+    "dataExportProject": "Export project (Ovaro)",
+    "dataExportAll": "Export everything (Ovaro)",
+    "dataApplyImport": "Import",
+    "dataOpen": "Import & export",
+    "dataProjectMenu": "Import & export …",
+    "workspaceSubtaskDepth": "Set subtask levels"
+  },
+  "categories": {
+    "app": "App",
+    "edit": "Edit",
+    "project": "Project",
+    "help": "Help",
+    "navigate": "Go to",
+    "task": "Task",
+    "view": "View",
+    "ai": "AI"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "back": "Back to Home"
+  },
+  "toast": {
+    "close": "Close message",
+    "taskCompleted": "“{name}” completed.",
+    "tasksCompleted": "{n} tasks completed.",
+    "restore": "Restore",
+    "completeSubtasks": "Also complete subtasks ({n})",
+    "secondsLeft": "{n} s",
+    "undone": "Undone: {step}",
+    "importedWorkspace": "Backup “{name}” opened as a new workspace.",
+    "importedTasks": "{n} tasks imported."
+  },
+  "errors": {
+    "unknown": "Something went wrong: {detail}",
+    "pluginFailed": "The extension “{id}” could not start: {detail}",
+    "command": {
+      "unknown": "There is no such command: {id}",
+      "disabled": "That's not possible right now.",
+      "failed": "The command didn't work: {detail}",
+      "duplicate": "Command {id} already exists.",
+      "invalidId": "Invalid command id: {id}"
+    },
+    "plugin": {
+      "apiVersion": "“{id}” needs a newer version of Ovaro.",
+      "dependency": "“{id}” needs the extension “{dependency}”.",
+      "cycle": "Extensions depend on each other in a circle: {chain}",
+      "activateFailed": "Start failed: {detail}",
+      "notFound": "There is no plugin “{id}”.",
+      "packageNotFound": "There is no package “{package}”.",
+      "invalidPackage": "This is no Ovaro plugin: {detail}",
+      "invalidUrl": "Only http(s) addresses: {url}",
+      "downloadFailed": "The plugin could not be downloaded ({url}).",
+      "invalidManifest": "This plugin's manifest.json is not valid ({detail}).",
+      "mismatch": "The plugin's code says something else than its manifest.json ({detail}) – it was not installed.",
+      "changed": "The plugin changed since you looked at it. Look at it again."
+    },
+    "app": {
+      "invalidMode": "Unknown mode: {mode}",
+      "invalidTheme": "Unknown appearance: {theme}",
+      "invalidSort": "Unknown sort order: {sort}"
+    },
+    "service": {
+      "missing": "The service “{id}” is not available. Is the plugin that provides it turned on?",
+      "duplicate": "The service “{id}” is provided twice."
+    },
+    "format": {
+      "unknown": "Ovaro cannot open “{name}” – no switched-on plugin knows this kind of file.",
+      "broken": "“{name}” could not be read – the file seems damaged ({detail})."
+    },
+    "tasks": {
+      "notFound": "Task not found."
+    },
+    "projects": {
+      "notFound": "Project not found."
+    },
+    "sections": {
+      "notFound": "Section not found."
+    },
+    "users": {
+      "notFound": "Person not found."
+    },
+    "customFields": {
+      "notFound": "Field not found."
+    },
+    "tags": {
+      "notFound": "Tag not found."
+    },
+    "stories": {
+      "notFound": "Comment not found."
+    },
+    "teams": {
+      "notFound": "Team not found."
+    },
+    "task": {
+      "badTarget": "Tasks can only be moved into a section of a project.",
+      "cycle": "A task cannot be its own subtask.",
+      "dependencyCycle": "These tasks would wait for each other.",
+      "tooDeep": "Subtasks can go {max} levels deep in this workspace (Settings → Subtask levels).",
+      "noSubtaskDates": "No subtask has a date yet.",
+      "startAfterDue": "The start date must not be after the due date."
+    },
+    "project": {
+      "emptyName": "Please enter a project name.",
+      "noSection": "The project has no section.",
+      "cannotDelete": "My tasks cannot be deleted.",
+      "noViews": "A project needs at least one tab."
+    },
+    "section": {
+      "emptyName": "Please enter a name.",
+      "last": "A project keeps at least one section."
+    },
+    "field": {
+      "emptyName": "Please enter a field name.",
+      "invalidOption": "That option does not exist in {field}.",
+      "notANumber": "{field} needs a number."
+    },
+    "tag": {
+      "emptyName": "Please enter a tag name."
+    },
+    "comment": {
+      "empty": "Write something first.",
+      "notYours": "Only the author can edit a comment."
+    },
+    "workspace": {
+      "invalid": "The workspace file is damaged or unknown.",
+      "tooNew": "This workspace was saved by a newer version of Ovaro.",
+      "notFound": "Workspace not found.",
+      "emptyName": "Please enter a name.",
+      "outsideCommand": "Internal: changes must go through a command.",
+      "badSubtaskDepth": "Subtask levels: a whole number from 1 to {max}."
+    },
+    "user": {
+      "emptyName": "Please enter a name.",
+      "cannotDeleteMe": "You cannot remove yourself."
+    },
+    "team": {
+      "emptyName": "Please enter a team name."
+    }
+  },
+  "plugins": {
+    "title": "Plugins",
+    "subtitle": "Almost everything in Ovaro is a plugin: views, home, AI, help. Switch them on and off here.",
+    "builtin": "Core plugin",
+    "version": "Version {version}",
+    "enable": "Turn on",
+    "disable": "Turn off",
+    "state": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "disabled": "Turned off",
+      "error": "Error"
+    },
+    "empty": "No plugins installed.",
+    "community": "Community plugin",
+    "packageEnable": "Turn all on",
+    "packageDisable": "Turn all off",
+    "packages": {
+      "shared": {
+        "name": "For everyone",
+        "text": "Languages, help, home."
+      },
+      "planning": {
+        "name": "Planning",
+        "text": "Views: List, Board, Calendar, Timeline, Gantt."
+      },
+      "automation": {
+        "name": "Automation",
+        "text": "Rules, forms, templates."
+      },
+      "strategy": {
+        "name": "Strategy",
+        "text": "Goals, portfolios, reporting, workload."
+      },
+      "knowledge": {
+        "name": "Knowledge",
+        "text": "Pages and tables."
+      },
+      "ai": {
+        "name": "AI",
+        "text": "Assistant and AI helpers."
+      },
+      "developer": {
+        "name": "Developer",
+        "text": "API, webhooks, example plugin."
+      }
+    },
+    "install": {
+      "title": "Install plugins",
+      "warning": "Plugins run with the full rights of Ovaro and see your data. Only install plugins you trust.",
+      "install": "Install",
+      "installed": "Installed",
+      "uninstall": "Uninstall",
+      "url": "Plugin URL",
+      "urlPlaceholder": "https://…/my-plugin/ or …/plugin.js",
+      "file": "From file…",
+      "consentTitle": "Install this plugin?",
+      "consentName": "Install “{name}”?",
+      "versionBy": "{version} · by {author}",
+      "asksFor": "It asks for",
+      "noPermissions": "No special rights.",
+      "undeclared": "This file says nothing about itself before it runs. Install it only if you trust where it comes from.",
+      "from": "From {source}"
+    },
+    "installed": "Plugin “{name}” installed.",
+    "permission": {
+      "network": "Talk to other websites",
+      "storage": "Keep its own data in this browser",
+      "clipboard": "Read and write the clipboard",
+      "audio-input": "Use the microphone",
+      "midi": "Use MIDI devices"
+    }
+  },
+  "tours": {
+    "step": "Step {n} of {total}",
+    "next": "Next",
+    "back": "Back",
+    "skip": "Skip",
+    "done": "Done"
+  },
+  "help": {
+    "title": "Help",
+    "more": "More help",
+    "open": "Help",
+    "tour": "Tour of this page",
+    "startTour": "Start the tour",
+    "noTour": "There is no tour for this page.",
+    "shortcuts": "Keyboard shortcuts",
+    "ask": "Ask the help",
+    "askPlaceholder": "Ask a question, e.g. “How do I add a subtask?”",
+    "noAnswer": "No answer found – try other words, or look in the FAQ.",
+    "kinds": {
+      "faq": "FAQ",
+      "glossary": "Glossary",
+      "tour": "Tour",
+      "command": "Command",
+      "guide": "Guide"
+    },
+    "actions": {
+      "faq": "Open the answer",
+      "glossary": "Open the glossary",
+      "tour": "Show me",
+      "command": "Do it",
+      "guide": "Start the guide"
+    },
+    "guides": "Guides"
+  },
+  "hubs": {
+    "work": "Work",
+    "workflow": "Workflow",
+    "strategy": "Strategy",
+    "knowledge": "Knowledge",
+    "people": "People",
+    "more": "More"
+  },
+  "topbar": {
+    "search": "Search tasks, projects, people – or type > for commands",
+    "ai": "Ask AI"
+  },
+  "create": {
+    "title": "Create",
+    "task": "Task",
+    "project": "Project",
+    "invite": "Invite"
+  },
+  "common": {
+    "apply": "Apply",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "close": "Close",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "dates": {
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "yesterday": "Yesterday",
+    "nextWeek": "Next week",
+    "inTwoWeeks": "In 2 weeks"
+  },
+  "recurrence": {
+    "none": "Does not repeat",
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "monthly": "Monthly",
+    "yearly": "Yearly"
+  },
+  "views": {
+    "list": "List",
+    "board": "Board",
+    "timeline": "Timeline",
+    "gantt": "Gantt",
+    "calendar": "Calendar",
+    "overview": "Overview",
+    "dashboard": "Dashboard",
+    "workflow": "Workflow",
+    "messages": "Messages",
+    "files": "Files",
+    "note": "Note",
+    "allTasks": "All tasks",
+    "noAssignee": "No assignee",
+    "noValue": "No value",
+    "completed": "Completed",
+    "incomplete": "Incomplete",
+    "due": {
+      "overdue": "Overdue",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "this-week": "This week",
+      "next-week": "Next week",
+      "later": "Later",
+      "none": "No due date"
+    }
+  },
+  "toolbar": {
+    "addTask": "Add task",
+    "filter": "Filter",
+    "completion": "Tasks",
+    "completionOptions": {
+      "incomplete": "Incomplete",
+      "completed": "Completed",
+      "all": "All"
+    },
+    "due": "Due date",
+    "dueOptions": {
+      "any": "Any time",
+      "overdue": "Overdue",
+      "today": "Due today",
+      "this-week": "Due this week",
+      "next-week": "Due next week",
+      "no-date": "No due date"
+    },
+    "justMine": "Just my tasks",
+    "sortBy": "Sort by",
+    "sort": {
+      "manual": "Manual order",
+      "due": "Due date",
+      "start": "Start date",
+      "assignee": "Assignee",
+      "created": "Created",
+      "modified": "Last modified",
+      "likes": "Likes",
+      "name": "Alphabetical"
+    },
+    "groupBy": "Group by",
+    "group": {
+      "section": "Sections",
+      "assignee": "Assignee",
+      "due": "Due date",
+      "completed": "Completion",
+      "none": "No groups"
+    },
+    "fields": "Fields",
+    "search": "Search tasks",
+    "addMore": "More to add",
+    "addSection": "Section",
+    "addMilestone": "Milestone"
+  },
+  "myTasks": {
+    "title": "My tasks",
+    "recentlyAssigned": "Recently assigned",
+    "doToday": "Do today",
+    "doNextWeek": "Do next week",
+    "doLater": "Do later"
+  },
+  "sections": {
+    "untitled": "Untitled section",
+    "taskCount": "{n} task | {n} tasks",
+    "hiddenDone": "{n} completed hidden – click to show"
+  },
+  "task": {
+    "name": "Task name",
+    "namePlaceholder": "Write a task name",
+    "untitled": "Untitled task",
+    "assignee": "Assignee",
+    "noAssignee": "No assignee",
+    "unassign": "Remove assignee",
+    "searchPeople": "Name or email",
+    "me": "me",
+    "dueDate": "Due date",
+    "startDate": "Start",
+    "dueTime": "Time",
+    "repeat": "Repeat",
+    "noDueDate": "No due date",
+    "clearDate": "Clear",
+    "projects": "Projects",
+    "section": "Section",
+    "addToProject": "Add to project",
+    "moveToProject": "Move to another project",
+    "removeFromProject": "Remove from project",
+    "projectSearch": "Find a project",
+    "dependencies": "Dependencies",
+    "waitingOn": "Waiting on",
+    "blocking": "Blocking",
+    "addDependency": "Add dependency",
+    "removeDependency": "Remove dependency",
+    "taskSearch": "Find a task",
+    "tags": "Tags",
+    "addTag": "Add tag",
+    "removeTag": "Remove tag {tag}",
+    "tagSearch": "Find or create a tag",
+    "createTag": "Create tag “{name}”",
+    "description": "Description",
+    "descriptionPlaceholder": "What is this task about?",
+    "subtasks": "Subtasks",
+    "addSubtask": "Add subtask",
+    "subtaskName": "Subtask name",
+    "subtaskPlaceholder": "Subtask",
+    "openSubtask": "Open subtask",
+    "rollupDates": "Dates from subtasks",
+    "rollupDatesHint": "Sets this task’s start to the earliest and its due date to the latest date of its subtasks",
+    "outsideParent": "Outside the dates of the parent task",
+    "shift": {
+      "title": "Move the waiting tasks too?",
+      "intro": "One task depends on “{name}” and would move with it: | {count} tasks depend on “{name}” and would move with it:",
+      "days": "+{n} day | +{n} days",
+      "cancel": "Cancel",
+      "only": "Only this task",
+      "all": "Move all"
+    },
+    "activity": "Activity",
+    "activityFilter": "Show",
+    "allActivity": "All activity",
+    "commentsOnly": "Comments",
+    "comment": "Comment",
+    "commentPlaceholder": "Ask a question or post an update… ({'@'} to mention, Ctrl+Enter sends)",
+    "send": "Comment",
+    "deleteComment": "Delete comment",
+    "pin": "Pin to top",
+    "unpin": "Unpin",
+    "collaborators": "Collaborators",
+    "join": "Join task",
+    "leave": "Leave task",
+    "markComplete": "Mark complete",
+    "completed": "Completed",
+    "completedBanner": "This task is completed.",
+    "like": "Like",
+    "unlike": "Unlike",
+    "more": "More actions",
+    "duplicate": "Duplicate task",
+    "toMilestone": "Mark as milestone",
+    "toApproval": "Mark as approval",
+    "toTask": "Mark as task",
+    "print": "Print",
+    "delete": "Delete task",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen",
+    "close": "Close details",
+    "parents": "Parent tasks",
+    "empty": "empty",
+    "clear": "Clear",
+    "nobodyFound": "Nobody found."
+  },
+  "approval": {
+    "approve": "Approve",
+    "requestChanges": "Request changes",
+    "reject": "Reject",
+    "status": {
+      "pending": "Waiting for approval",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "changes_requested": "Changes requested"
+    }
+  },
+  "status": {
+    "on_track": "On track",
+    "at_risk": "At risk",
+    "off_track": "Off track",
+    "on_hold": "On hold",
+    "complete": "Complete",
+    "achieved": "Achieved",
+    "partial": "Partial",
+    "missed": "Missed",
+    "dropped": "Dropped"
+  },
+  "activity": {
+    "created": "created this task",
+    "assigned": "assigned to {user}",
+    "unassigned": "removed the assignee",
+    "dueChanged": "changed the due date to {date}",
+    "dueRemoved": "removed the due date",
+    "typeChanged": "changed the type to {type}",
+    "completed": "completed this task",
+    "reopened": "marked this incomplete",
+    "moved": "moved this to {section} in {project}",
+    "addedToProject": "added this to {project}",
+    "removedFromProject": "removed this from {project}",
+    "fieldChanged": "changed {field}",
+    "dependencyAdded": "made this wait on “{task}”",
+    "projectCreated": "created this project",
+    "approval": {
+      "approved": "approved this",
+      "rejected": "rejected this",
+      "changes_requested": "requested changes",
+      "pending": "asked for approval"
+    }
+  },
+  "project": {
+    "name": "Project name",
+    "color": "Colour and icon",
+    "star": "Add to favorites",
+    "unstar": "Remove from favorites",
+    "menu": "Project actions",
+    "duplicate": "Duplicate project",
+    "archive": "Archive project",
+    "unarchive": "Restore project",
+    "archived": "Archived",
+    "delete": "Delete project",
+    "confirmDelete": "Delete “{name}”? Its tasks that live in no other project go too. You can undo it.",
+    "views": "Views",
+    "notFound": "Project not found",
+    "noViews": "No views available",
+    "noViewsText": "Turn on a view plugin (List, Board …) on the Plugins page.",
+    "addTab": "Add tab",
+    "allTabsShown": "All views are shown.",
+    "hideTab": "Hide “{tab}”",
+    "syncedWith": "Synced with {app} – open it there",
+    "importedFrom": "Imported from {app} (sync is off) – open it there",
+    "customize": "Customize",
+    "customizeTitle": "Customize “{name}”",
+    "fields": "Fields",
+    "fieldsHint": "Every task of this project has these fields; the List shows them as columns.",
+    "noFields": "No fields yet.",
+    "removeField": "Remove “{name}” from this project",
+    "moveFieldUp": "Move “{name}” up",
+    "tabs": "Tabs",
+    "tabsHint": "The views this project shows as tabs.",
+    "share": "Share",
+    "shareTitle": "Share “{name}”",
+    "privacy": "Who can see it",
+    "privacyOptions": {
+      "public": "Everyone in the workspace",
+      "team": "Its team",
+      "private": "Only members"
+    },
+    "members": "Members",
+    "owner": "Owner",
+    "addMember": "Add member",
+    "removeMember": "Remove {name}",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied.",
+    "shareNote": "Ovaro keeps your data in this browser: teammates are profiles here until the sync server comes. A backup or the Asana sync takes the project to others.",
+    "close": "Close"
+  },
+  "projects": {
+    "search": "Search projects",
+    "scope": "Which projects",
+    "all": "All",
+    "favorites": "Favorites",
+    "mine": "Mine",
+    "team": "Team",
+    "allTeams": "All teams",
+    "count": "{n} project | {n} projects",
+    "filter": "Show",
+    "active": "Active",
+    "archived": "Archived",
+    "none": "No projects here.",
+    "progress": "Progress"
+  },
+  "newProject": {
+    "title": "New project",
+    "name": "Project name",
+    "team": "Team",
+    "view": "Default view",
+    "start": "Start with",
+    "create": "Create project"
+  },
+  "blueprints": {
+    "blank": {
+      "title": "Blank",
+      "hint": "One empty section."
+    },
+    "kanban": {
+      "title": "Kanban",
+      "hint": "To do, Doing, Done.",
+      "todo": "To do",
+      "doing": "Doing",
+      "done": "Done"
+    },
+    "launch": {
+      "title": "Launch plan",
+      "hint": "Plan, build, launch – on a timeline.",
+      "plan": "Plan",
+      "build": "Build",
+      "launch": "Launch",
+      "t1": "Define goals",
+      "t2": "Kick-off meeting",
+      "t3": "Build it",
+      "t4": "Go live"
+    },
+    "requests": {
+      "title": "Requests",
+      "hint": "Intake board for requests.",
+      "new": "New",
+      "progress": "In progress",
+      "done": "Done"
+    },
+    "meeting": {
+      "title": "Meetings",
+      "hint": "Agenda and action items.",
+      "agenda": "Agenda",
+      "actions": "Action items"
+    },
+    "content": {
+      "title": "Content calendar",
+      "hint": "From idea to published.",
+      "ideas": "Ideas",
+      "writing": "Writing",
+      "review": "Review",
+      "published": "Published"
+    }
+  },
+  "quickAdd": {
+    "title": "New task",
+    "placeholder": "e.g. Call Mara tomorrow {'@'}mara #website",
+    "hint": "{'@'}person assigns, #project files it, today / tomorrow / friday / 2026-12-24 set the due date. Ctrl+Enter creates and opens.",
+    "keepOpen": "Add another",
+    "create": "Create task",
+    "createAndOpen": "Create and open"
+  },
+  "people": {
+    "name": "Name",
+    "email": "Email",
+    "title": "Job title",
+    "titlePlaceholder": "Job title",
+    "invite": "Invite",
+    "openTasks": "Open tasks",
+    "noTasks": "No open tasks.",
+    "localNote": "People are local profiles of this workspace on this device. Sharing with real teammates comes with the sync server."
+  },
+  "teams": {
+    "name": "Team name",
+    "description": "Description",
+    "descriptionPlaceholder": "What does this team do?",
+    "members": "Members",
+    "remove": "Remove",
+    "notFound": "Team not found"
+  },
+  "profile": {
+    "menu": "Profile and workspaces",
+    "view": "My profile"
+  },
+  "workspace": {
+    "switch": "Workspaces",
+    "new": "New workspace",
+    "name": "Workspace name",
+    "namePlaceholder": "e.g. Test space",
+    "defaultName": "New workspace",
+    "createEmpty": "Create"
+  },
+  "data": {
+    "title": "Import & export",
+    "intro": "Download the whole workspace or one project in Ovaro format and bring it back – Ovaro compares the file with what is here first, so you see what is new, changed, completed or gone. Other formats too.",
+    "allTitle": "Everything",
+    "allHint": "One .ovaro file with all projects, tasks, subtasks, comments, fields, tags, people, goals and pages.",
+    "exportAll": "Export everything",
+    "importAll": "Import everything (compare first)",
+    "openAsNew": "Open a backup as a new workspace",
+    "projectTitle": "One project",
+    "projectHint": "A project in Ovaro format, or in the JSON of the common work-management API (as other tools export it), CSV or calendar.",
+    "project": "Project",
+    "exportProject": "Export project (.ovaro)",
+    "exportAs": "Export as {format}",
+    "importProject": "Import project (compare first)",
+    "otherTitle": "Other formats",
+    "otherHint": "Bring in CSV files, JSON exports of other tools or Trello boards as new projects.",
+    "asana": "Asana sync & backup",
+    "compareTitle": "Compare “{name}” with this workspace",
+    "badFile": "“{name}” is no Ovaro file: {detail}",
+    "applied": "Done: {taken} tasks taken over, {removed} deleted. Undo with Ctrl+Z.",
+    "kinds": {
+      "new": "{n} new",
+      "changed": "{n} changed",
+      "checked": "{n} completed in the file",
+      "onlyHere": "{n} only here",
+      "same": "{n} the same"
+    },
+    "taskKinds": {
+      "new": "New",
+      "changed": "Changed",
+      "onlyHere": "Only here",
+      "same": "Same"
+    },
+    "projectKinds": {
+      "new": "New project",
+      "changed": "Changes",
+      "same": "No changes",
+      "onlyHere": "Only here"
+    },
+    "completion": {
+      "checked": "✓ completed in the file",
+      "unchecked": "↺ open again in the file"
+    },
+    "fields": {
+      "name": "name",
+      "notes": "description",
+      "completed": "completed",
+      "dueOn": "due date",
+      "startOn": "start date",
+      "assignee": "assignee",
+      "section": "section",
+      "parent": "parent task",
+      "tags": "tags",
+      "fields": "fields",
+      "type": "type"
+    },
+    "projectFields": {
+      "name": "name",
+      "color": "colour",
+      "sections": "sections"
+    },
+    "counts": "{new} new · {changed} changed · {onlyHere} only here · {same} same",
+    "takeProject": "Take {what} from the file",
+    "takeAll": "Take all",
+    "takeNone": "Take none",
+    "removeAll": "Delete all that are only here",
+    "take": "Take “{name}” from the file",
+    "remove": "Delete “{name}” here",
+    "showSame": "Show unchanged",
+    "nothing": "Nothing to show.",
+    "extras": "Comes along when needed: {users} people, {fields} fields, {tags} tags.",
+    "apply": "Apply: take {take}, delete {remove}"
+  },
+  "fields": {
+    "add": "Add field",
+    "fromLibrary": "From the field library",
+    "searchLibrary": "Search fields",
+    "noneLeft": "Every library field is in this project.",
+    "new": "New field",
+    "name": "Field name",
+    "type": "Type",
+    "options": "Options, separated by commas",
+    "create": "Create field",
+    "types": {
+      "text": "Text",
+      "number": "Number",
+      "enum": "Single-select",
+      "multi_enum": "Multi-select",
+      "date": "Date",
+      "people": "People",
+      "formula": "Formula",
+      "currency": "Currency",
+      "percent": "Percent",
+      "checkbox": "Checkbox",
+      "reference": "Reference"
+    }
+  }
+}

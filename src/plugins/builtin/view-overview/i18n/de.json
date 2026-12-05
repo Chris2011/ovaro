@@ -1,0 +1,34 @@
+{
+  "view-overview": {
+    "name": "Projektübersicht",
+    "description": "Der Tab „Übersicht“ eines Projekts: Beschreibung, Briefing, Rollen, wichtige Ressourcen, Meilensteine, Fortschritt und verknüpfte Ziele.",
+    "commands": {
+      "addResource": "Wichtige Ressource hinzufügen",
+      "removeResource": "Wichtige Ressource entfernen"
+    },
+    "descriptionTitle": "Beschreibung",
+    "descriptionPlaceholder": "Worum geht es in diesem Projekt? Füge eine Beschreibung hinzu.",
+    "brief": "Projektbriefing",
+    "briefPlaceholder": "Schreibe das Briefing: Ziele, Umfang, für wen.",
+    "progress": "Fortschritt",
+    "doneOf": "{done} von {total} Aufgaben erledigt",
+    "overdue": "{n} überfällig",
+    "roles": "Projektrollen",
+    "owner": "Projektverantwortliche·r",
+    "member": "Mitglied",
+    "addMember": "Mitglied hinzufügen",
+    "removeMember": "{name} entfernen",
+    "resources": "Wichtige Ressourcen",
+    "addResource": "Link hinzufügen",
+    "removeResource": "{name} entfernen",
+    "url": "Link (https://…)",
+    "linkTitle": "Titel (optional)",
+    "invalidUrl": "Bitte gib einen Weblink (https://…) oder einen E-Mail-Link (mailto:) ein.",
+    "milestones": "Meilensteine",
+    "noMilestones": "Noch keine Meilensteine. Markiere eine Aufgabe als Meilenstein, damit sie hier erscheint.",
+    "complete": "{name} als erledigt markieren",
+    "goals": "Verknüpfte Ziele",
+    "noGoals": "Dieses Projekt unterstützt noch kein Ziel.",
+    "portfolios": "Portfolios"
+  }
+}

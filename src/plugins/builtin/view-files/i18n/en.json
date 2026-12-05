@@ -1,0 +1,40 @@
+{
+  "view-files": {
+    "name": "Files",
+    "description": "Attachments on tasks (small files and links) and the Files tab of a project with all of them.",
+    "commands": {
+      "add": "Add attachment",
+      "remove": "Remove attachment",
+      "annotate": "Add a note to an image",
+      "removeAnnotation": "Remove a note from an image"
+    },
+    "attachments": "Attachments",
+    "addFile": "Attach files (up to {max} each)",
+    "addLink": "Add link",
+    "link": "Link (https://…)",
+    "linkName": "Name (optional)",
+    "open": "Open or download {name}",
+    "remove": "Remove {name}",
+    "tooLarge": "{name} is larger than {max} and was not attached.",
+    "filter": "Show",
+    "kinds": {
+      "all": "All",
+      "image": "Images",
+      "document": "Documents",
+      "link": "Links"
+    },
+    "empty": "No files yet",
+    "emptyText": "Files and links attached to the project's tasks show up here.",
+    "openTask": "Open the task of {name}",
+    "proof": "Notes on “{name}”",
+    "proofTitle": "Notes on “{name}”",
+    "proofHint": "Click a spot of the image to pin a note. Each note becomes a subtask; completing it marks the note done.",
+    "proofNote": "Note",
+    "proofSave": "Pin note",
+    "proofNone": "No notes yet.",
+    "proofRemove": "Remove note {n}",
+    "proofCount": "{n} note | {n} notes",
+    "close": "Close",
+    "attach": "Attach files"
+  }
+}

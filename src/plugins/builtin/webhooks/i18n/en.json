@@ -1,0 +1,63 @@
+{
+  "webhooks": {
+    "name": "Webhooks",
+    "description": "Call web addresses when something happens in the workspace – for automation services or your own server.",
+    "intro": "When something happens in this workspace – a task created or completed, a comment, a status update – Ovaro calls the addresses you add here. The webhooks are kept on this device only.",
+    "listTitle": "Webhooks of this workspace",
+    "signed": "signed",
+    "active": "On",
+    "test": "Test",
+    "remove": "Remove",
+    "addTitle": "Add a webhook",
+    "addHint": "The receiver gets a POST with JSON: the event, the workspace and the task or project it is about. It must allow calls from web pages (CORS).",
+    "url": "Address",
+    "urlPlaceholder": "https://example.org/hooks/ovaro",
+    "events": "Events",
+    "allEvents": "All events",
+    "secret": "Secret (optional)",
+    "generate": "Generate",
+    "secretHint": "With a secret every call carries X-Ovaro-Signature: sha256= and the HMAC-SHA256 of its body – so the receiver can tell it comes from you.",
+    "add": "Add",
+    "logTitle": "Latest calls",
+    "logEmpty": "No calls yet. Change something in the workspace, or click Test.",
+    "failed": "failed",
+    "notArrived": "Did not arrive ({error}): the receiver is offline or does not allow calls from web pages (CORS).",
+    "privacy": "Webhooks send the names of tasks and projects to the addresses you add – only to those, and only while Ovaro is open. The AI assistant and the remote API cannot add or change webhooks.",
+    "testOk": "The webhook answered ({status}).",
+    "testFailed": "The webhook did not answer as expected: {why}",
+    "event": {
+      "task": {
+        "created": "Task created",
+        "completed": "Task completed or reopened",
+        "updated": "Task changed",
+        "assigned": "Task assigned",
+        "deleted": "Task deleted"
+      },
+      "comment": {
+        "added": "Comment added"
+      },
+      "project": {
+        "created": "Project created"
+      },
+      "status": {
+        "posted": "Status update posted"
+      },
+      "form": {
+        "submitted": "Form submitted"
+      }
+    },
+    "commands": {
+      "add": "Add a webhook",
+      "setActive": "Turn a webhook on or off",
+      "remove": "Remove a webhook",
+      "test": "Test a webhook"
+    }
+  },
+  "errors": {
+    "webhooks": {
+      "url": "Only https addresses (plain http only to this computer): {url}",
+      "noEvents": "Choose at least one event.",
+      "notFound": "This webhook is gone."
+    }
+  }
+}

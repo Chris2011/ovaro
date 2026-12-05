@@ -1,0 +1,143 @@
+import { expect, test } from '@playwright/test';
+
+/** Every page a plugin (or the core) adds, opened once: it shows its content and throws no error (plugins off by default, like the remote API, are left out). */
+const PAGES = [
+  '/home',
+  '/my-tasks',
+  '/projects',
+  '/inbox',
+  '/messages',
+  '/goals',
+  '/portfolios',
+  '/reporting',
+  '/workload',
+  '/time-tracking',
+  '/rules',
+  '/forms',
+  '/templates',
+  '/templates/fields',
+  '/templates/bundles',
+  '/pages',
+  '/tables',
+  '/people',
+  '/data',
+  '/plugins',
+  '/settings',
+  '/faq',
+  '/asana-sync',
+  '/team-sync',
+  '/issue-sync',
+  '/ai-assistant',
+];
+
+test('every page opens without errors', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await page.goto('/home');
+  await expect(page.locator('#main')).toBeVisible();
+  for (const path of PAGES) {
+    await page.evaluate((p) => {
+      const app = (
+        document.querySelector('#app') as unknown as {
+          __vue_app__: { config: { globalProperties: { $router: { push(p: string): Promise<unknown> } } } };
+        }
+      ).__vue_app__;
+      return app.config.globalProperties.$router.push(p);
+    }, path);
+    await expect(page.locator('#main'), path).not.toBeEmpty();
+    await expect(page.getByText('Page not found'), path).toHaveCount(0);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('a repository becomes a project; its webhook signal on the sync server syncs it at once', async ({ page }) => {
+  const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' };
+  let issueCalls = 0;
+  await page.route('https://api.github.com/**', (route) => {
+    const url = route.request().url();
+    if (route.request().method() === 'OPTIONS') {
+      return route.fulfill({ status: 204, headers: cors });
+    }
+    issueCalls += url.includes('/issues?') ? 1 : 0;
+    const json = url.includes('/user/repos')
+      ? [{ full_name: 'acme/app', html_url: 'https://github.com/acme/app', has_issues: true }]
+      : url.includes('/issues?')
+        ? [{ number: 1, title: 'Fix login', body: '', state: 'open', html_url: 'https://github.com/acme/app/issues/1', labels: [] }]
+        : [];
+    return route.fulfill({ json, headers: cors });
+  });
+  // the sync server: every connection to the webhook stream gets one signal
+  await page.route('https://sync.test/hooks/**', (route) =>
+    route.fulfill({ body: ': connected\n\ndata: {}\n\n', headers: { ...cors, 'Content-Type': 'text/event-stream' } }),
+  );
+  await page.goto('/issue-sync');
+  await page.getByLabel('Token', { exact: true }).fill('test-token');
+  await page.getByRole('button', { name: 'Connect' }).click();
+  await page.getByRole('button', { name: 'Import' }).first().click();
+  await expect(page).toHaveURL(/\/projects\//);
+  await expect(page.getByRole('textbox', { name: 'Task name' }).first()).toHaveValue('Fix login');
+
+  // in the app, not a reload: the workspace is saved a moment later
+  await page.getByRole('link', { name: 'Repos and tickets' }).click();
+  await page.getByRole('button', { name: 'Instant updates' }).click();
+  await page
+    .getByLabel('Team invite code')
+    .fill(Buffer.from(JSON.stringify({ u: 'https://sync.test', w: 'w', t: 'tok' })).toString('base64'));
+  await page.getByRole('button', { name: 'Turn on' }).click();
+  await expect(page.getByTestId('issue-sync-hook-url')).toHaveValue(/^https:\/\/sync\.test\/hooks\/[0-9a-f]{64}$/);
+  const before = issueCalls;
+  await expect.poll(() => issueCalls, { timeout: 10_000 }).toBeGreaterThan(before);
+});
+
+test('a link of the plugin portal fills in the address; a catalog plugin installs after the user saw what it asks for', async ({
+  page,
+}) => {
+  await page.goto('/plugins?install=https%3A%2F%2Fplugins.example.test%2Fhello.js');
+  await expect(page.getByLabel('Plugin URL')).toHaveValue('https://plugins.example.test/hello.js');
+  // first what it says about itself (its manifest.json); its code loads only after the yes
+  await page.getByTestId('catalog-pomodoro').click();
+  const consent = page.getByTestId('plugin-consent');
+  await expect(consent.getByRole('heading', { name: 'Install “Pomodoro timer”?' })).toBeVisible();
+  await expect(consent.getByTestId('plugin-permissions')).toHaveText('No special rights.');
+  const code = page.waitForRequest((r) => r.url().endsWith('/plugins/pomodoro/plugin.js'));
+  await consent.getByTestId('plugin-consent-install').click();
+  await code;
+  await expect(page.getByTestId('catalog-pomodoro')).toHaveText('Installed');
+});
+
+test('a webhook gets a signed call when a task is completed', async ({ page }) => {
+  const calls: { event: string; signature: string; body: { event: string; task?: { name: string } } }[] = [];
+  await page.route('https://hooks.example.test/**', async (route) => {
+    const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' };
+    if (route.request().method() === 'OPTIONS') {
+      return route.fulfill({ status: 204, headers: cors });
+    }
+    const headers = route.request().headers();
+    calls.push({ event: headers['x-ovaro-event']!, signature: headers['x-ovaro-signature'] ?? '', body: route.request().postDataJSON() });
+    return route.fulfill({ status: 204, headers: cors });
+  });
+  await page.goto('/webhooks');
+  await page.getByTestId('webhook-url').fill('https://hooks.example.test/ovaro');
+  await page.getByTestId('webhook-secret').fill('s3cret');
+  await page.getByTestId('webhook-add').click();
+  await expect(page.getByTestId('webhook')).toHaveCount(1);
+  await page.getByTestId('webhook-test').click();
+  await expect.poll(() => calls.map((c) => c.event)).toContain('ping');
+
+  // a task created and completed in My tasks: the webhook listens to both (the default choice); the created call waits for the name
+  type AppElement = { __vue_app__: { config: { globalProperties: { $router: { push(p: string): Promise<unknown> } } } } };
+  await page.evaluate(() =>
+    (document.querySelector('#app') as unknown as AppElement).__vue_app__.config.globalProperties.$router.push('/my-tasks'),
+  );
+  await page.getByRole('button', { name: 'Add task' }).first().click();
+  await page.keyboard.type('Call the printer');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => calls.find((c) => c.event === 'task.created')?.body.task?.name).toBe('Call the printer');
+  await page
+    .getByRole('row', { name: /Call the printer/ })
+    .getByRole('button', { name: 'Mark complete' })
+    .click();
+  await expect.poll(() => calls.find((c) => c.event === 'task.completed')?.body.task?.name).toBe('Call the printer');
+  expect(calls.find((c) => c.event === 'task.completed')!.signature).toMatch(/^sha256=[0-9a-f]{64}$/);
+});

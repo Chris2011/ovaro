@@ -1,0 +1,20 @@
+{
+  "languages": {
+    "name": "Sprachen",
+    "description": "Ovaro in anderen Sprachen nutzen. Mit Deutsch; noch nicht übersetzte Texte bleiben Englisch.",
+    "label": "Sprache",
+    "set": "Sprache ändern",
+    "changed": "Sprache geändert.",
+    "faq": {
+      "change": {
+        "question": "Wie ändere ich die Sprache?",
+        "answer": "In der Kopfzeile auf großen Bildschirmen oder unter Einstellungen → Sprache."
+      }
+    }
+  },
+  "errors": {
+    "languages": {
+      "invalid": "Unbekannte Sprache: {locale}"
+    }
+  }
+}

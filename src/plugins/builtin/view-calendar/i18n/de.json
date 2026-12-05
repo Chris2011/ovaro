@@ -1,0 +1,25 @@
+{
+  "view-calendar": {
+    "name": "Kalenderansicht",
+    "description": "Aufgaben an ihrem Fälligkeitsdatum im Monats- oder Wochenkalender – zum Verschieben ziehen.",
+    "today": "Heute",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "mode": "Kalenderzeitraum",
+    "month": "Monat",
+    "week": "Woche",
+    "colorBy": "Färben nach",
+    "colorByProject": "Projektfarbe",
+    "weekends": "Wochenenden",
+    "showCompleted": "Erledigte Aufgaben",
+    "unscheduled": "Ohne Termin",
+    "unscheduledHint": "Zieh eine Aufgabe auf einen Tag, um ihr ein Fälligkeitsdatum zu geben.",
+    "noUnscheduled": "Jede Aufgabe hat ein Fälligkeitsdatum.",
+    "closeUnscheduled": "Aufgaben ohne Termin schließen",
+    "addOn": "Aufgabe am {date} hinzufügen",
+    "newTaskName": "Name der neuen Aufgabe",
+    "untitled": "Aufgabe ohne Namen",
+    "chipHint": "{name} – auf einen anderen Tag ziehen oder Alt + Pfeiltasten drücken",
+    "keyboardHint": "Tipp: Aufgabe fokussieren und Alt + Pfeiltasten drücken, um sie um einen Tag oder eine Woche zu verschieben."
+  }
+}

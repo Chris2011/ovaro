@@ -1,0 +1,41 @@
+Ovaro
+Copyright 2026 The Ovaro Authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Ovaro is an independent project. It is not affiliated with, endorsed by or
+sponsored by the makers of any other work-management product. Feature names
+used in Ovaro (tasks, projects, boards, timelines, goals, portfolios, rules,
+forms …) are generic terms. All product names and trademarks mentioned in this
+repository belong to their respective owners. The Ovaro name, logo
+(src/shell/logo.svg, and the app icons in public/icons made from it) and the guide character Ovi are original designs made for
+Ovaro.
+
+---------------------------------------------------------------------------
+Third-party content bundled with this product (under its own license):
+
+* Fredoka typeface (via @fontsource/fredoka) – SIL Open Font License 1.1,
+  see node_modules/@fontsource/fredoka/LICENSE. Used for headings and the
+  wordmark.
+
+* Lucide icons (via lucide-vue-next) – ISC License, Copyright (c) Lucide
+  Contributors (portions Copyright (c) Cole Bemis, as part of Feather, MIT),
+  see node_modules/lucide-vue-next/LICENSE. The icons of the OvIcon component
+  (src/shared/ui/icons.ts).
+
+Third-party libraries used at runtime (installed via npm, not copied into
+this repository): Vue, Vue Router, vue-i18n, Pinia, VueUse (@vueuse/core) –
+all MIT licensed; Dexie – Apache License 2.0; lucide-vue-next – ISC License.
+Styles are generated at build time with Tailwind CSS and daisyUI – both MIT
+licensed; the generated CSS is part of the build.
+
+The desktop app (src-tauri/, built with `npm run desktop:build`) is made with
+Tauri – MIT OR Apache License 2.0; its Rust crates are listed in
+src-tauri/Cargo.lock and keep their own licenses.
+
+Used by the dev server only, never in the app: Swagger UI (swagger-ui-dist)
+for the remote API's documentation at /api/docs – Apache License 2.0, see
+node_modules/swagger-ui-dist/LICENSE.
+
+Plugins that bundle further libraries list them in their own
+THIRD-PARTY-NOTICES.md.

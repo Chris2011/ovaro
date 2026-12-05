@@ -1,0 +1,279 @@
+# Release of Ovaro – after every push to main whose checks (workflow CI) are green. It releases the version in
+# package.json when there is no tag v<version> yet. Versions are raised in each change with `npm run bump`
+# (CONTRIBUTING.md › Releases) – nothing here ever commits to the repository. A push that raised no version ends after
+# the first job. "Run workflow" starts it by hand, e.g. to finish a release whose run failed.
+#
+#   version   reads package.json and CHANGELOG.md and decides: release, or nothing to do
+#   prepare   release notes from the version's changelog section, the web build as a zip in a draft release
+#   desktop   Tauri installers for Windows (MSI, NSIS), macOS (.dmg, universal) and Linux (.deb, .rpm, AppImage),
+#             uploaded into the draft
+#   pages     on GitHub Pages: the web app (an installable PWA) under /<repository>/ and the plugin portal under
+#             /<repository>/portal/ – only when the repository variable DEPLOY_PAGES is "true"
+#             (Settings › Pages › Source: GitHub Actions)
+#   publish   turns the draft into the real release – that creates the tag on the checked commit
+#
+# Actions are pinned to commit SHAs; the comment behind each one names the release.
+
+name: Release
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# one release run at a time; a newer push replaces a run that is still building
+concurrency:
+  group: release
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 22
+  # the commit CI checked (a run started by hand takes the newest one)
+  SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+jobs:
+  version:
+    name: New version?
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.version.outputs.release }}
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SHA }}
+
+      - name: Version, changelog and tag
+        id: version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          tag="v$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          # 1.0.0-rc.1 and the like become a pre-release
+          if [[ "$version" == *-* ]]; then echo "prerelease=true" >> "$GITHUB_OUTPUT"; else echo "prerelease=false" >> "$GITHUB_OUTPUT"; fi
+          heading="$(grep -m1 -F "## [$version]" CHANGELOG.md || true)"
+          if [ -z "$heading" ]; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "::error::CHANGELOG.md has no section for $version (npm run bump writes it)."
+            exit 1
+          elif echo "$heading" | grep -iq 'unreleased'; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::$version is still marked Unreleased in CHANGELOG.md – give its section a date to release it."
+          elif git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::$tag is released already – raise the version in package.json for a new release."
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Releasing $tag."
+          fi
+
+  prepare:
+    name: Web build and draft release
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      release_id: ${{ steps.release.outputs.id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SHA }}
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Release notes from CHANGELOG.md
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          # everything between "## [<version>]" and the next "## " heading, without leading blank lines
+          awk -v version="$VERSION" '
+            index($0, "## [" version "]") == 1 { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md | sed -e '/./,$!d' > release-notes.md
+          cat release-notes.md
+
+      # CI has checked this commit already: build only
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+
+      - name: Pack the web build
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: cd dist && zip -qr "../ovaro_${VERSION}_web.zip" .
+
+      - name: Create the draft release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+          TAG: ${{ needs.version.outputs.tag }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
+        run: |
+          # a draft has no tag yet – it points at the checked commit, and publishing creates the tag there. A later run
+          # for the same version reuses the draft and moves it to its own commit with the current notes.
+          release_id="$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+            --jq ".[] | select(.draft and .tag_name == \"$TAG\") | .id" | head -n 1)"
+          if [ -z "$release_id" ]; then
+            release_id="$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases" \
+              -f tag_name="$TAG" \
+              -f target_commitish="$SHA" \
+              -f name="Ovaro $VERSION" \
+              -F body=@release-notes.md \
+              -F draft=true \
+              -F prerelease="$PRERELEASE" \
+              --jq .id)"
+          else
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$release_id" \
+              -f target_commitish="$SHA" \
+              -F body=@release-notes.md \
+              --silent
+          fi
+          echo "id=$release_id" >> "$GITHUB_OUTPUT"
+          gh release upload "$TAG" "ovaro_${VERSION}_web.zip" --clobber
+
+  desktop:
+    name: Desktop (${{ matrix.name }})
+    needs: [version, prepare]
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            runner: windows-latest
+            args: ''
+            rust_targets: ''
+          - name: macOS
+            runner: macos-latest
+            # one .dmg for Apple silicon and Intel
+            args: --target universal-apple-darwin
+            rust_targets: aarch64-apple-darwin x86_64-apple-darwin
+          - name: Linux
+            # oldest supported Ubuntu: the .deb and the AppImage then also run on older glibc versions
+            runner: ubuntu-22.04
+            args: ''
+            rust_targets: ''
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SHA }}
+
+      - name: Linux packages for Tauri
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Rust toolchain
+        shell: bash
+        env:
+          RUST_TARGETS: ${{ matrix.rust_targets }}
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          for target in $RUST_TARGETS; do rustup target add "$target"; done
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: src-tauri -> target
+          key: ${{ matrix.name }}
+
+      - run: npm ci --no-audit --no-fund
+
+      # same as `npm run desktop:build` (tauri build – it runs `npm run build` itself), uploads into the draft
+      - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # action-v1.0.0
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          tauriScript: npx tauri
+          args: ${{ matrix.args }}
+          releaseId: ${{ needs.prepare.outputs.release_id }}
+
+  pages:
+    name: Web app and plugin portal on GitHub Pages
+    needs: [version, prepare]
+    if: vars.DEPLOY_PAGES == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SHA }}
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      # Pages serves the repository under /<name>/; 404.html is the app too, so a link to a page inside it works
+      - name: Build the app for /${{ github.event.repository.name }}/
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+        run: |
+          node scripts/build-plugins.mjs
+          npx vite build
+          cp dist/index.html dist/404.html
+
+      # the plugin portal beside it: its links lead one folder up, to the app
+      - name: Build the plugin portal into portal/
+        run: |
+          npm run portal:build
+          cp -r dist-portal dist/portal
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  publish:
+    name: Publish the release
+    needs: [version, prepare, desktop, pages]
+    # Pages may be skipped (not set up), never failed; every installer must be there
+    if: always() && needs.prepare.result == 'success' && needs.desktop.result == 'success' && needs.pages.result != 'failure' && needs.pages.result != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ needs.prepare.outputs.release_id }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
+        run: |
+          # publishing creates the tag v<version> on the commit the draft points at
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" \
+            -F draft=false \
+            -f make_latest="$([ "$PRERELEASE" = true ] && echo false || echo true)" \
+            --silent

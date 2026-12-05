@@ -1,0 +1,23 @@
+{
+  "example": {
+    "name": "Example plugin",
+    "description": "Reference for plugin authors: command, page, translations and storage.",
+    "open": "Open example plugin",
+    "greet": "Example: say hello",
+    "hello": "Hello from the example plugin! Greeted {count} times.",
+    "title": "Example plugin",
+    "intro": "This page comes from a plugin. It shows how plugins use commands, pages, texts and storage.",
+    "button": "Run command",
+    "path": {
+      "title": "Demo path",
+      "subtitle": "Example plugin",
+      "unit": "Note names",
+      "afterC": "Which note comes after C?",
+      "beforeG": "Which note comes before G?",
+      "everyType": "Every exercise type",
+      "higher": "Which note was higher?",
+      "first": "The first",
+      "second": "The second"
+    }
+  }
+}

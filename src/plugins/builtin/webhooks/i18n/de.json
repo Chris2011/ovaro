@@ -1,0 +1,63 @@
+{
+  "webhooks": {
+    "name": "Webhooks",
+    "description": "Web-Adressen aufrufen, wenn im Workspace etwas passiert – für Automatisierungsdienste oder den eigenen Server.",
+    "intro": "Wenn in diesem Workspace etwas passiert – eine Aufgabe angelegt oder erledigt, ein Kommentar, ein Statusbericht – ruft Ovaro die Adressen auf, die du hier einträgst. Die Webhooks liegen nur auf diesem Gerät.",
+    "listTitle": "Webhooks dieses Workspaces",
+    "signed": "signiert",
+    "active": "An",
+    "test": "Testen",
+    "remove": "Entfernen",
+    "addTitle": "Webhook hinzufügen",
+    "addHint": "Der Empfänger bekommt ein POST mit JSON: das Ereignis, den Workspace und die Aufgabe oder das Projekt, um das es geht. Er muss Aufrufe von Webseiten erlauben (CORS).",
+    "url": "Adresse",
+    "urlPlaceholder": "https://example.org/hooks/ovaro",
+    "events": "Ereignisse",
+    "allEvents": "Alle Ereignisse",
+    "secret": "Geheimnis (optional)",
+    "generate": "Erzeugen",
+    "secretHint": "Mit Geheimnis trägt jeder Aufruf X-Ovaro-Signature: sha256= und den HMAC-SHA256 seines Inhalts – so erkennt der Empfänger, dass er von dir kommt.",
+    "add": "Hinzufügen",
+    "logTitle": "Letzte Aufrufe",
+    "logEmpty": "Noch keine Aufrufe. Ändere etwas im Workspace oder klicke Testen.",
+    "failed": "fehlgeschlagen",
+    "notArrived": "Nicht angekommen ({error}): Der Empfänger ist offline oder erlaubt keine Aufrufe von Webseiten (CORS).",
+    "privacy": "Webhooks schicken die Namen von Aufgaben und Projekten an die Adressen, die du einträgst – nur an diese und nur, solange Ovaro offen ist. Der KI-Assistent und die Remote-API können keine Webhooks anlegen oder ändern.",
+    "testOk": "Der Webhook hat geantwortet ({status}).",
+    "testFailed": "Der Webhook hat nicht wie erwartet geantwortet: {why}",
+    "event": {
+      "task": {
+        "created": "Aufgabe angelegt",
+        "completed": "Aufgabe erledigt oder wieder geöffnet",
+        "updated": "Aufgabe geändert",
+        "assigned": "Aufgabe zugewiesen",
+        "deleted": "Aufgabe gelöscht"
+      },
+      "comment": {
+        "added": "Kommentar geschrieben"
+      },
+      "project": {
+        "created": "Projekt angelegt"
+      },
+      "status": {
+        "posted": "Statusbericht veröffentlicht"
+      },
+      "form": {
+        "submitted": "Formular abgeschickt"
+      }
+    },
+    "commands": {
+      "add": "Webhook hinzufügen",
+      "setActive": "Webhook ein- oder ausschalten",
+      "remove": "Webhook entfernen",
+      "test": "Webhook testen"
+    }
+  },
+  "errors": {
+    "webhooks": {
+      "url": "Nur https-Adressen (einfaches http nur zu diesem Computer): {url}",
+      "noEvents": "Wähle mindestens ein Ereignis.",
+      "notFound": "Diesen Webhook gibt es nicht mehr."
+    }
+  }
+}

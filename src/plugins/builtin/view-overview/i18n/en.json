@@ -1,0 +1,34 @@
+{
+  "view-overview": {
+    "name": "Project overview",
+    "description": "The Overview tab of a project: description, brief, roles, key resources, milestones, progress and connected goals.",
+    "commands": {
+      "addResource": "Add key resource",
+      "removeResource": "Remove key resource"
+    },
+    "descriptionTitle": "Description",
+    "descriptionPlaceholder": "What is this project about? Add a description.",
+    "brief": "Project brief",
+    "briefPlaceholder": "Write the brief: goals, scope, who it is for.",
+    "progress": "Progress",
+    "doneOf": "{done} of {total} tasks completed",
+    "overdue": "{n} overdue",
+    "roles": "Project roles",
+    "owner": "Project owner",
+    "member": "Member",
+    "addMember": "Add member",
+    "removeMember": "Remove {name}",
+    "resources": "Key resources",
+    "addResource": "Add link",
+    "removeResource": "Remove {name}",
+    "url": "Link (https://…)",
+    "linkTitle": "Title (optional)",
+    "invalidUrl": "Please enter a web link (https://…) or an email link (mailto:).",
+    "milestones": "Milestones",
+    "noMilestones": "No milestones yet. Mark a task as milestone to see it here.",
+    "complete": "Mark {name} complete",
+    "goals": "Connected goals",
+    "noGoals": "This project supports no goal yet.",
+    "portfolios": "Portfolios"
+  }
+}

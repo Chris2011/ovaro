@@ -1,0 +1,27 @@
+{
+  "status-updates": {
+    "name": "Statusberichte",
+    "description": "Berichte, wie es um ein Projekt steht: Farbe, Titel und ein kurzer Bericht, in der Projektübersicht und auf der Startseite.",
+    "commands": {
+      "post": "Statusbericht veröffentlichen"
+    },
+    "status": "Status",
+    "set": "Status setzen",
+    "title": "Titel",
+    "titlePlaceholder": "z. B. Design ist eine Woche im Verzug",
+    "text": "Bericht",
+    "post": "Veröffentlichen",
+    "draft": "Aus dem Projekt entwerfen",
+    "none": "Noch kein Status. Setze einen, damit alle wissen, wie es um das Projekt steht.",
+    "noneAnywhere": "Noch kein Projekt hat einen Status.",
+    "history": "Frühere Berichte",
+    "latest": "Statusberichte",
+    "sections": {
+      "summary": "Zusammenfassung",
+      "done": "Was wir geschafft haben",
+      "next": "Wie es weitergeht",
+      "blockers": "Hindernisse"
+    },
+    "numbers": "{done} Aufgaben diese Woche erledigt, {overdue} überfällig, {open} offen."
+  }
+}

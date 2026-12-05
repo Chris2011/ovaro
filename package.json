@@ -1,0 +1,77 @@
+{
+  "name": "ovaro",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Plan, track and finish work together – tasks, projects, goals and portfolios in the browser, with plugins and a local AI assistant.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/build-plugins.mjs && vite",
+    "build": "vue-tsc --noEmit && node scripts/build-plugins.mjs && vite build",
+    "preview": "vite preview",
+    "typecheck": "vue-tsc --noEmit",
+    "lint": "oxlint src test scripts portal/src plugins",
+    "lint:fix": "oxlint --fix src test scripts portal/src plugins",
+    "format": "oxfmt src test scripts server portal plugins",
+    "format:check": "oxfmt --check src test scripts server portal plugins",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "screenshots": "playwright test -c playwright.screenshots.config.ts",
+    "plugins:build": "node scripts/build-plugins.mjs",
+    "portal": "node scripts/build-plugins.mjs && node scripts/plugin-catalog.mjs && vite -c portal/vite.config.ts",
+    "portal:build": "node scripts/build-plugins.mjs && node scripts/plugin-catalog.mjs && vite build -c portal/vite.config.ts",
+    "bump": "node scripts/bump.mjs",
+    "prepare": "husky",
+    "wiki:lint": "node .claude/skills/llm-wiki/lint.mjs",
+    "storybook": "storybook dev -p 6026",
+    "build-storybook": "storybook build",
+    "sync-server": "node server/main.ts",
+    "desktop": "tauri dev",
+    "desktop:build": "tauri build"
+  },
+  "dependencies": {
+    "@fontsource/fredoka": "^5.3.0",
+    "@vueuse/core": "^15.0.0",
+    "dexie": "^4.4.7",
+    "lucide-vue-next": "^1.0.0",
+    "pinia": "^4.1.0",
+    "vue": "^3.5.45",
+    "vue-i18n": "^11.4.20",
+    "vue-router": "^5.5.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@storybook/vue3-vite": "^10.6.8",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tauri-apps/cli": "^2.13.0",
+    "@types/node": "^22.20.5",
+    "@vitejs/plugin-vue": "^6.0.11",
+    "@vue/test-utils": "^2.5.1",
+    "daisyui": "^5.8.0",
+    "fake-indexeddb": "^6.2.8",
+    "happy-dom": "^21.0.4",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
+    "oxfmt": "^0.72.0",
+    "oxlint": "^1.87.0",
+    "storybook": "^10.6.8",
+    "swagger-ui-dist": "5.35.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.8",
+    "vite-plugin-pwa": "2.0.0",
+    "vitest": "^5.1.0",
+    "vue-tsc": "^3.3.14"
+  },
+  "lint-staged": {
+    "{src,test,scripts}/**/*.{js,mjs,ts,vue}": [
+      "oxlint --fix",
+      "oxfmt --no-error-on-unmatched-pattern"
+    ],
+    "{src,test,scripts}/**/*.{json,css,md}": "oxfmt --no-error-on-unmatched-pattern"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
+}

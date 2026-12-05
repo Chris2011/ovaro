@@ -1,0 +1,121 @@
+{
+  "reporting": {
+    "name": "Berichte",
+    "description": "Dashboards mit Diagrammen über Aufgaben, Projekte, Ziele und Zeit – für den ganzen Workspace, je Projekt und je Portfolio.",
+    "subtitle": "Sieh in Diagrammen, wie die Arbeit läuft.",
+    "create": "Dashboard erstellen",
+    "universal": "Dashboards",
+    "empty": "Noch keine Dashboards",
+    "emptyText": "Erstelle eines, um Aufgaben, Projekte, Ziele oder Zeit im ganzen Workspace darzustellen.",
+    "nCharts": "Diagramme: {n}",
+    "ofProjects": "Dashboards von Projekten und Portfolios",
+    "notFound": "Dieses Dashboard gibt es nicht (mehr).",
+    "back": "Zurück zu den Berichten",
+    "dashboardName": "Name des Dashboards",
+    "deleteDashboard": "Dashboard löschen",
+    "confirmDelete": "Dashboard „{name}“ mit allen Diagrammen löschen?",
+    "untitled": "Neues Dashboard",
+    "untitledChart": "Diagramm ohne Titel",
+    "print": "Drucken / PDF",
+    "addChart": "Diagramm hinzufügen",
+    "editChart": "Diagramm bearbeiten",
+    "noCharts": "Noch keine Diagramme",
+    "noChartsText": "Füge ein Diagramm hinzu, um deine Arbeit auf einen Blick zu sehen.",
+    "moveUp": "Nach oben",
+    "moveDown": "Nach unten",
+    "halfWidth": "Halbe Breite",
+    "fullWidth": "Volle Breite",
+    "deleteChart": "Diagramm löschen",
+    "noData": "Noch nichts anzuzeigen",
+    "legend": {
+      "total": "Gesamt",
+      "done": "Erledigt",
+      "remaining": "Verbleibend"
+    },
+    "showing": "{name}: {n} Einträge",
+    "drillHint": "Klicke auf einen Balken, um zu sehen, was dahintersteckt.",
+    "nothing": "Hier ist nichts.",
+    "week": "Woche",
+    "group": "Gruppe",
+    "value": "Wert",
+    "total": "Gesamt",
+    "noStatus": "Kein Status",
+    "companyGoals": "Unternehmensziele",
+    "defaults": {
+      "bySection": "Offene Aufgaben nach Abschnitt",
+      "byAssignee": "Offene Aufgaben nach zuständiger Person",
+      "upcoming": "Anstehende Aufgaben nach zuständiger Person",
+      "burnup": "Erledigte Aufgaben im Zeitverlauf"
+    },
+    "chartTitle": "Titel",
+    "kind": "Diagrammtyp",
+    "kinds": {
+      "bar": "Balken",
+      "column": "Säulen",
+      "line": "Linie",
+      "donut": "Ring",
+      "number": "Zahl",
+      "burnup": "Burn-up",
+      "burndown": "Burn-down",
+      "lollipop": "Lollipop"
+    },
+    "source": "Daten",
+    "sources": {
+      "tasks": "Aufgaben",
+      "projects": "Projekte",
+      "goals": "Ziele",
+      "time": "Erfasste Zeit"
+    },
+    "groupBy": "Gruppieren nach",
+    "groups": {
+      "section": "Abschnitt",
+      "assignee": "Zuständige Person",
+      "project": "Projekt",
+      "completed": "Erledigt",
+      "due": "Fälligkeit",
+      "week": "Woche",
+      "none": "Nichts (eine Summe)",
+      "status": "Status",
+      "owner": "Verantwortlich",
+      "team": "Team",
+      "period": "Zeitraum",
+      "task": "Aufgabe"
+    },
+    "measure": "Messgröße",
+    "measures": {
+      "count": "Anzahl",
+      "estimate": "Geschätzte Zeit",
+      "sum": "Summe von {name}",
+      "avg": "Durchschnitt von {name}",
+      "progress": "Durchschnittlicher Fortschritt (%)",
+      "time": "Erfasste Zeit",
+      "entries": "Anzahl der Zeiteinträge"
+    },
+    "completion": "Aufgaben",
+    "completions": {
+      "incomplete": "Offene Aufgaben",
+      "completed": "Erledigte Aufgaben",
+      "all": "Alle Aufgaben"
+    },
+    "size": "Breite",
+    "projectsFilter": "Nur diese Projekte (keine: alle)",
+    "commands": {
+      "create": "Dashboard erstellen",
+      "update": "Dashboard umbenennen",
+      "delete": "Dashboard löschen",
+      "addChart": "Diagramm hinzufügen",
+      "updateChart": "Diagramm ändern",
+      "deleteChart": "Diagramm löschen",
+      "moveChart": "Diagramm verschieben",
+      "ensure": "Dashboard eines Projekts"
+    }
+  },
+  "errors": {
+    "reporting": {
+      "notFound": "Dieses Dashboard gibt es nicht.",
+      "chartNotFound": "Dieses Diagramm gibt es nicht.",
+      "badKind": "Unbekannter Diagrammtyp.",
+      "badTarget": "Projekt oder Portfolio nicht gefunden."
+    }
+  }
+}

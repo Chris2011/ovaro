@@ -1,0 +1,16 @@
+{
+  "view-note": {
+    "name": "Project note",
+    "description": "The Note tab of a project: one Markdown document for notes, decisions and drafts.",
+    "commands": {
+      "save": "Save note"
+    },
+    "mode": "Edit or preview",
+    "edit": "Edit",
+    "preview": "Preview",
+    "placeholder": "Write notes, decisions, drafts … Markdown works: # heading, **bold**, - list.",
+    "saved": "Saved {time}",
+    "empty": "Nothing written yet",
+    "emptyText": "Switch to Edit to start the project's note."
+  }
+}

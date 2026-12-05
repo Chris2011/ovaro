@@ -1,0 +1,240 @@
+{
+  "ai-assistant": {
+    "name": "AI assistant",
+    "description": "A local AI model of your own (Ollama, LM Studio …) that knows your workspace: plans, summarises and acts in Ovaro – set up with a wizard; everything stays on this computer.",
+    "open": "Open the AI assistant",
+    "tile": {
+      "title": "AI assistant",
+      "text": "Your own local AI model – nothing leaves this computer."
+    },
+    "page": {
+      "title": "AI assistant",
+      "subtitle": "Chat with a local AI model of your own about your work. It runs on this computer – no account, no costs, nothing goes to the internet.",
+      "notSetUp": "Not set up yet",
+      "notSetUpText": "The wizard helps you choose a local AI server, test the connection and install a model.",
+      "setUp": "Set up",
+      "settings": "Change settings"
+    },
+    "wizard": {
+      "title": "Set up the AI assistant",
+      "close": "Close",
+      "stepProvider": "Provider",
+      "stepConnect": "Connect",
+      "stepModel": "Model",
+      "stepDone": "Done",
+      "back": "Back",
+      "next": "Next",
+      "start": "Start",
+      "apply": "Apply",
+      "providerIntro": "Which local AI server runs on your computer? Everything stays on your device – nothing goes to the internet. Ollama is the easiest.",
+      "baseUrl": "Address (base URL)",
+      "apiKey": "API key",
+      "optional": "(optional)",
+      "leaveEmpty": "leave empty if not needed",
+      "keyHint": "Only needed if your server asks for a key (e.g. LiteLLM with a master key).",
+      "test": "Test connection",
+      "testing": "Testing …",
+      "connected": "Connected – {count} model found | Connected – {count} models found",
+      "modelIntro": "Pick a free model. Larger models understand more but need more memory and time; Qwen and Llama can also use Ovaro's commands.",
+      "installed": "✓ installed",
+      "install": "Install",
+      "cancel": "Cancel",
+      "retry": "Try again",
+      "quantTitle": "Quantization: smaller is faster and needs less memory, larger is more accurate. Q4_K_M (★) is usually the best trade-off, ✓ = installed.",
+      "runningDownloads": "Running downloads",
+      "otherModels": "Other installed models",
+      "enterModel": "or enter a model name",
+      "modelPlaceholder": "e.g. qwen2.5:7b",
+      "installHint": "Installing downloads the model once through Ollama (several GB). After that everything runs offline on your computer.",
+      "done": "Done! {provider} with {model} is set up.",
+      "tryHint": "Ask it for example: “Break the website launch into tasks for next week.”"
+    },
+    "providers": {
+      "testConnection": "Test the connection.",
+      "ollama": {
+        "name": "Ollama (local, free)",
+        "blurb": "Runs completely on your computer, without an account and at no cost. Ideal to start with.",
+        "setup1": "Install and start Ollama from ollama.com.",
+        "setup2": "Click “Test connection” here.",
+        "setup3": "Pick a model in the next step – missing models can be installed right there."
+      },
+      "lmstudio": {
+        "name": "LM Studio (local)",
+        "blurb": "Local models with a graphical interface.",
+        "setup1": "Install LM Studio and download a model.",
+        "setup2": "Start the local server in the “Developer” tab (enable CORS)."
+      },
+      "litellm": {
+        "name": "LiteLLM proxy",
+        "blurb": "One address in front of many providers (Ollama, OpenAI, Azure, Gemini …).",
+        "setup1": "Start the LiteLLM proxy, e.g.: litellm --model ollama/qwen2.5",
+        "setup2": "Enter the address and, if needed, the master key."
+      },
+      "custom": {
+        "name": "Own server (OpenAI-compatible)",
+        "blurb": "Any service with an OpenAI-compatible interface (vLLM, llama.cpp, Jan …).",
+        "setup1": "Enter the base URL including /v1."
+      }
+    },
+    "presets": {
+      "qwen3b": "Small and fast – good on computers without a graphics card.",
+      "qwen3": "Strong all-rounder that thinks before it answers; good with tools.",
+      "qwen7b": "Balanced: understands well and stays quick.",
+      "llama31": "Meta's well-known model, reliable with tools.",
+      "qwen14b": "The most capable here – needs about 16 GB of memory."
+    },
+    "pull": {
+      "start": "Starting download …",
+      "manifest": "Loading the model description …",
+      "download": "Downloading …",
+      "verify": "Checking the downloaded file …",
+      "write": "Saving the model …",
+      "done": "Done",
+      "buffered": "No progress from Ollama – a virus scanner or web filter probably holds the answer back. The download keeps running; progress shows at the end."
+    },
+    "eta": {
+      "unknown": "Working out the time left …",
+      "seconds": "about {seconds} s left",
+      "minutes": "about {minutes} min {seconds} s left",
+      "hours": "about {hours} h {minutes} min left"
+    },
+    "terms": {
+      "aiModel": {
+        "title": "AI model",
+        "text": "The program behind an AI assistant that understands and writes text. A local model runs on your own computer, so nothing goes to the internet."
+      },
+      "quantization": {
+        "title": "Quantization",
+        "text": "How finely an AI model stores its numbers. Fewer bits (e.g. Q4) make it smaller and faster, more bits (Q8, F16) a little more accurate."
+      },
+      "gguf": {
+        "title": "GGUF",
+        "text": "A file format for compressed AI models. Ollama runs GGUF files straight on your computer; the same model comes in several quantizations (Q4_K_M, Q8_0 …)."
+      }
+    },
+    "chat": {
+      "history": "Chats ({count})",
+      "newChat": "New chat",
+      "message": "Message",
+      "placeholder": "Ask about your work – Enter sends, Shift+Enter for a new line",
+      "send": "Send",
+      "stop": "Stop",
+      "thinking": "Thinking …",
+      "writing": "Writing …",
+      "thoughts": "Thoughts",
+      "stopped": "Stopped.",
+      "empty": "Ask anything about your projects and tasks – or let it do the work.",
+      "quick1": "What is overdue and what should I do first?",
+      "quick2": "Summarise the project Website Relaunch",
+      "quick3": "Create a launch checklist with 6 tasks in a new project",
+      "quick4": "Draft a status update for my biggest project",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "searchHistory": "Search chats",
+      "questions": "{count} question | {count} questions",
+      "delete": "Delete chat",
+      "noChats": "No chats yet.",
+      "noMatches": "No chat matches.",
+      "clearHistory": "Delete all chats",
+      "confirmClear": "Delete all chats with the assistant? This cannot be undone.",
+      "sources": "Sources from the help:"
+    },
+    "undoLabel": "Changes by the AI assistant",
+    "actions": {
+      "proposed": "The assistant wants to do this:",
+      "run": "Run",
+      "decline": "Decline",
+      "done": "done",
+      "failed": "failed",
+      "declined": "declined",
+      "undo": "Undo",
+      "undone": "Undone.",
+      "readOnly": "only reads"
+    },
+    "search": {
+      "open": "Find models",
+      "title": "Find models",
+      "subtitle": "Hugging Face · GGUF only (runs on this computer with Ollama)",
+      "placeholder": "Ask about your work – Enter sends, Shift+Enter for a new line",
+      "sortLabel": "Sort by",
+      "sort": {
+        "downloads": "Most downloads",
+        "trendingScore": "Trending",
+        "likes": "Most likes",
+        "lastModified": "Newest"
+      },
+      "chipSmall": "⚡ Small & fast",
+      "smallOnly": "small only (≤ 4B)",
+      "smallTitle": "Hides models with more than 4 billion parameters – without a graphics card they answer slowly. Mixture-of-experts models (…-A3B) count with their active parameters.",
+      "ollamaOnly": "Downloading needs Ollama as the provider – you can still search and look at the models.",
+      "searching": "Searching …",
+      "nothing": "No GGUF models found. Try a shorter word.",
+      "onlyBigger": "Only larger models found – switch off “small only”.",
+      "by": "by {author}",
+      "paramsTitle": "Size of the model (billions of parameters)",
+      "official": "✓ official",
+      "officialTitle": "Published by the maker of the model itself – official sources come first",
+      "notChat": "not for chatting",
+      "notChatTitle": "Not a language model (an image or 3D generator, say): it is a GGUF file, but Ollama cannot chat with it.",
+      "gated": "🔒 login needed",
+      "gatedTitle": "The maker asks for a Hugging Face login first – Ollama cannot download it.",
+      "downloadsTitle": "Downloads (last 30 days)",
+      "likesTitle": "Likes",
+      "loadingFiles": "Loading the files …",
+      "parameters": "{count} billion parameters",
+      "architecture": "Architecture: {arch}",
+      "context": "Context: {tokens} tokens",
+      "viewOnHf": "View on Hugging Face ↗",
+      "onlySplit": "Only files split into parts – Ollama cannot download those.",
+      "noFiles": "No single GGUF files found.",
+      "quantHint": "Smaller files are faster but less accurate; {quant} (★) is usually the best trade-off.",
+      "speed": {
+        "fast": "⚡ fast",
+        "mid": "fine",
+        "slow": "slow without a graphics card"
+      },
+      "use": "Use",
+      "download": "Download",
+      "downloadTitle": "Download with Ollama ({size})",
+      "privacy": "Only the search goes to the internet. Downloaded models run entirely on your computer."
+    },
+    "faq": {
+      "local": {
+        "question": "Does the AI assistant send my data to the internet?",
+        "answer": "No. It talks to an AI server on your own computer (Ollama, LM Studio …). Only the model search asks Hugging Face, and models are downloaded from there."
+      },
+      "slow": {
+        "question": "Why are the answers so slow?",
+        "answer": "The model runs on your computer. Without a graphics card, small models (up to about 4 billion parameters, e.g. Qwen2.5 3B) answer much faster – “Find models” with “small only” shows them."
+      },
+      "actions": {
+        "question": "Can the assistant change things in Ovaro?",
+        "answer": "Yes, with Ovaro's commands – but only after you clicked “Run”. All changes of one answer are one undo step; “Undo” in the chat takes them back."
+      }
+    },
+    "guides": {
+      "setUp": {
+        "title": "Set up the AI assistant",
+        "start": {
+          "title": "Start here",
+          "text": "Tap “Set up”: a wizard leads you through it. You need a local AI server such as Ollama on this computer."
+        },
+        "wizard": {
+          "title": "Four steps",
+          "text": "Choose the server, test the connection, pick or install a model, done. Then ask it anything about your work."
+        }
+      }
+    },
+    "ask": "Ask the AI assistant"
+  },
+  "errors": {
+    "ai-assistant": {
+      "unreachable": "The AI server cannot be reached. Is it running? A server on this computer may also need to allow the app (Ollama: OLLAMA_ORIGINS=\"*\").",
+      "notFound": "Not found – check the address (it usually ends in /v1) or install the model with Ollama.",
+      "failed": "The AI server answered with an error: {detail}",
+      "noModels": "Connected, but the server has no models yet – install one in the next step.",
+      "hfOffline": "Hugging Face cannot be reached – the search needs the internet.",
+      "hfFailed": "Hugging Face answered with an error (HTTP {status})."
+    }
+  }
+}

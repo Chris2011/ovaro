@@ -1,0 +1,16 @@
+{
+  "view-note": {
+    "name": "Projektnotiz",
+    "description": "Der Tab „Notiz“ eines Projekts: ein Markdown-Dokument für Notizen, Entscheidungen und Entwürfe.",
+    "commands": {
+      "save": "Notiz speichern"
+    },
+    "mode": "Bearbeiten oder Vorschau",
+    "edit": "Bearbeiten",
+    "preview": "Vorschau",
+    "placeholder": "Notizen, Entscheidungen, Entwürfe … Markdown geht: # Überschrift, **fett**, - Liste.",
+    "saved": "Gespeichert {time}",
+    "empty": "Noch nichts geschrieben",
+    "emptyText": "Wechsle zu „Bearbeiten“, um die Notiz des Projekts zu beginnen."
+  }
+}

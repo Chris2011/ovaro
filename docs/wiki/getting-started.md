@@ -1,0 +1,55 @@
+# Getting started
+
+## Open it
+
+Ovaro runs at <https://chris2011.github.io/ovaro/> from its first release on – open it there and install it as an
+app. It starts with an empty workspace; **Create** (top left) makes your first project.
+
+## Run it on your computer
+
+You need [Node.js](https://nodejs.org/) (version 20.19 or newer):
+
+```bash
+npm install
+npm run dev
+```
+
+Then open <http://localhost:5173>. `npm run build` makes the production build in `dist/`, `npm run preview` serves it.
+
+## As an app
+
+In Chrome or Edge choose **Install Ovaro** (in the address bar), on an iPad or iPhone **Add to Home Screen**: Ovaro gets
+its own icon and window and keeps working without a network. A new version asks before it loads.
+
+## Desktop app
+
+Installers for Windows (MSI, NSIS), macOS (universal .dmg) and Linux (.deb, .rpm, AppImage) come with every
+[release](https://github.com/Chris2011/ovaro/releases). To build one yourself (needs [Rust](https://rustup.rs/) and
+the [Tauri prerequisites](https://tauri.app/start/prerequisites/)):
+
+```bash
+npm run desktop          # a window with the dev server
+npm run desktop:build    # the installers of your system in src-tauri/target/release/bundle/
+```
+
+## Simple and pro mode
+
+**Simple mode** (the default) shows what most people need and explains every word that is not plain. **Pro mode**
+(Settings) adds every field and option. Light or dark, and English or German, are in the settings too.
+
+![Settings](../screenshots/settings.png)
+
+## Your data
+
+Everything stays in this browser on your device: workspaces, settings and plugin data (IndexedDB). Ovaro needs no
+account and sends nothing to a server. Several workspaces live side by side; the people of a workspace are local
+profiles until you turn on [team sync](team-sync.md).
+
+Only what you turn on goes online:
+
+- the [AI assistant](ai.md) talks to the model server you choose, and its model search asks a public model list,
+- [team sync](team-sync.md) talks to your own sync server,
+- [connectors](connectors.md) talk to the services you connect (tokens stay in this browser),
+- [installed plugins](plugins.md) load from the address you give.
+
+Make a backup now and then: **More › Import & export › Export everything** ([Import and export](import-export.md)).

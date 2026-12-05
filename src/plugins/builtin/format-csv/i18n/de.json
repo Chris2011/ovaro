@@ -1,0 +1,41 @@
+{
+  "format-csv": {
+    "name": "CSV-Import & -Export",
+    "description": "Ein Projekt als Tabelle (CSV) exportieren und Tabellen als Aufgaben importieren, mit Spaltenzuordnung.",
+    "format": "CSV (Tabelle)",
+    "exportProject": "CSV exportieren",
+    "import": "CSV importieren",
+    "imported": "{n} Aufgaben importiert",
+    "noFile": "Keine Datei gewählt",
+    "noFileText": "Wähle eine CSV-Datei, exportiert aus einer Tabellenkalkulation oder einem anderen Tool.",
+    "chooseFile": "CSV-Datei wählen",
+    "target": "Importieren in",
+    "newProject": "Neues Projekt",
+    "existingProject": "Bestehendes Projekt",
+    "projectName": "Projektname",
+    "chooseProject": "Projekt wählen",
+    "columns": "Spalten",
+    "column": "Spalte",
+    "example": "Beispiel",
+    "importAs": "Importieren als",
+    "newField": "Neues benutzerdefiniertes Feld",
+    "preview": "Vorschau: erste {n} von {total} Zeilen",
+    "needName": "Ordne eine Spalte dem Aufgabennamen zu.",
+    "run": "{n} Zeilen importieren",
+    "cancel": "Abbrechen",
+    "targets": {
+      "name": "Aufgabenname",
+      "description": "Beschreibung",
+      "assignee": "Zuständig (E-Mail oder Name)",
+      "start": "Startdatum",
+      "due": "Fälligkeitsdatum",
+      "section": "Abschnitt / Spalte",
+      "tags": "Tags",
+      "completed": "Erledigt",
+      "parent": "Übergeordnete Aufgabe (Name)",
+      "dependencies": "Blockiert durch (Namen)",
+      "field": "Benutzerdefiniertes Feld",
+      "ignore": "Nicht importieren"
+    }
+  }
+}

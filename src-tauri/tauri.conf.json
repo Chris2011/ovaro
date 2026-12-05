@@ -1,0 +1,41 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Ovaro",
+  "version": "0.1.0",
+  "identifier": "app.ovaro.desktop",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5290",
+    "beforeDevCommand": "npm run dev -- --port 5290 --strictPort",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Ovaro",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 375,
+        "minHeight": 560,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "shortDescription": "Plan, track and finish work together.",
+    "category": "Productivity"
+  }
+}

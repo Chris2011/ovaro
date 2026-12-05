@@ -1,0 +1,89 @@
+/**
+ * Patches for the undo history: what a step changed, as the values before and after at each changed path. Plain
+ * objects are compared key by key; arrays and everything else count as one value. A missing key is `undefined`
+ * (JSON documents have no other use for it).
+ */
+export interface Patch {
+  path: string[];
+  before: unknown;
+  after: unknown;
+}
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** Deep equality of plain JSON values (missing and undefined count as the same). */
+function equal(a: unknown, b: unknown): boolean {
+  if (a === b) {
+    return true;
+  }
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null || Array.isArray(a) !== Array.isArray(b)) {
+    return false;
+  }
+  if (Array.isArray(a)) {
+    const other = b as unknown[];
+    return a.length === other.length && a.every((v, i) => equal(v, other[i]));
+  }
+  const [x, y] = [a as Record<string, unknown>, b as Record<string, unknown>];
+  for (const key in x) {
+    if (!equal(x[key], y[key])) {
+      return false;
+    }
+  }
+  for (const key in y) {
+    if (!(key in x) && y[key] !== undefined) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/** The changes from `a` to `b` (both plain JSON values). Paths are built only for what changed. */
+export function diff(a: unknown, b: unknown): Patch[] {
+  const out: Patch[] = [];
+  const path: string[] = [];
+  const walk = (x: unknown, y: unknown) => {
+    if (isObject(x) && isObject(y)) {
+      for (const key in x) {
+        path.push(key);
+        walk(x[key], y[key]);
+        path.pop();
+      }
+      for (const key in y) {
+        if (!(key in x) && y[key] !== undefined) {
+          out.push({ path: [...path, key], before: undefined, after: y[key] });
+        }
+      }
+    } else if (!equal(x, y)) {
+      out.push({ path: [...path], before: x, after: y });
+    }
+  };
+  walk(a, b);
+  return out;
+}
+
+/**
+ * Writes one side of the patches into `target` (in place: through a reactive proxy, so views update just where
+ * something changed). `copy` keeps the history's own values untouched.
+ */
+export function applyPatches(target: object, patches: readonly Patch[], side: 'before' | 'after', copy: <V>(value: V) => V): void {
+  const list = side === 'before' ? [...patches].reverse() : patches;
+  for (const patch of list) {
+    const value = patch[side];
+    let node = target as Record<string, unknown>;
+    for (const key of patch.path.slice(0, -1)) {
+      if (!isObject(node[key])) {
+        node[key] = {};
+      }
+      node = node[key] as Record<string, unknown>;
+    }
+    const last = patch.path.at(-1);
+    if (last === undefined) {
+      continue;
+    }
+    if (value === undefined) {
+      delete node[last];
+    } else {
+      node[last] = copy(value);
+    }
+  }
+}

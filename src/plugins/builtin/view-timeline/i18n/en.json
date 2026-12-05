@@ -1,0 +1,29 @@
+{
+  "view-timeline": {
+    "name": "Timeline view",
+    "description": "Tasks as bars on a time axis, with milestones and dependencies – drag to plan.",
+    "today": "Today",
+    "zoom": "Zoom",
+    "zooms": {
+      "days": "Days",
+      "weeks": "Weeks",
+      "months": "Months",
+      "quarters": "Quarters"
+    },
+    "colorBy": "Colour by",
+    "colorByProject": "Project colour",
+    "colorByAssignee": "Assignee",
+    "taskName": "Task name",
+    "untitled": "Untitled task",
+    "unscheduled": "Unscheduled",
+    "closeUnscheduled": "Close unscheduled tasks",
+    "noUnscheduled": "Every task has dates.",
+    "schedule": "Schedule",
+    "scheduleTask": "Schedule {name} from today for three days",
+    "barLabel": "{name} – open; drag or press Alt + arrow keys to move",
+    "linkHint": "Drag onto another task: that task waits for this one",
+    "empty": "No task has dates yet – schedule one from Unscheduled.",
+    "keyboardHint": "Tip: focus a bar and press Alt + ←/→ to move it, Alt + Shift + ←/→ to change its length.",
+    "find": "Find task"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "home": {
+    "name": "Home",
+    "description": "Deine Startseite: Begrüßung, meine Woche, meine Aufgaben, Projekte, Personen und ein Notizblock.",
+    "morning": "Guten Morgen, {name}",
+    "afternoon": "Guten Tag, {name}",
+    "evening": "Guten Abend, {name}",
+    "myWeek": "Meine Woche",
+    "tasksDone": "Aufgaben erledigt",
+    "collaborators": "Mitwirkende",
+    "notepad": "Privater Notizblock",
+    "notepadPlaceholder": "Notier dir etwas – nur du siehst es.",
+    "myTasks": "Meine Aufgaben",
+    "upcoming": "Demnächst",
+    "overdue": "Überfällig",
+    "completed": "Erledigt",
+    "createTask": "Aufgabe erstellen",
+    "markComplete": "Als erledigt markieren",
+    "untitled": "Unbenannte Aufgabe",
+    "empty": {
+      "upcoming": "Nichts steht an – genieß die Ruhe.",
+      "overdue": "Nichts überfällig. Super!",
+      "completed": "Noch nichts erledigt."
+    },
+    "projects": "Projekte",
+    "browse": "Alle durchsuchen",
+    "createProject": "Projekt erstellen",
+    "openTasks": "{n} offene Aufgaben",
+    "people": "Personen",
+    "nOverdue": "{n} überfällig",
+    "nDone": "{n} erledigt",
+    "nUpcoming": "{n} anstehend"
+  }
+}

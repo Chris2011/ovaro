@@ -1,0 +1,69 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "ovaro",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5290",
+        "--strictPort"
+      ],
+      "port": 5290
+    },
+    {
+      "name": "storybook-static",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "preview",
+        "--outDir",
+        "storybook-static",
+        "--port",
+        "6027",
+        "--strictPort"
+      ],
+      "port": 6027
+    },
+    {
+      "name": "ovaro-preview",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "preview",
+        "--port",
+        "6028",
+        "--strictPort"
+      ],
+      "port": 6028
+    },
+    {
+      "name": "portal",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "portal"
+      ],
+      "port": 5296
+    },
+    {
+      "name": "ovaro-pages",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "preview",
+        "--outDir",
+        "dist-pages",
+        "--base",
+        "/ovaro/",
+        "--port",
+        "6029",
+        "--strictPort"
+      ],
+      "port": 6029
+    }
+  ]
+}

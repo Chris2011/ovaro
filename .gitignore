@@ -1,0 +1,27 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.local
+.DS_Store
+storybook-static/
+*storybook.log
+dist-e2e/
+# Copied from node_modules by @coderline/alphatab-vite (ADR-004)
+public/font/
+public/soundfont/
+
+# Production builds of the screenshot run, the installed-app tests and the GitHub Pages check
+dist-shots/
+dist-pwa/
+dist-pages/
+# the sync server's data (workspaces, token hashes)
+server-data/
+
+# the plugin portal's build and the data scripts/plugin-catalog.mjs writes for it
+dist-portal/
+portal/public/catalog.json
+portal/public/pictures/
+# the installable plugins built from plugins/ (scripts/build-plugins.mjs)
+public/plugins/

@@ -1,0 +1,73 @@
+{
+  "time-tracking": {
+    "name": "Zeiterfassung",
+    "description": "Schätzungen, Timer und Zeiteinträge an Aufgaben, Wochen-Stundenzettel sowie Budgets und Stundensätze je Projekt.",
+    "subtitle": "Wohin die Zeit ging – und wie viel übrig ist.",
+    "title": "Zeiterfassung",
+    "start": "Timer starten",
+    "stop": "Stopp",
+    "estimate": "Schätzung",
+    "spent": "Aufgewendete Zeit",
+    "spentOfEstimate": "Aufgewendete Zeit von der Schätzung",
+    "duration": "Dauer",
+    "durationPlaceholder": "z. B. 1:30 oder 45m",
+    "date": "Datum",
+    "note": "Notiz",
+    "log": "Zeit erfassen",
+    "deleteEntry": "Zeiteintrag löschen",
+    "badDuration": "Gib eine Dauer wie 1:30, 1,5 oder 45m ein.",
+    "timesheet": "Stundenzettel",
+    "budgets": "Budgets & Sätze",
+    "previousWeek": "Vorige Woche",
+    "nextWeek": "Nächste Woche",
+    "weekOf": "Woche vom {date}",
+    "submitted": "Eingereicht",
+    "submit": "Woche einreichen",
+    "reopen": "Woche wieder öffnen",
+    "addRow": "Aufgabe hinzufügen …",
+    "task": "Aufgabe",
+    "total": "Summe",
+    "emptyWeek": "Diese Woche ist noch keine Zeit erfasst. Füge eine Aufgabe hinzu.",
+    "timesheetHint": "Stunden pro Tag; du kannst auch 1:30 oder 45m eingeben. Änderungen passen deine Zeiteinträge an.",
+    "project": "Projekt",
+    "budgetHours": "Budget (Stunden)",
+    "rate": "Stundensatz",
+    "spentVsBudget": "Verbraucht / Budget",
+    "cost": "Kosten / Budget",
+    "budgetOf": "Budgetstunden von {name}",
+    "rateOf": "Stundensatz von {name}",
+    "spentOf": "Aufgewendete Zeit für {name}",
+    "budgetHint": "Verbraucht zählt jeden Zeiteintrag an Aufgaben und Unteraufgaben des Projekts. Budgets und Sätze bleiben auf diesem Gerät.",
+    "commands": {
+      "add": "Zeit erfassen",
+      "update": "Zeiteintrag ändern",
+      "delete": "Zeiteintrag löschen",
+      "submit": "Stundenzettel einreichen",
+      "reopen": "Stundenzettel zurückholen",
+      "decide": "Stundenzettel freigeben oder zurückschicken"
+    },
+    "approvals": "Freigaben",
+    "approvalsHint": "Vom Team eingereichte Stundenzettel. Gib einen frei oder schicke ihn mit einer Notiz zurück – dann ist er wieder offen.",
+    "approve": "Freigeben",
+    "reject": "Zurückschicken",
+    "rejectNote": "Warum geht er zurück?",
+    "noApprovals": "Nichts freizugeben.",
+    "hoursOf": "{name} · Woche ab {date} · {hours} h",
+    "status": {
+      "submitted": "Eingereicht",
+      "approved": "Freigegeben",
+      "rejected": "Zurückgeschickt"
+    }
+  },
+  "errors": {
+    "time-tracking": {
+      "notFound": "Diesen Zeiteintrag gibt es nicht.",
+      "badMinutes": "Minuten müssen zwischen 1 und 1440 liegen.",
+      "badDate": "Datumsangaben sehen aus wie JJJJ-MM-TT.",
+      "noTask": "Aufgabe nicht gefunden.",
+      "locked": "Diese Woche ist eingereicht. Hol sie zuerst zurück.",
+      "approved": "Diese Woche ist freigegeben und bleibt so.",
+      "notSubmitted": "Diese Woche ist nicht eingereicht."
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "status-updates": {
+    "name": "Status updates",
+    "description": "Report how a project is doing: colour, title and a short report, in the project Overview and on Home.",
+    "commands": {
+      "post": "Post status update"
+    },
+    "status": "Status",
+    "set": "Set status",
+    "title": "Title",
+    "titlePlaceholder": "e.g. Design is one week late",
+    "text": "Report",
+    "post": "Post update",
+    "draft": "Draft from project",
+    "none": "No status yet. Set one to tell everyone how the project is doing.",
+    "noneAnywhere": "No project has a status yet.",
+    "history": "Earlier updates",
+    "latest": "Status updates",
+    "sections": {
+      "summary": "Summary",
+      "done": "What we did",
+      "next": "What's next",
+      "blockers": "Blockers"
+    },
+    "numbers": "{done} tasks completed this week, {overdue} overdue, {open} open."
+  }
+}

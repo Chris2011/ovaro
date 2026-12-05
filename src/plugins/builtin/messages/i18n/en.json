@@ -1,0 +1,31 @@
+{
+  "messages": {
+    "name": "Messages",
+    "description": "Conversations in a project that belong to no single task: announcements, questions, decisions.",
+    "commands": {
+      "post": "Post message",
+      "delete": "Delete message",
+      "like": "Like message",
+      "new": "New message"
+    },
+    "create": "Message",
+    "new": "New message",
+    "title": "Subject",
+    "text": "Message",
+    "textPlaceholder": "Write your message… ({'@'} mentions someone)",
+    "to": "To:",
+    "noRecipients": "only you – add members to the project",
+    "post": "Post message",
+    "empty": "No messages yet",
+    "emptyText": "Share news, ask a question or record a decision with everyone in the project.",
+    "toTask": "Convert to task",
+    "delete": "Delete message",
+    "like": "Like",
+    "comments": "Comments ({n})",
+    "reply": "Reply",
+    "replyPlaceholder": "Reply… ({'@'} mentions someone)",
+    "send": "Send",
+    "pickProject": "Which project is the message for?",
+    "noProjects": "No projects yet"
+  }
+}

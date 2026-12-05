@@ -1,0 +1,62 @@
+{
+  "inbox": {
+    "name": "Inbox",
+    "description": "Notifications about your work: assignments, comments, {'@'}mentions, approvals, status updates, messages and due dates.",
+    "commands": {
+      "record": "Record notifications",
+      "notify": "Notify people",
+      "update": "Update notifications"
+    },
+    "kinds": {
+      "assigned": "assigned a task to you",
+      "comment": "commented",
+      "mention": "mentioned you",
+      "completed": "completed a task",
+      "due-soon": "Task due soon",
+      "status": "posted a status update",
+      "message": "posted a message",
+      "approval": "changed the approval: {status}",
+      "liked": "liked your comment",
+      "added-follower": "added you as a collaborator",
+      "rule": "A rule notified you"
+    },
+    "tabs": {
+      "activity": "Activity",
+      "bookmarks": "Bookmarks",
+      "archive": "Archive"
+    },
+    "filters": {
+      "all": "All",
+      "unread": "Unread",
+      "mentions": "{'@'}Mentioned",
+      "assigned": "Assigned to me"
+    },
+    "filterLabel": "Filter notifications",
+    "empty": {
+      "activity": "You're all caught up",
+      "bookmarks": "No bookmarks yet",
+      "archive": "Nothing archived",
+      "text": "Notifications about your tasks, comments and projects show up here."
+    },
+    "keys": {
+      "move": "move",
+      "archive": "archive",
+      "unread": "read / unread"
+    },
+    "markRead": "Mark as read",
+    "markUnread": "Mark as unread",
+    "markAllRead": "Mark all read",
+    "archiveAll": "Archive all",
+    "archive": "Archive",
+    "unarchive": "Move back to inbox",
+    "bookmark": "Bookmark",
+    "unbookmark": "Remove bookmark",
+    "deleted": "Deleted",
+    "nothingSelected": "Select a notification to read it here",
+    "readingPane": "Reading pane",
+    "latestComments": "Latest comments",
+    "reply": "Reply",
+    "replyPlaceholder": "Reply… ({'@'} mentions someone)",
+    "send": "Send"
+  }
+}

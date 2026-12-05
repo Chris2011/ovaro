@@ -1,0 +1,106 @@
+<p align="center">
+  <img src="src/shell/logo.svg" alt="Ovaro logo: a round check mark in blue and violet" width="128" height="128">
+</p>
+
+<h1 align="center">Ovaro</h1>
+
+<p align="center"><i>Work management, done better.</i></p>
+
+<p align="center">
+  <b>Plan, track and finish work – right in your browser.</b><br>
+  Tasks, projects, goals and portfolios for you and your team, with a command bar, a friendly guide and an AI that
+  runs on your own computer.
+</p>
+
+<p align="center">
+  <a href="https://github.com/Chris2011/ovaro/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Chris2011/ovaro/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Vue 3" src="https://img.shields.io/badge/Vue-3.5-42b883">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-6-3178c6">
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-8-646cff">
+  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-4-38bdf8">
+  <img alt="Tauri" src="https://img.shields.io/badge/Tauri-2-24c8db">
+  <img alt="Local first" src="https://img.shields.io/badge/data-100%25%20local-5b5bd6">
+  <a href="https://chris2011.github.io/ovaro/portal/"><img alt="Plugin portal" src="https://img.shields.io/badge/Plugin_portal-GitHub_Pages-8957e5"></a>
+  <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/License-Apache%202.0-blue"></a>
+</p>
+
+![Ovaro – a project in the List view](docs/screenshots/hero.png)
+
+> **Inspired by Asana – not affiliated with it.** Ovaro is an independent project written from scratch. Its feature
+> set follows Asana's, but it contains no Asana code, logos, icons, screenshots, colours or texts. See
+> [Legal notice](docs/wiki/credits-and-legal.md#legal-notice).
+
+Ovaro is a work-management app: from a personal to-do list to company goals in one fast place. It works offline,
+keeps everything on your device, explains itself and is driven from the keyboard. A **simple mode** shows what most
+people need; the **pro mode** adds every field and option.
+
+> **Status:** early development (version 0.1.0).
+
+## Highlights
+
+- **Projects your way** – List, Board, Timeline, Gantt (dependencies, critical path, baselines), Calendar, Overview,
+  Workflow, Dashboard, Messages, Files and Note. [Features](docs/wiki/features.md)
+- **Everything around the work** – My tasks, Inbox, portfolios, goals with a strategy map, reporting, workload, time
+  tracking, rules, forms, templates, pages and tables. [Features](docs/wiki/features.md)
+- **Driven from the keyboard** – the command bar (<kbd>Ctrl</kbd>+<kbd>K</kbd>) finds and runs everything; undo works
+  for every change. [Keyboard and command bar](docs/wiki/keyboard.md)
+- **AI that runs on your machine** – Ollama, LM Studio or LiteLLM; the assistant changes things only after you say
+  yes. And **Ovi**, a guide who helps and never takes over. [Ovi and the AI assistant](docs/wiki/ai.md)
+- **Your data stays yours** – in the browser, offline, no account. Install it as an app or as a
+  [desktop app](docs/wiki/getting-started.md#desktop-app). [Getting started](docs/wiki/getting-started.md)
+- **Work together** – team sync through a sync server you run yourself. [Working together](docs/wiki/team-sync.md)
+- **Connectors** – GitHub, GitLab, Bitbucket and Jira issues as tasks, two-way, with instant updates; Asana sync.
+  [Connectors](docs/wiki/connectors.md)
+- **Remote control and webhooks** – REST API, Swagger UI and an MCP server for programs and AI agents such as Claude
+  Code; webhooks call your automation when something happens. [Remote control](docs/wiki/remote-api.md) ·
+  [Webhooks](docs/wiki/connectors.md#webhooks)
+- **Plugins** – almost everything is a plugin you can switch on and off; browse them on the
+  [**plugin portal**](https://chris2011.github.io/ovaro/portal/). [Plugins](docs/wiki/plugins.md)
+
+<p align="center">
+  <img src="docs/screenshots/board.png" alt="The Board view" width="49%">
+  <img src="docs/screenshots/gantt.png" alt="The Gantt view" width="49%">
+  <img src="docs/screenshots/goals.png" alt="Goals as a strategy map" width="49%">
+  <img src="docs/screenshots/dark.png" alt="Dark mode" width="49%">
+</p>
+
+## Quick start
+
+Open <https://chris2011.github.io/ovaro/> from the first release on, or run it on your computer with
+[Node.js](https://nodejs.org/) 20.19 or newer:
+
+```bash
+npm install
+npm run dev
+```
+
+Then open <http://localhost:5173>. Installing it as an app, the desktop app and more:
+[Getting started](docs/wiki/getting-started.md).
+
+## Documentation
+
+The details live in the [wiki](docs/wiki/README.md), and every plugin has its own page:
+
+|                                                            |                                                                 |
+| ---------------------------------------------------------- | --------------------------------------------------------------- |
+| [Getting started](docs/wiki/getting-started.md)            | try it, install it, desktop app, simple and pro mode, your data |
+| [Features](docs/wiki/features.md)                          | tasks, projects and their views, workflow, strategy, knowledge  |
+| [Keyboard and command bar](docs/wiki/keyboard.md)          | every shortcut and the command bar's prefixes                   |
+| [Ovi and the AI assistant](docs/wiki/ai.md)                | the guide, your own AI model, AI helpers and teammates          |
+| [Import and export](docs/wiki/import-export.md)            | backup, CSV, JSON, Trello, calendar                             |
+| [Working together](docs/wiki/team-sync.md)                 | team sync through your own server                               |
+| [Connectors](docs/wiki/connectors.md)                      | GitHub, GitLab, Bitbucket, Jira, instant updates, Asana sync    |
+| [Remote control](docs/wiki/remote-api.md)                  | REST API, Swagger UI and MCP                                    |
+| [Plugins](docs/wiki/plugins.md)                            | switch on and off, install more                                 |
+| [Writing a plugin](plugins/README.md)                      | your own page, project tab, command or reaction – step by step  |
+| [Plugin portal](https://chris2011.github.io/ovaro/portal/) | every plugin with a picture and an install button               |
+| [Contributing](CONTRIBUTING.md)                            | setup, structure, rules, checks, releases                       |
+| [Credits and legal notice](docs/wiki/credits-and-legal.md) | third-party code and assets, trademarks                         |
+
+Changes are listed in the [CHANGELOG](CHANGELOG.md); the plan is in [MASTERPLAN.md](MASTERPLAN.md).
+
+## Licence
+
+Ovaro is licensed under the **Apache License 2.0** – see [LICENSE](LICENSE) and [NOTICE](NOTICE). The Fredoka font
+keeps its own licence (SIL Open Font License 1.1), as listed in [NOTICE](NOTICE) and under
+[Credits](docs/wiki/credits-and-legal.md#credits).

@@ -1,0 +1,29 @@
+{
+  "view-timeline": {
+    "name": "Zeitleiste",
+    "description": "Aufgaben als Balken auf einer Zeitachse, mit Meilensteinen und Abhängigkeiten – zum Planen ziehen.",
+    "today": "Heute",
+    "zoom": "Zoom",
+    "zooms": {
+      "days": "Tage",
+      "weeks": "Wochen",
+      "months": "Monate",
+      "quarters": "Quartale"
+    },
+    "colorBy": "Färben nach",
+    "colorByProject": "Projektfarbe",
+    "colorByAssignee": "Zuständige Person",
+    "taskName": "Aufgabenname",
+    "untitled": "Aufgabe ohne Namen",
+    "unscheduled": "Ohne Termin",
+    "closeUnscheduled": "Aufgaben ohne Termin schließen",
+    "noUnscheduled": "Jede Aufgabe hat Termine.",
+    "schedule": "Einplanen",
+    "scheduleTask": "{name} ab heute für drei Tage einplanen",
+    "barLabel": "{name} – öffnen; ziehen oder Alt + Pfeiltasten drücken zum Verschieben",
+    "linkHint": "Auf eine andere Aufgabe ziehen: Sie wartet dann auf diese",
+    "empty": "Noch keine Aufgabe hat Termine – plane eine unter „Ohne Termin“ ein.",
+    "keyboardHint": "Tipp: Balken fokussieren und Alt + ←/→ drücken zum Verschieben, Alt + Umschalt + ←/→ für die Dauer.",
+    "find": "Aufgabe finden"
+  }
+}

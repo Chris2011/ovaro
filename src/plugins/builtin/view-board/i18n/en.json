@@ -1,0 +1,26 @@
+{
+  "view-board": {
+    "name": "Board view",
+    "description": "Tasks as cards in columns – drag them from step to step.",
+    "newColumn": "New column",
+    "columnName": "Column name",
+    "addCard": "Add task",
+    "addColumn": "Add column",
+    "doneColumn": "Cards moved here are completed",
+    "markDone": "Complete cards moved here",
+    "unmarkDone": "Stop completing cards moved here",
+    "markComplete": "Mark complete",
+    "cardName": "Task name",
+    "cardPlaceholder": "Write a task name",
+    "like": "Like",
+    "lanes": {
+      "label": "Rows",
+      "none": "No rows",
+      "assignee": "Rows by assignee",
+      "byField": "Rows by {name}",
+      "hideEmpty": "Hide empty rows",
+      "unassigned": "No assignee",
+      "noValue": "No value"
+    }
+  }
+}

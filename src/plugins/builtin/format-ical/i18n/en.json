@@ -1,0 +1,10 @@
+{
+  "format-ical": {
+    "name": "Calendar export (.ics)",
+    "description": "Download tasks with a due date as calendar events for Google Calendar, Outlook or Apple Calendar.",
+    "format": "iCalendar (.ics)",
+    "exportProject": "Export to calendar (.ics)",
+    "myTasks": "Export my tasks to calendar (.ics)",
+    "myTasksCalendar": "My tasks"
+  }
+}

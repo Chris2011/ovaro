@@ -1,0 +1,210 @@
+/* The portal in Ovaro's colours (the app's ovaro-light / ovaro-dark themes) and its heading font. */
+@import '@fontsource/fredoka/600.css';
+
+:root {
+  color-scheme: light dark;
+  --base-100: #ffffff;
+  --base-200: #f6f7fb;
+  --base-300: #e4e7f0;
+  --content: #141b2d;
+  --primary: #4f46e5;
+  --primary-content: #ffffff;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  background: var(--base-200);
+  color: var(--content);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --base-100: #1b2133;
+    --base-200: #131828;
+    --base-300: #2c3550;
+    --content: #e8ecf6;
+    --primary: #8b85ff;
+    --primary-content: #0e1020;
+  }
+}
+body {
+  margin: 0;
+}
+a {
+  color: var(--primary);
+}
+h1,
+h2,
+.brand {
+  font-family: Fredoka, system-ui, sans-serif;
+  font-weight: 600;
+}
+header,
+main,
+footer {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: inherit;
+  text-decoration: none;
+  font-size: 1.5rem;
+}
+.section {
+  color: var(--primary);
+}
+.open,
+.button {
+  border-radius: 0.5rem;
+  background: var(--primary);
+  color: var(--primary-content);
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.lead {
+  font-size: 1.1rem;
+  opacity: 0.8;
+  max-width: 48rem;
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.5rem 0 1rem;
+}
+.tools input {
+  flex: 1 1 16rem;
+  border: 1px solid var(--base-300);
+  border-radius: 0.5rem;
+  background: var(--base-100);
+  color: inherit;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.filters button {
+  border: 1px solid var(--base-300);
+  border-radius: 999px;
+  background: var(--base-100);
+  color: inherit;
+  padding: 0.35rem 0.8rem;
+  font: inherit;
+  cursor: pointer;
+}
+.filters button[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-content);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--base-300);
+  border-radius: 0.75rem;
+  background: var(--base-100);
+  color: inherit;
+  text-decoration: none;
+}
+.card:hover,
+.card:focus-visible {
+  border-color: var(--primary);
+}
+.picture {
+  aspect-ratio: 16 / 10;
+  width: 100%;
+  object-fit: cover;
+  object-position: top left;
+  border-bottom: 1px solid var(--base-300);
+}
+.initial {
+  display: grid;
+  place-items: center;
+  background: var(--base-200);
+  color: var(--primary);
+  font:
+    600 3rem Fredoka,
+    system-ui,
+    sans-serif;
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.9rem 1rem 1rem;
+}
+.name {
+  font-weight: 600;
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.badge {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 15%, transparent);
+  color: var(--primary);
+  padding: 0.05rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.badge.quiet {
+  background: var(--base-200);
+  color: inherit;
+  opacity: 0.8;
+}
+.description {
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+.note {
+  opacity: 0.7;
+}
+.page {
+  max-width: 52rem;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.hint {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+.shot {
+  width: 100%;
+  margin: 1rem 0;
+  border: 1px solid var(--base-300);
+  border-radius: 0.75rem;
+}
+.readme code {
+  background: var(--base-100);
+  border-radius: 0.25rem;
+  padding: 0 0.25rem;
+}
+footer {
+  font-size: 0.85rem;
+  opacity: 0.7;
+  padding-bottom: 2rem;
+}

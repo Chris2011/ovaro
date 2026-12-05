@@ -1,0 +1,15 @@
+{
+  "name": "@ovaro-plugins/confetti",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Confetti when you complete a task.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "ovaro": {
+    "id": "confetti",
+    "name": "Celebrations",
+    "author": "Ovaro",
+    "apiVersion": 1,
+    "permissions": []
+  }
+}

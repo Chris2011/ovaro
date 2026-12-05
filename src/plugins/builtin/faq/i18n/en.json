@@ -1,0 +1,70 @@
+{
+  "faq": {
+    "name": "FAQ",
+    "description": "Frequently asked questions about Ovaro and every plugin, searchable.",
+    "open": "Open the FAQ",
+    "page": {
+      "title": "Frequently asked questions",
+      "subtitle": "Quick answers about Ovaro and its parts – search, or open a question.",
+      "search": "Search questions",
+      "empty": "No question matches. Try another word – or ask Ovi.",
+      "general": "General"
+    },
+    "terms": {
+      "faq": {
+        "title": "FAQ",
+        "text": "Frequently asked questions: short answers to what people often want to know. Ovaro's FAQ is in the help (?)."
+      }
+    },
+    "questions": {
+      "data": {
+        "question": "Where is my data kept?",
+        "answer": "Everything stays in this browser on this device: workspaces, tasks, comments, settings and AI chats. There is no account and nothing is uploaded. Deleting the browser's data for this site deletes it too – make backups (Settings → Backup)."
+      },
+      "workspaces": {
+        "question": "Can I have several workspaces – e.g. one to test?",
+        "answer": "Yes. Click your avatar at the bottom of the left rail → “New workspace”. Switch between them in the same menu; each one is separate."
+      },
+      "backup": {
+        "question": "How do I make a backup?",
+        "answer": "Settings → Backup & restore → “Download backup” saves the whole workspace as an .ovaro file. “Restore” opens it as a new workspace – nothing is overwritten."
+      },
+      "import": {
+        "question": "Can I bring my tasks from another tool?",
+        "answer": "Yes: CSV (from any spreadsheet or work-management tool, with a column mapping), JSON exports in the common work-management API shape and Trello board exports. Use a project's “…” menu → Import, or the command bar: “Import a file”."
+      },
+      "shortcuts": {
+        "question": "Which keyboard shortcuts are there?",
+        "answer": "Ctrl+K opens the command bar (search and every command), Tab+Q adds a task, Tab+M assigns the open task to you, Ctrl+Enter completes it (when turned on in Settings), Tab+O hides the sidebar, Ctrl+Z undoes. Press Shift+? for the full list."
+      },
+      "subtasks": {
+        "question": "How do I add subtasks?",
+        "answer": "Open a task (click “Details”) and type in “Add subtask”. Enter adds the next one. Subtasks can have their own assignee, due date and subtasks."
+      },
+      "multihome": {
+        "question": "Can a task be in two projects?",
+        "answer": "Yes. In the task details under Projects → “Add to project”. It is the same task in both – changes show everywhere."
+      },
+      "myTasks": {
+        "question": "What is My tasks?",
+        "answer": "Your private list of everything assigned to you, from all projects, sorted into Recently assigned, Do today, Do next week and Do later. Tasks you add there without a project are private."
+      },
+      "teammates": {
+        "question": "How do I work with my team?",
+        "answer": "Add people under People → Invite and assign them tasks. For now people are local profiles in your workspace; real-time sharing between computers comes with the sync server."
+      },
+      "undo": {
+        "question": "Can I undo a mistake?",
+        "answer": "Yes – Ctrl+Z undoes any change, also deletions and what the AI assistant did; Ctrl+Shift+Z redoes."
+      },
+      "plugins": {
+        "question": "Can I switch features off?",
+        "answer": "Yes, on the Plugins page (More → Plugins), one by one or a whole package. A switched-off plugin leaves the menus; your data stays."
+      },
+      "offline": {
+        "question": "Does Ovaro work without internet?",
+        "answer": "Yes. Everything runs in the browser. Only the AI assistant's model download and links to the web need the internet."
+      }
+    }
+  }
+}

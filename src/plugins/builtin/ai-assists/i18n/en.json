@@ -1,0 +1,74 @@
+{
+  "ai-assists": {
+    "name": "AI helpers",
+    "description": "Summaries, subtask ideas, better descriptions, status drafts, projects from a brief – and AI teammates you can assign tasks to.",
+    "title": "AI helpers",
+    "summarize": "Summarise",
+    "suggestSubtasks": "Suggest subtasks",
+    "improve": "Improve description",
+    "thinking": "Thinking…",
+    "notReady": "Set up a local AI model to use the helpers.",
+    "setUp": "Set up AI",
+    "discard": "Discard",
+    "summaryTitle": "AI summary",
+    "apply": { "summary": "Post as comment", "subtasks": "Add selected subtasks", "improve": "Replace description" },
+    "badPlan": "The model did not answer with a plan.",
+    "plan": {
+      "menu": "Project from a brief (AI)",
+      "title": "Project from a brief",
+      "intro": "Describe what you want to achieve. The AI drafts sections and tasks; you edit them before anything is created.",
+      "brief": "Brief",
+      "placeholder": "e.g. Organise a two-day team offsite in March for 12 people, with workshops and a dinner.",
+      "draft": "Draft the plan",
+      "name": "Project name",
+      "section": "Section",
+      "task": "Task",
+      "create": "Create project",
+      "emptyTitle": "Your plan appears here",
+      "emptyText": "Write a few sentences above and let the AI draft it."
+    },
+    "status": {
+      "menu": "Draft status update (AI)",
+      "heading": "Status update for {project}",
+      "title": "Status: {project}",
+      "color": "Status",
+      "text": "Status text",
+      "post": "Post update",
+      "again": "Draft again"
+    },
+    "teammates": {
+      "title": "AI teammates",
+      "intro": "Assign tasks to an AI teammate like to a colleague: it works on the task with your local AI model, answers in the comments and hands the task back.",
+      "emptyTitle": "No AI teammates yet",
+      "emptyText": "Pick one from the gallery or describe your own.",
+      "gallery": "Gallery",
+      "custom": "Your own teammate",
+      "name": "Name, e.g. Copy writer",
+      "instructions": "What it does and how, e.g. “You write short, friendly marketing texts …”",
+      "add": "Add teammate",
+      "remove": "Remove",
+      "reply": "AI teammate answer",
+      "notReady": "I would love to help, but no AI model is set up yet. Set one up under Work → AI assistant and assign me again.",
+      "failed": "I could not finish this: {detail}",
+      "done": "{name} answered on “{task}”."
+    },
+    "presets": {
+      "writer": {
+        "name": "Copy writer",
+        "instructions": "You write clear, friendly texts (announcements, emails, blog drafts) for the task's topic. Give a ready-to-use draft."
+      },
+      "planner": {
+        "name": "Planner",
+        "instructions": "You break the task into concrete steps with owners and rough dates, and point out risks and dependencies."
+      },
+      "reviewer": {
+        "name": "Reviewer",
+        "instructions": "You review the task's description and comments critically: what is unclear, missing or risky, and how to fix it."
+      },
+      "researcher": {
+        "name": "Researcher",
+        "instructions": "You collect what is known about the task's question, list options with pros and cons, and recommend one."
+      }
+    }
+  }
+}

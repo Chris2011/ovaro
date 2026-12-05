@@ -1,0 +1,337 @@
+<script setup lang="ts">
+import { computed, onMounted, shallowRef, type ShallowRef } from 'vue';
+import { useI18n } from 'vue-i18n';
+import type { PluginContext, Workspace } from '@/plugin-api';
+import { OvButton, OvColorDot, OvEmpty, OvIcon, OvInput, OvSelect, OvSkeletonRows, OvToggle } from '@/shared/ui';
+import { toColor } from './plan';
+import SyncChanges from './SyncChanges.vue';
+import SyncConflicts from './SyncConflicts.vue';
+import type { SyncReport } from './sync';
+
+interface RemoteRow {
+  gid: string;
+  name: string;
+  color?: string | null;
+  projectId?: string;
+  syncedAt?: string;
+}
+
+/**
+ * The sync's page: connect with a personal access token, choose the workspace, then mirror Asana projects into Ovaro
+ * and keep them in sync (on demand or automatically); Ovaro projects without a link can be created in Asana.
+ */
+const { ctx, status } = defineProps<{
+  ctx: PluginContext;
+  status: ShallowRef<{ busy: boolean; projectId?: string; progress?: number; step?: string; report?: SyncReport; error?: string }>;
+}>();
+const { t, locale } = useI18n();
+const ws = computed(() => ctx.workspace.get() as Workspace);
+const token = shallowRef('');
+const connection = shallowRef<{
+  user?: { name: string; email?: string };
+  workspaces: { gid: string; name: string }[];
+  workspaceGid?: string;
+  withComments: boolean;
+  livePush: boolean;
+  connected: boolean;
+}>();
+const remote = shallowRef<RemoteRow[]>([]);
+const auto = shallowRef<Record<string, boolean>>({});
+/** Whether a project mirrored now keeps syncing afterwards, or stays as imported. */
+const keepSyncing = shallowRef(true);
+const loading = shallowRef(false);
+const error = shallowRef<string>();
+
+async function load() {
+  const c = await ctx.storage.get<{
+    token: string;
+    user?: { name: string; email?: string };
+    workspaces: { gid: string; name: string }[];
+    workspaceGid?: string;
+    withComments?: boolean;
+    livePush?: boolean;
+  }>('connection', { token: '', workspaces: [] });
+  connection.value = {
+    user: c.user,
+    workspaces: c.workspaces ?? [],
+    workspaceGid: c.workspaceGid,
+    withComments: c.withComments ?? true,
+    livePush: c.livePush ?? true,
+    connected: !!c.token,
+  };
+  const links = await ctx.storage.get<{ auto?: Record<string, boolean> }>(`links:${ws.value.id}`, {});
+  auto.value = links.auto ?? {};
+  if (c.token && c.workspaceGid) {
+    loading.value = true;
+    const r = await ctx.commands.execute<RemoteRow[]>('asana-sync.remoteProjects');
+    loading.value = false;
+    if (r.ok) {
+      remote.value = r.value;
+      error.value = undefined;
+    } else {
+      error.value = r.error.message;
+    }
+  }
+}
+onMounted(load);
+
+async function connect() {
+  error.value = undefined;
+  const r = await ctx.commands.execute('asana-sync.connect', { token: token.value });
+  token.value = '';
+  if (!r.ok) {
+    error.value = r.error.message;
+  }
+  await load();
+}
+async function setWorkspace(gid: string) {
+  await ctx.commands.execute('asana-sync.setOptions', { workspaceGid: gid });
+  await load();
+}
+async function setComments(on: boolean) {
+  await ctx.commands.execute('asana-sync.setOptions', { withComments: on });
+  await load();
+}
+async function setLivePush(on: boolean) {
+  await ctx.commands.execute('asana-sync.setOptions', { livePush: on });
+  await load();
+}
+async function mirror(row: RemoteRow) {
+  const r = row.projectId
+    ? await ctx.commands.execute('asana-sync.sync', { projectId: row.projectId })
+    : await ctx.commands.execute('asana-sync.pull', { gid: row.gid, auto: keepSyncing.value });
+  await load();
+  if (r.ok && !row.projectId && typeof r.value === 'string') {
+    await ctx.ui.navigate(`/projects/${r.value}`);
+  }
+}
+async function syncAll() {
+  const linked = remote.value.filter((r) => r.projectId && !ws.value.projects[r.projectId]?.source?.paused).length;
+  const added = remote.value.filter((r) => !r.projectId).length;
+  if (window.confirm(t('asana-sync.syncAllConfirm', { linked, added }))) {
+    await ctx.commands.execute('asana-sync.syncAll', { auto: keepSyncing.value });
+    await load();
+  }
+}
+async function setAuto(projectId: string, on: boolean) {
+  await ctx.commands.execute('asana-sync.setAuto', { projectId, on });
+  await load();
+}
+async function publish(projectId: string, name: string) {
+  if (window.confirm(t('asana-sync.publishConfirm', { name }))) {
+    await ctx.commands.execute('asana-sync.publish', { projectId });
+    await load();
+  }
+}
+
+/** Field values from Asana's own project CSV export (the API hides custom fields from free plans). */
+function importCsv() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.csv,text/csv';
+  input.addEventListener('change', async () => {
+    const file = input.files?.[0];
+    if (!file) {
+      return;
+    }
+    const r = await ctx.commands.execute<{ fields: number; values: number; matched: number; unmatched: number }>(
+      'asana-sync.importCsvFields',
+      { csv: await file.text() },
+    );
+    error.value = r.ok ? undefined : r.error.message;
+    status.value = r.ok ? { busy: false, step: t('asana-sync.csvDone', { ...r.value, name: file.name }) } : { busy: false };
+  });
+  input.click();
+}
+
+async function importFavorites() {
+  const r = await ctx.commands.execute<number>('asana-sync.importFavorites');
+  error.value = r.ok ? undefined : r.error.message;
+  status.value = r.ok ? { busy: false, step: t('asana-sync.favoritesDone', { n: r.value }) } : { busy: false };
+}
+
+const linkedIds = computed(() => new Set(remote.value.map((r) => r.projectId).filter(Boolean)));
+const localOnly = computed(() =>
+  Object.values(ws.value.projects).filter((p) => p.kind === 'project' && !p.archived && !linkedIds.value.has(p.id)),
+);
+const workspaceOptions = computed(() => (connection.value?.workspaces ?? []).map((w) => ({ value: w.gid, label: w.name })));
+const when = (iso?: string) =>
+  iso ? new Date(iso).toLocaleString(locale.value, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '–';
+const report = computed(() => status.value.report);
+</script>
+
+<template>
+  <section class="mx-auto max-w-4xl px-6 py-8" data-testid="asana-sync">
+    <h1 class="mb-1 flex items-center gap-2 font-display text-2xl">
+      <OvIcon name="repeat" :size="22" class="text-primary" />{{ t('asana-sync.name') }}
+    </h1>
+    <p class="mb-6 text-sm opacity-70">{{ t('asana-sync.intro') }}</p>
+
+    <section v-if="connection && !connection.connected" class="rounded-box border border-base-300 p-5">
+      <h2 class="mb-2 font-semibold">{{ t('asana-sync.connectTitle') }}</h2>
+      <ol class="mb-3 list-decimal pl-5 text-sm opacity-80">
+        <li>{{ t('asana-sync.step1') }}</li>
+        <li>{{ t('asana-sync.step2') }}</li>
+        <li>{{ t('asana-sync.step3') }}</li>
+      </ol>
+      <OvButton href="https://app.asana.com/0/my-apps" target="_blank" rel="noopener noreferrer" size="sm" variant="ghost" class="mb-3"
+        ><OvIcon name="external" />{{ t('asana-sync.openTokens') }}</OvButton
+      >
+      <form class="flex flex-wrap gap-2" @submit.prevent="connect">
+        <OvInput
+          v-model="token"
+          type="password"
+          class="max-w-md"
+          autocomplete="off"
+          :placeholder="t('asana-sync.tokenPlaceholder')"
+          :aria-label="t('asana-sync.token')"
+          data-testid="asana-token"
+        />
+        <OvButton variant="primary" :disabled="!token.trim()" data-testid="asana-connect" @click="connect">{{
+          t('asana-sync.connect')
+        }}</OvButton>
+      </form>
+      <p class="mt-2 flex items-start gap-1.5 text-xs opacity-70">
+        <OvIcon name="lock" :size="13" class="mt-0.5" />{{ t('asana-sync.tokenNote') }}
+      </p>
+    </section>
+
+    <template v-else-if="connection">
+      <div class="mb-6 flex flex-wrap items-center gap-3 rounded-box bg-base-200 p-4 text-sm">
+        <OvIcon name="check-circle" class="text-success" />
+        <span>{{ t('asana-sync.connectedAs', { name: connection.user?.name ?? '', email: connection.user?.email ?? '' }) }}</span>
+        <label class="flex items-center gap-2">
+          {{ t('asana-sync.workspace') }}
+          <OvSelect
+            :model-value="connection.workspaceGid ?? ''"
+            size="sm"
+            :options="workspaceOptions"
+            :label="t('asana-sync.workspace')"
+            @update:model-value="setWorkspace"
+          />
+        </label>
+        <OvToggle :model-value="connection.withComments" :label="t('asana-sync.withComments')" @update:model-value="setComments" />
+        <OvToggle
+          :model-value="connection.livePush"
+          :label="t('asana-sync.livePush')"
+          :data-tip="t('asana-sync.livePushHint')"
+          data-testid="asana-live-push"
+          @update:model-value="setLivePush"
+        />
+        <OvButton size="xs" variant="ghost" class="ml-auto" @click="ctx.commands.execute('asana-sync.disconnect').then(load)">{{
+          t('asana-sync.disconnect')
+        }}</OvButton>
+      </div>
+
+      <SyncConflicts :ctx="ctx" :busy="status.value.busy" />
+      <div v-if="status.value.busy" role="status" class="mb-4 rounded-box border border-primary/40 bg-primary/5 p-3 text-sm">
+        {{ status.value.step || t('asana-sync.busy', { n: status.value.progress ?? 0 }) }}
+      </div>
+      <p
+        v-else-if="status.value.step"
+        role="status"
+        class="mb-4 rounded-box border border-success/40 bg-success/5 p-3 text-sm"
+        data-testid="asana-backup-done"
+      >
+        {{ status.value.step }}
+      </p>
+      <div
+        v-else-if="report"
+        role="status"
+        class="mb-4 rounded-box border border-success/40 bg-success/5 p-3 text-sm"
+        data-testid="asana-report"
+      >
+        {{
+          t('asana-sync.report', {
+            created: report.pulled?.created ?? 0,
+            updated: report.pulled?.updated ?? 0,
+            removed: report.removed,
+            pushedNew: report.pushed.created,
+            pushedChanged: report.pushed.updated,
+            comments: report.pushed.comments,
+          })
+        }}
+        <template v-if="report.conflicts">{{ t('asana-sync.conflictsInReport', { n: report.conflicts }) }}</template>
+      </div>
+      <SyncChanges v-if="report && !status.value.busy" :changes="report.changes" />
+      <p v-if="status.value.error || error" role="alert" class="mb-4 rounded-box border border-error/40 bg-error/5 p-3 text-sm text-error">
+        {{ status.value.error ?? error }}
+      </p>
+
+      <div class="mb-2 flex flex-wrap items-center gap-2">
+        <h2 class="font-semibold">{{ t('asana-sync.remoteProjects') }}</h2>
+        <OvButton
+          size="sm"
+          class="ml-auto"
+          :disabled="status.value.busy"
+          data-testid="asana-backup"
+          @click="ctx.commands.execute('asana-sync.backup')"
+        >
+          <OvIcon name="download" />{{ t('asana-sync.backup') }}
+        </OvButton>
+      </div>
+      <p class="mb-3 text-xs opacity-60">{{ t('asana-sync.backupHint') }}</p>
+      <div class="mb-4 flex flex-wrap items-center gap-3 rounded-box border border-base-300 p-3">
+        <p class="min-w-0 flex-1 basis-72 text-xs opacity-70">{{ t('asana-sync.syncAllHint') }}</p>
+        <OvToggle v-model="keepSyncing" :label="t('asana-sync.keepSyncing')" data-testid="asana-keep-syncing" />
+        <OvButton size="sm" variant="primary" :disabled="status.value.busy || !remote.length" data-testid="asana-sync-all" @click="syncAll"
+          ><OvIcon name="repeat" />{{ t('asana-sync.syncAll') }}</OvButton
+        >
+      </div>
+      <div class="mb-4 flex flex-wrap items-center gap-2 rounded-box border border-base-300 p-3">
+        <p class="min-w-0 flex-1 basis-72 text-xs opacity-70">{{ t('asana-sync.csvHint') }}</p>
+        <OvButton size="sm" :disabled="status.value.busy" data-testid="asana-csv-fields" @click="importCsv"
+          ><OvIcon name="upload" />{{ t('asana-sync.csvFields') }}</OvButton
+        >
+      </div>
+      <div class="mb-4 flex flex-wrap items-center gap-2 rounded-box border border-base-300 p-3">
+        <p class="min-w-0 flex-1 basis-72 text-xs opacity-70">{{ t('asana-sync.favoritesHint') }}</p>
+        <OvButton size="sm" :disabled="status.value.busy" data-testid="asana-favorites" @click="importFavorites"
+          ><OvIcon name="star" />{{ t('asana-sync.favorites') }}</OvButton
+        >
+      </div>
+      <OvSkeletonRows v-if="loading" :rows="4" :label="t('asana-sync.loading')" class="rounded-box border border-base-300" />
+      <ul v-else class="divide-y divide-base-300 rounded-box border border-base-300">
+        <li v-for="row in remote" :key="row.gid" class="flex flex-wrap items-center gap-3 px-4 py-2.5" :data-testid="`remote-${row.gid}`">
+          <OvColorDot :color="toColor(row.color)" />
+          <span class="min-w-0 flex-1">
+            <span class="block truncate font-medium">{{ row.name }}</span>
+            <span class="block text-xs opacity-60">{{
+              row.projectId ? t('asana-sync.linked', { when: when(row.syncedAt) }) : t('asana-sync.notLinked')
+            }}</span>
+          </span>
+          <OvToggle
+            v-if="row.projectId"
+            :model-value="!!auto[row.projectId]"
+            :label="t('asana-sync.auto')"
+            @update:model-value="(on: boolean) => setAuto(row.projectId!, on)"
+          />
+          <OvButton v-if="row.projectId" size="sm" variant="ghost" :to="`/projects/${row.projectId}`">{{ t('asana-sync.open') }}</OvButton>
+          <OvButton
+            size="sm"
+            :variant="row.projectId ? 'default' : 'primary'"
+            :disabled="status.value.busy"
+            :data-testid="`mirror-${row.gid}`"
+            @click="mirror(row)"
+          >
+            <OvIcon name="repeat" />{{ row.projectId ? t('asana-sync.syncNow') : t('asana-sync.mirror') }}
+          </OvButton>
+        </li>
+        <li v-if="!remote.length && !loading" class="px-4 py-6 text-center text-sm opacity-60">{{ t('asana-sync.noProjects') }}</li>
+      </ul>
+
+      <h2 class="mt-8 mb-1 font-semibold">{{ t('asana-sync.localProjects') }}</h2>
+      <p class="mb-2 text-sm opacity-70">{{ t('asana-sync.localHint') }}</p>
+      <ul class="divide-y divide-base-300 rounded-box border border-base-300">
+        <li v-for="p in localOnly" :key="p.id" class="flex items-center gap-3 px-4 py-2.5">
+          <OvColorDot :color="p.color" />
+          <span class="flex-1 truncate">{{ p.name }}</span>
+          <OvButton size="sm" variant="ghost" :disabled="status.value.busy" @click="publish(p.id, p.name)"
+            ><OvIcon name="upload" />{{ t('asana-sync.publish') }}</OvButton
+          >
+        </li>
+      </ul>
+      <OvEmpty v-if="!localOnly.length" icon="check-circle" :title="t('asana-sync.allLinked')" />
+    </template>
+  </section>
+</template>

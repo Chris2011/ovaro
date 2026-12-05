@@ -1,0 +1,244 @@
+@import 'tailwindcss';
+@import '@fontsource/fredoka/500.css';
+@import '@fontsource/fredoka/600.css';
+
+/*
+ * daisyUI provides the component classes (btn, modal, menu …) – only inside src/shared/ui.
+ * Colours come only from the two Ovaro themes below (logo: sky blue → violet on deep navy).
+ * Components use theme names (bg-base-100, text-primary …) and the `c-*` label colours, never raw colours.
+ */
+@plugin 'daisyui' {
+  themes: false;
+}
+
+@plugin 'daisyui/theme' {
+  name: 'ovaro-light';
+  default: true;
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #f6f7fb;
+  --color-base-300: #e4e7f0;
+  --color-base-content: #141b2d;
+  --color-primary: #4f46e5;
+  --color-primary-content: #ffffff;
+  --color-secondary: #0b8ee8;
+  --color-secondary-content: #ffffff;
+  --color-accent: #8b3dff;
+  --color-accent-content: #ffffff;
+  --color-neutral: #141b2d;
+  --color-neutral-content: #eef1f8;
+  --color-info: #0b8ee8;
+  --color-info-content: #ffffff;
+  --color-success: #12805c;
+  --color-success-content: #ffffff;
+  --color-warning: #a35f00;
+  --color-warning-content: #ffffff;
+  --color-error: #c8302c;
+  --color-error-content: #ffffff;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin 'daisyui/theme' {
+  name: 'ovaro-dark';
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: #1b2133;
+  --color-base-200: #131828;
+  --color-base-300: #2c3550;
+  --color-base-content: #e8ecf6;
+  --color-primary: #8b85ff;
+  --color-primary-content: #0e1020;
+  --color-secondary: #45b8ff;
+  --color-secondary-content: #04192a;
+  --color-accent: #b07cff;
+  --color-accent-content: #160a2b;
+  --color-neutral: #0c1020;
+  --color-neutral-content: #e8ecf6;
+  --color-info: #45b8ff;
+  --color-info-content: #04192a;
+  --color-success: #3fcf95;
+  --color-success-content: #04261a;
+  --color-warning: #ffc152;
+  --color-warning-content: #2b1b00;
+  --color-error: #ff7570;
+  --color-error-content: #2b0606;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* `dark:` follows the active Ovaro theme, not only the OS setting. */
+@custom-variant dark (&:where([data-theme='ovaro-dark'], [data-theme='ovaro-dark'] *));
+
+@theme {
+  --font-display: 'Fredoka', ui-rounded, system-ui, sans-serif;
+  --font-sans: 'Segoe UI Variable', 'Segoe UI', ui-sans-serif, system-ui, -apple-system, Roboto, sans-serif;
+  /* Label colours of projects, tags, field options (the model's `Color`), the same in both themes. */
+  --color-c-none: #9ca3af;
+  --color-c-red: #e8384f;
+  --color-c-orange: #fd612c;
+  --color-c-yellow-orange: #fd9a00;
+  --color-c-yellow: #eec300;
+  --color-c-yellow-green: #a4cf30;
+  --color-c-green: #37c5ab;
+  --color-c-blue-green: #20aaea;
+  --color-c-aqua: #4ecbc4;
+  --color-c-blue: #4186e0;
+  --color-c-indigo: #7a6ff0;
+  --color-c-purple: #aa62e3;
+  --color-c-magenta: #e362e3;
+  --color-c-hot-pink: #ea4e9d;
+  --color-c-pink: #fc91ad;
+  --color-c-cool-gray: #8da3a6;
+  /* The logo's gradient, for the brand mark and Ovi. */
+  --color-brand-from: #00c8ff;
+  --color-brand-via: #2563ff;
+  --color-brand-to: #8b3dff;
+  /* The rail stays dark in both themes, like the logo's wordmark. */
+  --color-rail: #141b2d;
+  --color-rail-content: #c9d1e6;
+  --color-rail-active: #2a3554;
+}
+
+html,
+body {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--color-base-100);
+  color: var(--color-base-content);
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+
+@layer base {
+  button,
+  [role='button'],
+  [role='radio'],
+  [role='option'],
+  [role='tab'],
+  [role='menuitem'],
+  a[href],
+  label:has(input),
+  select,
+  summary,
+  input[type='checkbox'],
+  input[type='radio'],
+  input[type='range'] {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Rendered Markdown (descriptions, comments, pages, status updates). */
+.ov-prose {
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.ov-prose h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0.6em 0 0.3em;
+}
+.ov-prose h2 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin: 0.6em 0 0.3em;
+}
+.ov-prose h3 {
+  font-weight: 600;
+  margin: 0.5em 0 0.2em;
+}
+.ov-prose p {
+  margin: 0.3em 0;
+}
+.ov-prose ul {
+  list-style: disc;
+  padding-left: 1.4em;
+}
+.ov-prose ol {
+  list-style: decimal;
+  padding-left: 1.4em;
+}
+.ov-prose a {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+.ov-prose code {
+  background: var(--color-base-200);
+  border-radius: 4px;
+  padding: 0 4px;
+  font-size: 0.9em;
+}
+.ov-prose blockquote {
+  border-left: 3px solid var(--color-base-300);
+  padding-left: 0.8em;
+  opacity: 0.85;
+}
+.ov-prose .ov-mention {
+  color: var(--color-primary);
+  background: color-mix(in oklab, var(--color-primary) 12%, transparent);
+  border-radius: 4px;
+  padding: 0 3px;
+}
+
+@media print {
+  .ov-no-print {
+    display: none !important;
+  }
+}
+
+/*
+ * Motion: short and soft (150–250 ms, ease-out), never in the way. Everything clickable eases its colour, shadow and
+ * size; pages, the task pane, rows and cards fade in with the keyframes below. prefers-reduced-motion turns it off.
+ */
+@layer base {
+  :where(a, button, summary, select, input, textarea, [role='button'], [role='row']) {
+    transition-property: color, background-color, border-color, box-shadow, opacity, scale, translate, rotate;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+  }
+}
+
+@keyframes ov-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ov-fade-up {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

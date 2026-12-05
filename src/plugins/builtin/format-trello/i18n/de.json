@@ -1,0 +1,8 @@
+{
+  "format-trello": {
+    "name": "Trello-Import",
+    "description": "Ein Trello-Board (JSON-Export) als Projekt importieren: Listen, Karten, Labels, Checklisten und Mitglieder.",
+    "format": "Trello-Board (JSON)",
+    "import": "Trello-Board importieren"
+  }
+}

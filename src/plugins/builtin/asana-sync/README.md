@@ -1,0 +1,11 @@
+# Asana sync
+
+![Asana sync](../../../../docs/screenshots/asana-sync.png)
+
+More → Asana sync. Paste a personal access token from Asana, choose the workspace, then “Bring to Ovaro” for a project.
+Afterwards “Sync now” (or Automatic) sends what changed in Ovaro to Asana and brings changes from Asana here. Ovaro
+projects can be created in Asana too. The token stays in this browser.
+
+Nothing is overwritten blindly: each value is compared with what both sides had at the last sync. Changed on one
+side only, that side wins; changed on both sides, the page shows a conflict with both values and you pick one.
+Deleting here deletes in Asana only when the task was not changed there since.

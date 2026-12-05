@@ -1,0 +1,240 @@
+{
+  "ai-assistant": {
+    "name": "KI-Assistent",
+    "description": "Ein eigenes lokales KI-Modell (Ollama, LM Studio …), das deinen Workspace kennt: plant, fasst zusammen und handelt in Ovaro – mit Assistent eingerichtet; alles bleibt auf diesem Computer.",
+    "open": "KI-Assistent öffnen",
+    "tile": {
+      "title": "KI-Assistent",
+      "text": "Dein eigenes lokales KI-Modell – nichts verlässt diesen Computer."
+    },
+    "page": {
+      "title": "KI-Assistent",
+      "subtitle": "Chatte mit einem eigenen lokalen KI-Modell über deine Arbeit. Es läuft auf diesem Computer – kein Konto, keine Kosten, nichts geht ins Internet.",
+      "notSetUp": "Noch nicht eingerichtet",
+      "notSetUpText": "Der Assistent hilft dir, einen lokalen KI-Server zu wählen, die Verbindung zu testen und ein Modell zu installieren.",
+      "setUp": "Einrichten",
+      "settings": "Einstellungen ändern"
+    },
+    "wizard": {
+      "title": "KI-Assistent einrichten",
+      "close": "Schließen",
+      "stepProvider": "Anbieter",
+      "stepConnect": "Verbinden",
+      "stepModel": "Modell",
+      "stepDone": "Fertig",
+      "back": "Zurück",
+      "next": "Weiter",
+      "start": "Loslegen",
+      "apply": "Übernehmen",
+      "providerIntro": "Welcher lokale KI-Server läuft auf deinem Computer? Alles bleibt auf deinem Gerät – nichts geht ins Internet. Ollama ist am einfachsten.",
+      "baseUrl": "Adresse (Basis-URL)",
+      "apiKey": "API-Schlüssel",
+      "optional": "(optional)",
+      "leaveEmpty": "leer lassen, wenn nicht nötig",
+      "keyHint": "Nur nötig, wenn dein Server einen Schlüssel verlangt (z. B. LiteLLM mit Master-Key).",
+      "test": "Verbindung testen",
+      "testing": "Teste …",
+      "connected": "Verbunden – {count} Modell gefunden | Verbunden – {count} Modelle gefunden",
+      "modelIntro": "Wähle ein kostenloses Modell. Größere Modelle verstehen mehr, brauchen aber mehr Speicher und Zeit; Qwen und Llama können auch Ovaros Befehle nutzen.",
+      "installed": "✓ installiert",
+      "install": "Installieren",
+      "cancel": "Abbrechen",
+      "retry": "Erneut versuchen",
+      "quantTitle": "Quantisierung: kleiner ist schneller und braucht weniger Speicher, größer ist genauer. Q4_K_M (★) ist meist der beste Kompromiss, ✓ = installiert.",
+      "runningDownloads": "Laufende Downloads",
+      "otherModels": "Weitere installierte Modelle",
+      "enterModel": "oder einen Modellnamen eingeben",
+      "modelPlaceholder": "z. B. qwen2.5:7b",
+      "installHint": "Installieren lädt das Modell einmal über Ollama herunter (mehrere GB). Danach läuft alles offline auf deinem Computer.",
+      "done": "Fertig! {provider} mit {model} ist eingerichtet.",
+      "tryHint": "Frag zum Beispiel: „Zerlege den Website-Launch in Aufgaben für nächste Woche.“"
+    },
+    "providers": {
+      "testConnection": "Verbindung testen.",
+      "ollama": {
+        "name": "Ollama (lokal, kostenlos)",
+        "blurb": "Läuft komplett auf deinem Computer, ohne Konto und kostenlos. Ideal zum Einstieg.",
+        "setup1": "Ollama von ollama.com installieren und starten.",
+        "setup2": "Hier auf „Verbindung testen“ klicken.",
+        "setup3": "Im nächsten Schritt ein Modell wählen – fehlende Modelle lassen sich dort direkt installieren."
+      },
+      "lmstudio": {
+        "name": "LM Studio (lokal)",
+        "blurb": "Lokale Modelle mit grafischer Oberfläche.",
+        "setup1": "LM Studio installieren und ein Modell herunterladen.",
+        "setup2": "Im Tab „Developer“ den lokalen Server starten (CORS aktivieren)."
+      },
+      "litellm": {
+        "name": "LiteLLM-Proxy",
+        "blurb": "Eine Adresse vor vielen Anbietern (Ollama, OpenAI, Azure, Gemini …).",
+        "setup1": "Den LiteLLM-Proxy starten, z. B.: litellm --model ollama/qwen2.5",
+        "setup2": "Adresse und, falls nötig, den Master-Key eintragen."
+      },
+      "custom": {
+        "name": "Eigener Server (OpenAI-kompatibel)",
+        "blurb": "Jeder Dienst mit OpenAI-kompatibler Schnittstelle (vLLM, llama.cpp, Jan …).",
+        "setup1": "Die Basis-URL samt /v1 eintragen."
+      }
+    },
+    "presets": {
+      "qwen3b": "Klein und schnell – gut auf Computern ohne Grafikkarte.",
+      "qwen3": "Starker Allrounder, der vor dem Antworten nachdenkt; gut mit Werkzeugen.",
+      "qwen7b": "Ausgewogen: versteht gut und bleibt flott.",
+      "llama31": "Das bekannte Modell von Meta, zuverlässig mit Werkzeugen.",
+      "qwen14b": "Das stärkste hier – braucht etwa 16 GB Arbeitsspeicher."
+    },
+    "pull": {
+      "start": "Download startet …",
+      "manifest": "Lade die Modellbeschreibung …",
+      "download": "Lade herunter …",
+      "verify": "Prüfe die heruntergeladene Datei …",
+      "write": "Speichere das Modell …",
+      "done": "Fertig",
+      "buffered": "Kein Fortschritt von Ollama – vermutlich hält ein Virenscanner oder Webfilter die Antwort zurück. Der Download läuft weiter; der Fortschritt erscheint am Ende."
+    },
+    "eta": {
+      "unknown": "Berechne die Restzeit …",
+      "seconds": "noch etwa {seconds} s",
+      "minutes": "noch etwa {minutes} min {seconds} s",
+      "hours": "noch etwa {hours} h {minutes} min"
+    },
+    "terms": {
+      "aiModel": {
+        "title": "KI-Modell",
+        "text": "Das Programm hinter einem KI-Assistenten, das Text versteht und schreibt. Ein lokales Modell läuft auf deinem eigenen Computer, nichts geht ins Internet."
+      },
+      "quantization": {
+        "title": "Quantisierung",
+        "text": "Wie fein ein KI-Modell seine Zahlen speichert. Weniger Bits (z. B. Q4) machen es kleiner und schneller, mehr Bits (Q8, F16) etwas genauer."
+      },
+      "gguf": {
+        "title": "GGUF",
+        "text": "Ein Dateiformat für komprimierte KI-Modelle. Ollama führt GGUF-Dateien direkt auf deinem Computer aus; dasselbe Modell gibt es in mehreren Quantisierungen (Q4_K_M, Q8_0 …)."
+      }
+    },
+    "chat": {
+      "history": "Chats ({count})",
+      "newChat": "Neuer Chat",
+      "message": "Nachricht",
+      "placeholder": "Frag zu deiner Arbeit – Enter sendet, Umschalt+Enter für eine neue Zeile",
+      "send": "Senden",
+      "stop": "Stopp",
+      "thinking": "Denkt nach …",
+      "writing": "Schreibt …",
+      "thoughts": "Gedanken",
+      "stopped": "Gestoppt.",
+      "empty": "Frag alles zu deinen Projekten und Aufgaben – oder lass die Arbeit erledigen.",
+      "quick1": "Was ist überfällig und was mache ich zuerst?",
+      "quick2": "Fasse das Projekt Website Relaunch zusammen",
+      "quick3": "Lege eine Launch-Checkliste mit 6 Aufgaben in einem neuen Projekt an",
+      "quick4": "Entwirf ein Status-Update für mein größtes Projekt",
+      "today": "Heute",
+      "yesterday": "Gestern",
+      "searchHistory": "Chats durchsuchen",
+      "questions": "{count} Frage | {count} Fragen",
+      "delete": "Chat löschen",
+      "noChats": "Noch keine Chats.",
+      "noMatches": "Kein Chat passt.",
+      "clearHistory": "Alle Chats löschen",
+      "confirmClear": "Alle Chats mit dem Assistenten löschen? Das lässt sich nicht rückgängig machen.",
+      "sources": "Quellen aus der Hilfe:"
+    },
+    "undoLabel": "Änderungen vom KI-Assistenten",
+    "actions": {
+      "proposed": "Der Assistent möchte das tun:",
+      "run": "Ausführen",
+      "decline": "Ablehnen",
+      "done": "erledigt",
+      "failed": "fehlgeschlagen",
+      "declined": "abgelehnt",
+      "undo": "Rückgängig",
+      "undone": "Rückgängig gemacht.",
+      "readOnly": "liest nur"
+    },
+    "search": {
+      "open": "Modelle suchen",
+      "title": "Modelle suchen",
+      "subtitle": "Hugging Face · nur GGUF (läuft auf diesem Computer mit Ollama)",
+      "placeholder": "Frag zu deiner Arbeit – Enter sendet, Umschalt+Enter für eine neue Zeile",
+      "sortLabel": "Sortieren nach",
+      "sort": {
+        "downloads": "Meiste Downloads",
+        "trendingScore": "Gerade beliebt",
+        "likes": "Meiste Likes",
+        "lastModified": "Neueste"
+      },
+      "chipSmall": "⚡ Klein & schnell",
+      "smallOnly": "nur kleine (≤ 4B)",
+      "smallTitle": "Blendet Modelle mit mehr als 4 Milliarden Parametern aus – ohne Grafikkarte antworten sie langsam. Mixture-of-Experts-Modelle (…-A3B) zählen mit ihren aktiven Parametern.",
+      "ollamaOnly": "Herunterladen geht nur mit Ollama als Anbieter – suchen und ansehen kannst du trotzdem.",
+      "searching": "Suche läuft …",
+      "nothing": "Keine GGUF-Modelle gefunden. Versuch ein kürzeres Wort.",
+      "onlyBigger": "Nur größere Modelle gefunden – schalte „nur kleine“ aus.",
+      "by": "von {author}",
+      "paramsTitle": "Größe des Modells (Milliarden Parameter)",
+      "official": "✓ offiziell",
+      "officialTitle": "Vom Hersteller des Modells selbst veröffentlicht – offizielle Quellen stehen oben",
+      "notChat": "nicht zum Chatten",
+      "notChatTitle": "Kein Sprachmodell (z. B. ein Bild- oder 3D-Generator): Es liegt als GGUF vor, aber Ollama kann damit nicht chatten.",
+      "gated": "🔒 Anmeldung nötig",
+      "gatedTitle": "Der Hersteller verlangt erst eine Anmeldung bei Hugging Face – Ollama kann es nicht herunterladen.",
+      "downloadsTitle": "Downloads (letzte 30 Tage)",
+      "likesTitle": "Likes",
+      "loadingFiles": "Lade die Dateien …",
+      "parameters": "{count} Milliarden Parameter",
+      "architecture": "Architektur: {arch}",
+      "context": "Kontext: {tokens} Tokens",
+      "viewOnHf": "Auf Hugging Face ansehen ↗",
+      "onlySplit": "Nur in Teile aufgeteilte Dateien – die kann Ollama nicht herunterladen.",
+      "noFiles": "Keine einzelnen GGUF-Dateien gefunden.",
+      "quantHint": "Kleinere Dateien sind schneller, aber ungenauer; {quant} (★) ist meist der beste Kompromiss.",
+      "speed": {
+        "fast": "⚡ schnell",
+        "mid": "geht",
+        "slow": "langsam ohne Grafikkarte"
+      },
+      "use": "Verwenden",
+      "download": "Herunterladen",
+      "downloadTitle": "Mit Ollama herunterladen ({size})",
+      "privacy": "Nur die Suche geht ins Internet. Heruntergeladene Modelle laufen komplett auf deinem Computer."
+    },
+    "faq": {
+      "local": {
+        "question": "Schickt der KI-Assistent meine Daten ins Internet?",
+        "answer": "Nein. Er spricht mit einem KI-Server auf deinem eigenen Computer (Ollama, LM Studio …). Nur die Modellsuche fragt bei Hugging Face, und Modelle werden von dort geladen."
+      },
+      "slow": {
+        "question": "Warum dauern die Antworten so lange?",
+        "answer": "Das Modell läuft auf deinem Computer. Ohne Grafikkarte antworten kleine Modelle (bis etwa 4 Milliarden Parameter, z. B. Qwen2.5 3B) viel schneller – „Modelle suchen“ mit „nur kleine“ zeigt sie."
+      },
+      "actions": {
+        "question": "Kann der Assistent etwas in Ovaro ändern?",
+        "answer": "Ja, mit Ovaros Befehlen – aber erst, wenn du „Ausführen“ geklickt hast. Alle Änderungen einer Antwort sind ein Rückgängig-Schritt; „Rückgängig“ im Chat nimmt sie zurück."
+      }
+    },
+    "guides": {
+      "setUp": {
+        "title": "Den KI-Assistenten einrichten",
+        "start": {
+          "title": "Hier geht’s los",
+          "text": "Tippe auf „Einrichten“: ein Assistent führt dich durch. Du brauchst einen lokalen KI-Server wie Ollama auf diesem Computer."
+        },
+        "wizard": {
+          "title": "Vier Schritte",
+          "text": "Server wählen, Verbindung testen, Modell wählen oder installieren, fertig. Dann frag ihn alles über deine Arbeit."
+        }
+      }
+    },
+    "ask": "Den KI-Assistenten fragen"
+  },
+  "errors": {
+    "ai-assistant": {
+      "unreachable": "Der KI-Server ist nicht erreichbar. Läuft er? Ein Server auf diesem Computer muss die App eventuell erst zulassen (Ollama: OLLAMA_ORIGINS=\"*\").",
+      "notFound": "Nicht gefunden – prüfe die Adresse (sie endet meist auf /v1) oder installiere das Modell mit Ollama.",
+      "failed": "Der KI-Server meldet einen Fehler: {detail}",
+      "noModels": "Verbunden, aber der Server hat noch keine Modelle – installiere eins im nächsten Schritt.",
+      "hfOffline": "Hugging Face ist nicht erreichbar – die Suche braucht Internet.",
+      "hfFailed": "Hugging Face meldet einen Fehler (HTTP {status})."
+    }
+  }
+}

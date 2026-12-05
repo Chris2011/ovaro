@@ -1,0 +1,8 @@
+{
+  "format-json": {
+    "name": "JSON-Import & -Export",
+    "description": "Ein Projekt als JSON exportieren und JSON-Aufgabenlisten anderer Arbeitsmanagement-Tools als neues Projekt importieren.",
+    "format": "JSON (Aufgaben)",
+    "exportProject": "JSON exportieren"
+  }
+}

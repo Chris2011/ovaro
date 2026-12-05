@@ -1,0 +1,8 @@
+{
+  "format-json": {
+    "name": "JSON import & export",
+    "description": "Export a project as JSON and import JSON task lists from other work-management tools as a new project.",
+    "format": "JSON (tasks)",
+    "exportProject": "Export JSON"
+  }
+}

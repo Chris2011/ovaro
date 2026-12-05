@@ -1,0 +1,95 @@
+{
+  "guide": {
+    "name": "Ovi",
+    "description": "Ovi, your guide: notices what could help, explains the page, gives a daily brief and answers questions.",
+    "open": "Ovi – your guide",
+    "toggle": "Show or hide Ovi",
+    "close": "Close",
+    "back": "Back",
+    "hello": "Hi, I'm Ovi! Click me any time – I explain this page, tell you what's due and find answers.",
+    "notNow": "Not now",
+    "never": "Don't show again",
+    "showPage": "Show me this page",
+    "brief": "My day",
+    "ask": "Ask Ovi",
+    "allCommands": "All commands",
+    "quickAdd": "Quick add a task",
+    "doIt": "Do it",
+    "askPlaceholder": "e.g. How do I add a subtask?",
+    "noAnswer": "I found nothing – try other words.",
+    "askAi": "Ask the AI assistant",
+    "errorHelp": "That didn't work: “{error}”. Want me to show you how this page works?",
+    "briefIntro": "Today: {overdue} overdue, {today} due today, {soon} in the next 3 days.",
+    "briefEmpty": "Nothing urgent – a good day to plan ahead!",
+    "briefGroups": {
+      "overdue": "Overdue",
+      "today": "Due today",
+      "soon": "Next 3 days",
+      "waiting": "Waiting on others",
+      "approvals": "Waiting for your approval"
+    },
+    "tips": {
+      "list": "This is the project's list. Press Enter in a task name to add the next one, drag tasks between sections, and use Filter, Sort and Group above.",
+      "board": "The board shows each section as a column – drag cards from step to step. A ✓ on a column completes cards moved there.",
+      "timeline": "The timeline shows when work happens. Drag bars to move them, drag their ends to change dates, and connect bars to make one task wait for another.",
+      "calendar": "The calendar shows tasks on their due date. Click a day to add a task, drag tasks to move them.",
+      "myTasks": "My tasks collects everything assigned to you – from every project. Sort it into Do today, Do next week and Do later.",
+      "inbox": "Your inbox: what others did on your tasks. J and K move, I archives.",
+      "home": "Home shows your week at a glance. Press Tab+Q to add a task from anywhere.",
+      "goals": "Goals connect your work to what matters. Link projects to a goal and its progress fills itself.",
+      "portfolios": "Portfolios show many projects at once – their status, progress and dates.",
+      "rules": "Rules do the busy work: when something happens to a task, they act for you.",
+      "pages": "Pages are your team's wiki – type / for headings, lists and more."
+    },
+    "suggest": {
+      "overdue": "It looks like you have {n} overdue tasks. Shall I move them to today?",
+      "unassigned": "You just created {n} tasks without an assignee. Shall I assign them to you?",
+      "dateWord": "A date in a task name? Quick add (Tab+Q) understands “tomorrow” or “friday” and sets the due date for you.",
+      "statusStale": "“{project}” has had no status update for over a week. Want to post one?",
+      "sections": "This project is getting long. Sections keep it tidy – shall I add one?",
+      "blocked": "{n} tasks in “{project}” wait on overdue work. Shall I open the first one?",
+      "dueToday": "You have {n} tasks due today. Shall I open My tasks?"
+    },
+    "actions": {
+      "moveToToday": "Move to today",
+      "assignToMe": "Assign to me",
+      "showQuickAdd": "Show me",
+      "postStatus": "Post status",
+      "addSection": "Add section",
+      "openFirst": "Open it",
+      "openMyTasks": "Open My tasks"
+    },
+    "keys": {
+      "palette": "Ctrl+K opens the command bar: search everything and run any command.",
+      "quickAdd": "Tab+Q adds a task from anywhere.",
+      "assignMe": "Tab+M assigns the open task to you.",
+      "complete": "Ctrl+Enter can complete the open task – turn it on in Settings.",
+      "sidebar": "Tab+O hides the sidebar for more room.",
+      "fullscreen": "Tab+X shows the open task full screen.",
+      "commands": "Type > in the command bar to see only commands.",
+      "undo": "Ctrl+Z undoes any change – also the AI's.",
+      "ai": "Tab+J opens the AI assistant."
+    },
+    "chattiness": { "quiet": "Quiet", "normal": "Normal", "chatty": "Chatty" },
+    "setting": {
+      "show": "Show Ovi in the corner",
+      "chattiness": "How much Ovi speaks up",
+      "chattinessHint": "Quiet: only when you click him. Normal: important things (overdue work, stale status). Chatty: tips too.",
+      "speaks": "Read his bubble aloud (device voice)"
+    },
+    "faq": {
+      "who": {
+        "question": "Who is Ovi?",
+        "answer": "Ovi is Ovaro's guide in the bottom-right corner. Click him for help on the page, your daily brief and answers. He also points out things that could help – you can make him quiet in the settings."
+      },
+      "quiet": {
+        "question": "How do I make Ovi quiet?",
+        "answer": "Settings → Ovi → “Quiet”, or turn him off. “Don't show again” in his bubble mutes one kind of tip."
+      },
+      "brief": {
+        "question": "What is the daily brief?",
+        "answer": "Click Ovi → “My day”: your overdue tasks, what is due today and in the next three days, what waits on others and approvals waiting for you."
+      }
+    }
+  }
+}

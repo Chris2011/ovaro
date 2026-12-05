@@ -1,0 +1,23 @@
+{
+  "example": {
+    "name": "Beispiel-Plugin",
+    "description": "Referenz für Plugin-Entwickler: Befehl, Seite, Übersetzungen und Speicher.",
+    "open": "Beispiel-Plugin öffnen",
+    "greet": "Beispiel: Begrüßen",
+    "hello": "Hallo aus dem Beispiel-Plugin! Schon {count}× begrüßt.",
+    "title": "Beispiel-Plugin",
+    "intro": "Diese Seite kommt aus einem Plugin. Sie zeigt, wie Plugins Befehle, Seiten, Texte und Speicher nutzen.",
+    "button": "Befehl ausführen",
+    "path": {
+      "title": "Demo-Pfad",
+      "subtitle": "Beispiel-Plugin",
+      "unit": "Notennamen",
+      "afterC": "Welcher Ton kommt nach C?",
+      "beforeG": "Welcher Ton kommt vor G?",
+      "everyType": "Jeder Übungstyp",
+      "higher": "Welcher Ton war höher?",
+      "first": "Der erste",
+      "second": "Der zweite"
+    }
+  }
+}

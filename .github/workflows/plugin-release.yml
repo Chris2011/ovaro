@@ -1,0 +1,136 @@
+# Releases of the installable plugin packages in plugins/ – each on its own, apart from the app. Runs after every
+# push to main whose checks (workflow CI) are green, and by hand. It releases every package whose version is ready:
+#
+#   - the version in plugins/<folder>/package.json has a section "## [<version>] – <date>" in the package's
+#     CHANGELOG.md (with a date, not "Unreleased"), and
+#   - there is no tag <id>-v<version> yet (<id> = ovaro.id in its package.json, e.g. pomodoro-v1.0.0).
+#
+# So a plugin release is: raise its version, date its changelog section, push. Each release gets the built plugin
+# folder as <id>-<version>.zip (manifest.json and plugin.js – unpack it anywhere on the web and install it in Ovaro
+# from that address) and its SHA-256, and is never marked "latest" (that stays the app's release). The app's own
+# release puts the newest build of every package on GitHub Pages, in the app's catalog.
+#
+# Actions are pinned to commit SHAs; the comment behind each one names the release.
+
+name: Plugin release
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plugin-release
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: 22
+  SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+jobs:
+  plan:
+    name: Plugins to release
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    outputs:
+      plugins: ${{ steps.plan.outputs.plugins }}
+      any: ${{ steps.plan.outputs.any }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SHA }}
+
+      - name: Versions, changelogs and tags
+        id: plan
+        run: |
+          plugins='[]'
+          for manifest in plugins/*/package.json; do
+            folder="$(basename "$(dirname "$manifest")")"
+            id="$(node -p "require('./$manifest').ovaro?.id ?? ''")"
+            version="$(node -p "require('./$manifest').version")"
+            [ -z "$id" ] && continue
+            heading="$(grep -m1 -F "## [$version]" "plugins/$folder/CHANGELOG.md" || true)"
+            tag="$id-v$version"
+            if [ -z "$heading" ] || ! echo "$heading" | grep -Eq '[0-9]{4}-[0-9]{2}-[0-9]{2}' || echo "$heading" | grep -iq 'unreleased'; then
+              echo "::notice::$id $version: no dated changelog section – not released."
+              continue
+            fi
+            if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+              continue
+            fi
+            echo "::notice::Releasing $tag."
+            plugins="$(node -e "
+              const list = JSON.parse(process.argv[1]);
+              list.push({ folder: process.argv[2], id: process.argv[3], version: process.argv[4], tag: process.argv[5] });
+              console.log(JSON.stringify(list));
+            " "$plugins" "$folder" "$id" "$version" "$tag")"
+          done
+          echo "plugins=$plugins" >> "$GITHUB_OUTPUT"
+          echo "any=$([ "$plugins" = '[]' ] && echo false || echo true)" >> "$GITHUB_OUTPUT"
+
+  release:
+    name: Release ${{ matrix.plugin.tag }}
+    needs: plan
+    if: needs.plan.outputs.any == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        plugin: ${{ fromJSON(needs.plan.outputs.plugins) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SHA }}
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      # CI has checked this commit already (types, lint, the app's build with every package): build only
+      - run: npm ci --no-audit --no-fund
+      - run: node scripts/build-plugins.mjs "$FOLDER"
+        env:
+          FOLDER: ${{ matrix.plugin.folder }}
+
+      - name: Release notes from the plugin's CHANGELOG.md
+        env:
+          VERSION: ${{ matrix.plugin.version }}
+          FOLDER: ${{ matrix.plugin.folder }}
+        run: |
+          awk -v version="$VERSION" '
+            index($0, "## [" version "]") == 1 { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' "plugins/$FOLDER/CHANGELOG.md" | sed -e '/./,$!d' > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+
+      - name: Pack the plugin folder
+        env:
+          ID: ${{ matrix.plugin.id }}
+          FILE: ${{ matrix.plugin.id }}-${{ matrix.plugin.version }}.zip
+        run: |
+          (cd "public/plugins/$ID" && zip -qr "$RUNNER_TEMP/$FILE" .)
+          (cd "$RUNNER_TEMP" && sha256sum "$FILE" > "$FILE.sha256")
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ matrix.plugin.tag }}
+          VERSION: ${{ matrix.plugin.version }}
+          FOLDER: ${{ matrix.plugin.folder }}
+          FILE: ${{ matrix.plugin.id }}-${{ matrix.plugin.version }}.zip
+        run: |
+          title="$(node -p "require('./plugins/$FOLDER/package.json').ovaro.name") $VERSION"
+          gh release create "$TAG" "$RUNNER_TEMP/$FILE" "$RUNNER_TEMP/$FILE.sha256" \
+            --target "$SHA" \
+            --title "$title" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --latest=false

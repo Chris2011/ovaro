@@ -1,0 +1,31 @@
+{
+  "messages": {
+    "name": "Nachrichten",
+    "description": "Unterhaltungen in einem Projekt, die zu keiner einzelnen Aufgabe gehören: Ankündigungen, Fragen, Entscheidungen.",
+    "commands": {
+      "post": "Nachricht veröffentlichen",
+      "delete": "Nachricht löschen",
+      "like": "Nachricht liken",
+      "new": "Neue Nachricht"
+    },
+    "create": "Nachricht",
+    "new": "Neue Nachricht",
+    "title": "Betreff",
+    "text": "Nachricht",
+    "textPlaceholder": "Schreibe deine Nachricht … ({'@'} erwähnt jemanden)",
+    "to": "An:",
+    "noRecipients": "nur du – füge dem Projekt Mitglieder hinzu",
+    "post": "Nachricht senden",
+    "empty": "Noch keine Nachrichten",
+    "emptyText": "Teile Neuigkeiten, stelle eine Frage oder halte eine Entscheidung fest – für alle im Projekt.",
+    "toTask": "In Aufgabe umwandeln",
+    "delete": "Nachricht löschen",
+    "like": "Gefällt mir",
+    "comments": "Kommentare ({n})",
+    "reply": "Antworten",
+    "replyPlaceholder": "Antworten … ({'@'} erwähnt jemanden)",
+    "send": "Senden",
+    "pickProject": "Für welches Projekt ist die Nachricht?",
+    "noProjects": "Noch keine Projekte"
+  }
+}

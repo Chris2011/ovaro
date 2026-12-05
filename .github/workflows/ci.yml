@@ -1,0 +1,73 @@
+# Checks of Ovaro on every push and pull request – the same ones that must be green before a commit
+# (CONTRIBUTING.md). The pre-commit hook only looks at staged files; this catches everything else (older files,
+# commits made with --no-verify).
+#
+#   checks   lint, format, types, unit tests (with the real sync server), wiki, the app's build and the plugin
+#            portal's build – quick, a few minutes
+#   browser  the Playwright tests in Google Chrome (installed on the runner) against the test servers; on a failure
+#            the report with traces is kept for a week
+#
+# Actions are pinned to commit SHAs; the comment behind each one names the release.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+# a newer push to the same branch replaces a run that is still going
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 22
+
+jobs:
+  checks:
+    name: Lint, format, types, unit tests, wiki and builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm run test
+      - run: npm run wiki:lint
+      - run: npm run build
+      - run: npm run portal:build
+
+  browser:
+    name: Browser tests (Playwright, Chrome)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+      - run: npm run test:e2e
+
+      - name: Keep the report of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

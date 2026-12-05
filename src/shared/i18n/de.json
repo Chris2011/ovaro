@@ -1,0 +1,945 @@
+{
+  "app": {
+    "name": "Ovaro",
+    "tagline": "Arbeit gemeinsam planen, verfolgen und erledigen.",
+    "loading": "Ovaro lädt …"
+  },
+  "nav": {
+    "home": "Home",
+    "settings": "Einstellungen",
+    "palette": "Befehlsleiste",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
+    "plugins": "Plugins",
+    "skipToContent": "Zum Inhalt springen",
+    "close": "Schließen",
+    "hubs": "Bereiche",
+    "myTasks": "Meine Aufgaben",
+    "projects": "Projekte",
+    "people": "Personen",
+    "teams": "Teams",
+    "favorites": "Favoriten",
+    "filterProjects": "Favoriten und Projekte filtern",
+    "sort": "Favoriten und Projekte sortieren",
+    "sortBy": {
+      "name": "Name (A–Z)",
+      "newest": "Neueste zuerst",
+      "added": "Wie hinzugefügt"
+    },
+    "noTeam": "Kein Team",
+    "syncedGroup": "Mit {app} synchronisiert"
+  },
+  "mode": {
+    "label": "Modus",
+    "simple": "Einfach",
+    "pro": "Profi",
+    "simpleHint": "Große Knöpfe, keine Fachbegriffe. Ideal zum Anfangen.",
+    "proHint": "Alle Funktionen, Tastenkürzel und Detail-Einstellungen.",
+    "nowSimple": "Einfacher Modus ist an.",
+    "nowPro": "Profi-Modus ist an."
+  },
+  "theme": {
+    "label": "Aussehen",
+    "system": "Wie das Gerät",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "toggle": "Hell/Dunkel umschalten"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "subtitle": "Wie Ovaro aussieht und sich verhält.",
+    "subtaskDepth": "Ebenen für Unteraufgaben",
+    "defaultView": "Projekte öffnen in",
+    "defaultViewFirst": "Ihrem ersten Tab",
+    "defaultViewHint": "Gilt, wenn du ein Projekt anklickst; die Tabs kannst du jederzeit wechseln.",
+    "completeShortcut": "Strg+Enter erledigt die offene Aufgabe",
+    "completeShortcutHint": "Aus: Strg+Enter sendet nur, was du schreibst (Kommentar, schnelle Aufgabe).",
+    "subtaskDepthHint": "Wie tief Unteraufgaben gehen dürfen (Unteraufgaben von Unteraufgaben …). Weniger Ebenen löschen nichts: Tiefere Unteraufgaben rücken auf die tiefste erlaubte Ebene hoch.",
+    "subtaskDepthMoved": "{n} Unteraufgaben sind eine oder mehrere Ebenen hochgerückt."
+  },
+  "palette": {
+    "title": "Befehlsleiste",
+    "placeholder": "Suchen oder > für Befehle, {'@'} Personen, # Projekte",
+    "empty": "Nichts gefunden.",
+    "hint": "↑↓ wählen · Enter öffnet · Umschalt+Enter bleibt offen · Esc schließt",
+    "groups": {
+      "recent": "Zuletzt",
+      "commands": "Befehle",
+      "tasks": "Aufgaben",
+      "projects": "Projekte",
+      "people": "Personen",
+      "goals": "Ziele",
+      "portfolios": "Portfolios",
+      "pages": "Seiten",
+      "tags": "Tags",
+      "teams": "Teams",
+      "create": "Erstellen"
+    },
+    "createTask": "Aufgabe „{name}“ erstellen"
+  },
+  "commands": {
+    "palette": "Befehlsleiste öffnen",
+    "settings": "Einstellungen öffnen",
+    "toggleMode": "Einfach/Profi umschalten",
+    "toggleTheme": "Hell/Dunkel umschalten",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
+    "projectNew": "Neues Projekt",
+    "setMode": "Modus setzen",
+    "setTheme": "Darstellung setzen",
+    "setDefaultView": "Ansicht beim Öffnen von Projekten setzen",
+    "setSidebarSort": "Favoriten und Projekte sortieren",
+    "setCompleteShortcut": "Strg+Enter erledigt die offene Aufgabe",
+    "openPlugins": "Plugins öffnen",
+    "pluginsSetEnabled": "Plugin ein- oder ausschalten",
+    "pluginsSetPackageEnabled": "Paket ein- oder ausschalten",
+    "help": "Hilfe und Tastenkürzel zeigen",
+    "projectGet": "Projekt lesen",
+    "commandList": "Alle Befehle zeigen",
+    "search": "Suchen",
+    "goHome": "Zu Home",
+    "goMyTasks": "Zu Meine Aufgaben",
+    "goInbox": "Zur Inbox",
+    "goProjects": "Projekte durchsuchen",
+    "goPeople": "Zu Personen",
+    "goPlugins": "Zu Plugins",
+    "toggleSidebar": "Seitenleiste ein- oder ausblenden",
+    "openHub": "Bereich öffnen",
+    "createMenu": "Erstellen-Menü öffnen",
+    "quickAdd": "Schnell Aufgabe anlegen",
+    "taskOpen": "Aufgabe öffnen",
+    "taskClose": "Aufgabendetails schließen",
+    "taskFullscreen": "Aufgabendetails im Vollbild",
+    "taskCompleteOpen": "Offene Aufgabe erledigen",
+    "assignToMe": "Offene Aufgabe mir zuweisen",
+    "likeOpen": "Offene Aufgabe liken",
+    "followOpen": "Offener Aufgabe folgen/entfolgen",
+    "deleteOpen": "Offene Aufgabe löschen",
+    "duplicateOpen": "Offene Aufgabe duplizieren",
+    "copyLink": "Aufgabenlink kopieren",
+    "focus": {
+      "assignee": "Zuständigkeit setzen",
+      "due": "Fälligkeit setzen",
+      "tags": "Tag hinzufügen",
+      "projects": "Zu Projekt hinzufügen",
+      "subtasks": "Zu Unteraufgaben",
+      "comment": "Kommentar schreiben",
+      "description": "Beschreibung bearbeiten"
+    },
+    "taskGet": "Aufgabe lesen",
+    "taskCreate": "Aufgabe erstellen",
+    "taskUpdate": "Aufgabe ändern",
+    "taskCreateMany": "Mehrere Aufgaben erstellen",
+    "taskBulkUpdate": "Aufgaben ändern",
+    "taskComplete": "Aufgabe erledigen",
+    "taskDelete": "Aufgabe löschen",
+    "taskDuplicate": "Aufgabe duplizieren",
+    "taskMove": "Aufgabe verschieben",
+    "taskMoveToProject": "Aufgaben in ein anderes Projekt verschieben",
+    "taskAddToProject": "Aufgabe zu Projekt hinzufügen",
+    "taskRemoveFromProject": "Aufgabe aus Projekt entfernen",
+    "taskSetParent": "Zur Unteraufgabe machen",
+    "taskRollupDates": "Daten aus Unteraufgaben",
+    "taskShift": "Aufgabe und wartende Aufgaben verschieben",
+    "taskSetField": "Feld setzen",
+    "taskAddTag": "Tag hinzufügen",
+    "taskRemoveTag": "Tag entfernen",
+    "taskAddDependency": "Abhängigkeit hinzufügen",
+    "taskRemoveDependency": "Abhängigkeit entfernen",
+    "taskFollow": "Aufgabe folgen",
+    "taskLike": "Aufgabe liken",
+    "commentAdd": "Kommentar hinzufügen",
+    "commentEdit": "Kommentar bearbeiten",
+    "commentDelete": "Kommentar löschen",
+    "commentLike": "Kommentar liken",
+    "commentPin": "Kommentar anheften",
+    "projectList": "Projekte auflisten",
+    "projectCreate": "Projekt erstellen",
+    "projectOpen": "Projekt öffnen",
+    "projectUpdate": "Projekt ändern",
+    "projectDelete": "Projekt löschen",
+    "projectDuplicate": "Projekt duplizieren",
+    "projectSetMembers": "Mitglieder ändern",
+    "projectSetViewConfig": "Ansicht ändern",
+    "projectSetViews": "Tabs ändern",
+    "projectAddField": "Feld zum Projekt hinzufügen",
+    "sectionCreate": "Abschnitt hinzufügen",
+    "sectionUpdate": "Abschnitt ändern",
+    "sectionMove": "Abschnitt verschieben",
+    "sectionDelete": "Abschnitt löschen",
+    "fieldCreate": "Feld erstellen",
+    "fieldUpdate": "Feld ändern",
+    "fieldDelete": "Feld löschen",
+    "tagUpdate": "Tag ändern",
+    "tagDelete": "Tag löschen",
+    "favoriteToggle": "Favorit",
+    "favoriteMove": "Favorit verschieben",
+    "workspaceGet": "Workspace lesen",
+    "workspaceRename": "Workspace umbenennen",
+    "workspaceCreate": "Neuer Workspace",
+    "workspaceOpen": "Workspace wechseln",
+    "workspaceList": "Workspaces auflisten",
+    "workspaceDelete": "Workspace löschen",
+    "workspaceVisit": "Besuch merken",
+    "userCreate": "Person hinzufügen",
+    "userUpdate": "Person ändern",
+    "userDelete": "Person entfernen",
+    "teamCreate": "Team erstellen",
+    "teamUpdate": "Team ändern",
+    "go": "Seite öffnen",
+    "importFragment": "Daten importieren",
+    "dataImport": "Datei importieren…",
+    "dataExport": "Exportieren",
+    "pluginsInstall": "Plugin von URL installieren",
+    "pluginsInstallFile": "Plugin aus Datei installieren",
+    "pluginsUninstall": "Plugin deinstallieren",
+    "dataExportProject": "Projekt exportieren (Ovaro)",
+    "dataExportAll": "Alles exportieren (Ovaro)",
+    "dataApplyImport": "Import",
+    "dataOpen": "Import & Export",
+    "dataProjectMenu": "Import & Export …",
+    "workspaceSubtaskDepth": "Ebenen für Unteraufgaben festlegen"
+  },
+  "categories": {
+    "app": "App",
+    "edit": "Bearbeiten",
+    "project": "Projekt",
+    "help": "Hilfe",
+    "navigate": "Gehe zu",
+    "task": "Aufgabe",
+    "view": "Ansicht",
+    "ai": "KI"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "back": "Zurück zu Home"
+  },
+  "toast": {
+    "close": "Meldung schließen",
+    "taskCompleted": "„{name}“ erledigt.",
+    "tasksCompleted": "{n} Aufgaben erledigt.",
+    "restore": "Zurückholen",
+    "completeSubtasks": "Unteraufgaben auch abhaken ({n})",
+    "secondsLeft": "{n} s",
+    "undone": "Rückgängig: {step}",
+    "importedWorkspace": "Backup „{name}“ als neuer Workspace geöffnet.",
+    "importedTasks": "{n} Aufgaben importiert."
+  },
+  "errors": {
+    "unknown": "Etwas ist schiefgegangen: {detail}",
+    "pluginFailed": "Die Erweiterung „{id}“ konnte nicht starten: {detail}",
+    "command": {
+      "unknown": "Diesen Befehl gibt es nicht: {id}",
+      "disabled": "Das geht gerade nicht.",
+      "failed": "Der Befehl hat nicht geklappt: {detail}",
+      "duplicate": "Befehl {id} gibt es schon.",
+      "invalidId": "Ungültige Befehls-ID: {id}"
+    },
+    "plugin": {
+      "apiVersion": "„{id}“ braucht eine neuere Ovaro-Version.",
+      "dependency": "„{id}“ braucht die Erweiterung „{dependency}“.",
+      "cycle": "Erweiterungen hängen im Kreis voneinander ab: {chain}",
+      "activateFailed": "Start fehlgeschlagen: {detail}",
+      "notFound": "Es gibt kein Plugin „{id}“.",
+      "packageNotFound": "Es gibt kein Paket „{package}“.",
+      "invalidPackage": "Das ist kein Ovaro-Plugin: {detail}",
+      "invalidUrl": "Nur http(s)-Adressen: {url}",
+      "downloadFailed": "Das Plugin konnte nicht geladen werden ({url}).",
+      "invalidManifest": "Die manifest.json dieses Plugins ist ungültig ({detail}).",
+      "mismatch": "Der Code des Plugins sagt etwas anderes als seine manifest.json ({detail}) – es wurde nicht installiert.",
+      "changed": "Das Plugin hat sich geändert, seit du es angesehen hast. Sieh es dir noch einmal an."
+    },
+    "app": {
+      "invalidMode": "Unbekannter Modus: {mode}",
+      "invalidTheme": "Unbekanntes Aussehen: {theme}",
+      "invalidSort": "Unbekannte Sortierung: {sort}"
+    },
+    "service": {
+      "missing": "Der Dienst „{id}“ ist nicht verfügbar. Ist das Plugin eingeschaltet, das ihn anbietet?",
+      "duplicate": "Der Dienst „{id}“ wird doppelt angeboten."
+    },
+    "format": {
+      "unknown": "Ovaro kann „{name}“ nicht öffnen – kein eingeschaltetes Plugin kennt diese Dateiart.",
+      "broken": "„{name}“ konnte nicht gelesen werden – die Datei scheint beschädigt ({detail})."
+    },
+    "tasks": {
+      "notFound": "Aufgabe nicht gefunden."
+    },
+    "projects": {
+      "notFound": "Projekt nicht gefunden."
+    },
+    "sections": {
+      "notFound": "Abschnitt nicht gefunden."
+    },
+    "users": {
+      "notFound": "Person nicht gefunden."
+    },
+    "customFields": {
+      "notFound": "Feld nicht gefunden."
+    },
+    "tags": {
+      "notFound": "Tag nicht gefunden."
+    },
+    "stories": {
+      "notFound": "Kommentar nicht gefunden."
+    },
+    "teams": {
+      "notFound": "Team nicht gefunden."
+    },
+    "task": {
+      "badTarget": "Aufgaben lassen sich nur in einen Abschnitt eines Projekts verschieben.",
+      "cycle": "Eine Aufgabe kann nicht ihre eigene Unteraufgabe sein.",
+      "dependencyCycle": "Diese Aufgaben würden aufeinander warten.",
+      "tooDeep": "Unteraufgaben gehen in diesem Workspace höchstens {max} Ebenen tief (Einstellungen → Ebenen für Unteraufgaben).",
+      "noSubtaskDates": "Noch keine Unteraufgabe hat ein Datum.",
+      "startAfterDue": "Der Start darf nicht nach der Fälligkeit liegen."
+    },
+    "project": {
+      "emptyName": "Bitte gib einen Projektnamen ein.",
+      "noSection": "Das Projekt hat keinen Abschnitt.",
+      "cannotDelete": "Meine Aufgaben kann nicht gelöscht werden.",
+      "noViews": "Ein Projekt braucht mindestens einen Tab."
+    },
+    "section": {
+      "emptyName": "Bitte gib einen Namen ein.",
+      "last": "Ein Projekt behält mindestens einen Abschnitt."
+    },
+    "field": {
+      "emptyName": "Bitte gib einen Feldnamen ein.",
+      "invalidOption": "Diese Option gibt es in {field} nicht.",
+      "notANumber": "{field} braucht eine Zahl."
+    },
+    "tag": {
+      "emptyName": "Bitte gib einen Tagnamen ein."
+    },
+    "comment": {
+      "empty": "Schreib zuerst etwas.",
+      "notYours": "Nur wer ihn geschrieben hat, kann den Kommentar ändern."
+    },
+    "workspace": {
+      "invalid": "Die Workspace-Datei ist beschädigt oder unbekannt.",
+      "tooNew": "Dieser Workspace stammt aus einer neueren Ovaro-Version.",
+      "notFound": "Workspace nicht gefunden.",
+      "emptyName": "Bitte gib einen Namen ein.",
+      "outsideCommand": "Intern: Änderungen müssen über einen Befehl laufen.",
+      "badSubtaskDepth": "Ebenen für Unteraufgaben: eine ganze Zahl von 1 bis {max}."
+    },
+    "user": {
+      "emptyName": "Bitte gib einen Namen ein.",
+      "cannotDeleteMe": "Du kannst dich nicht selbst entfernen."
+    },
+    "team": {
+      "emptyName": "Bitte gib einen Teamnamen ein."
+    }
+  },
+  "plugins": {
+    "title": "Plugins",
+    "subtitle": "Fast alles in Ovaro ist ein Plugin: Ansichten, Home, KI, Hilfe. Schalte sie hier ein und aus.",
+    "builtin": "Core-Plugin",
+    "community": "Community-Plugin",
+    "version": "Version {version}",
+    "enable": "Einschalten",
+    "disable": "Ausschalten",
+    "state": {
+      "active": "Aktiv",
+      "inactive": "Inaktiv",
+      "disabled": "Ausgeschaltet",
+      "error": "Fehler"
+    },
+    "empty": "Keine Plugins installiert.",
+    "packageEnable": "Alle einschalten",
+    "packageDisable": "Alle ausschalten",
+    "packages": {
+      "shared": {
+        "name": "Für alle",
+        "text": "Sprachen, Hilfe, Home."
+      },
+      "planning": {
+        "name": "Planung",
+        "text": "Ansichten: Liste, Board, Kalender, Zeitleiste, Gantt."
+      },
+      "automation": {
+        "name": "Automatisierung",
+        "text": "Regeln, Formulare, Vorlagen."
+      },
+      "strategy": {
+        "name": "Strategie",
+        "text": "Ziele, Portfolios, Berichte, Auslastung."
+      },
+      "knowledge": {
+        "name": "Wissen",
+        "text": "Seiten und Tabellen."
+      },
+      "ai": {
+        "name": "KI",
+        "text": "Assistent und KI-Helfer."
+      },
+      "developer": {
+        "name": "Entwicklung",
+        "text": "API, Webhooks, Beispiel-Plugin."
+      }
+    },
+    "install": {
+      "title": "Plugins installieren",
+      "warning": "Plugins laufen mit allen Rechten von Ovaro und sehen deine Daten. Installiere nur Plugins, denen du vertraust.",
+      "install": "Installieren",
+      "installed": "Installiert",
+      "uninstall": "Deinstallieren",
+      "url": "Plugin URL",
+      "urlPlaceholder": "https://…/mein-plugin/ oder …/plugin.js",
+      "file": "Aus Datei…",
+      "consentTitle": "Dieses Plugin installieren?",
+      "consentName": "„{name}“ installieren?",
+      "versionBy": "{version} · von {author}",
+      "asksFor": "Es möchte",
+      "noPermissions": "Keine besonderen Rechte.",
+      "undeclared": "Diese Datei sagt nichts über sich, bevor sie läuft. Installiere sie nur, wenn du der Quelle vertraust.",
+      "from": "Von {source}"
+    },
+    "installed": "Plugin „{name}“ installiert.",
+    "permission": {
+      "network": "Mit anderen Websites sprechen",
+      "storage": "Eigene Daten in diesem Browser speichern",
+      "clipboard": "Die Zwischenablage lesen und schreiben",
+      "audio-input": "Das Mikrofon nutzen",
+      "midi": "MIDI-Geräte nutzen"
+    }
+  },
+  "tours": {
+    "step": "Schritt {n} von {total}",
+    "next": "Weiter",
+    "back": "Zurück",
+    "skip": "Überspringen",
+    "done": "Fertig"
+  },
+  "help": {
+    "title": "Hilfe",
+    "more": "Weitere Hilfe",
+    "open": "Hilfe",
+    "tour": "Rundgang für diese Seite",
+    "startTour": "Rundgang starten",
+    "noTour": "Für diese Seite gibt es keinen Rundgang.",
+    "shortcuts": "Tastenkürzel",
+    "ask": "Die Hilfe fragen",
+    "askPlaceholder": "Stell eine Frage, z. B. „Wie lege ich eine Unteraufgabe an?“",
+    "noAnswer": "Keine Antwort gefunden – versuch andere Wörter oder schau in die FAQ.",
+    "kinds": {
+      "faq": "FAQ",
+      "glossary": "Glossar",
+      "tour": "Tour",
+      "command": "Befehl",
+      "guide": "Anleitung"
+    },
+    "actions": {
+      "faq": "Antwort öffnen",
+      "glossary": "Glossar öffnen",
+      "tour": "Zeig’s mir",
+      "command": "Ausführen",
+      "guide": "Anleitung starten"
+    },
+    "guides": "Anleitungen"
+  },
+  "hubs": {
+    "work": "Arbeit",
+    "workflow": "Workflow",
+    "strategy": "Strategie",
+    "knowledge": "Wissen",
+    "people": "Personen",
+    "more": "Mehr"
+  },
+  "topbar": {
+    "search": "Aufgaben, Projekte, Personen suchen – oder > für Befehle",
+    "ai": "KI fragen"
+  },
+  "create": {
+    "title": "Erstellen",
+    "task": "Aufgabe",
+    "project": "Projekt",
+    "invite": "Einladen"
+  },
+  "common": {
+    "apply": "Übernehmen",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "add": "Hinzufügen",
+    "close": "Schließen",
+    "yes": "Ja",
+    "no": "Nein"
+  },
+  "dates": {
+    "today": "Heute",
+    "tomorrow": "Morgen",
+    "yesterday": "Gestern",
+    "nextWeek": "Nächste Woche",
+    "inTwoWeeks": "In 2 Wochen"
+  },
+  "recurrence": {
+    "none": "Keine Wiederholung",
+    "daily": "Täglich",
+    "weekly": "Wöchentlich",
+    "monthly": "Monatlich",
+    "yearly": "Jährlich"
+  },
+  "views": {
+    "list": "Liste",
+    "board": "Board",
+    "timeline": "Zeitleiste",
+    "gantt": "Gantt",
+    "calendar": "Kalender",
+    "overview": "Übersicht",
+    "dashboard": "Dashboard",
+    "workflow": "Workflow",
+    "messages": "Nachrichten",
+    "files": "Dateien",
+    "note": "Notiz",
+    "allTasks": "Alle Aufgaben",
+    "noAssignee": "Niemand zuständig",
+    "noValue": "Kein Wert",
+    "completed": "Erledigt",
+    "incomplete": "Offen",
+    "due": {
+      "overdue": "Überfällig",
+      "today": "Heute",
+      "tomorrow": "Morgen",
+      "this-week": "Diese Woche",
+      "next-week": "Nächste Woche",
+      "later": "Später",
+      "none": "Ohne Fälligkeit"
+    }
+  },
+  "toolbar": {
+    "addTask": "Aufgabe hinzufügen",
+    "filter": "Filter",
+    "completion": "Aufgaben",
+    "completionOptions": {
+      "incomplete": "Offen",
+      "completed": "Erledigt",
+      "all": "Alle"
+    },
+    "due": "Fälligkeit",
+    "dueOptions": {
+      "any": "Jederzeit",
+      "overdue": "Überfällig",
+      "today": "Heute fällig",
+      "this-week": "Diese Woche fällig",
+      "next-week": "Nächste Woche fällig",
+      "no-date": "Ohne Fälligkeit"
+    },
+    "justMine": "Nur meine Aufgaben",
+    "sortBy": "Sortieren nach",
+    "sort": {
+      "manual": "Manuelle Reihenfolge",
+      "due": "Fälligkeit",
+      "start": "Startdatum",
+      "assignee": "Zuständig",
+      "created": "Erstellt",
+      "modified": "Zuletzt geändert",
+      "likes": "Likes",
+      "name": "Alphabetisch"
+    },
+    "groupBy": "Gruppieren nach",
+    "group": {
+      "section": "Abschnitte",
+      "assignee": "Zuständig",
+      "due": "Fälligkeit",
+      "completed": "Status",
+      "none": "Keine Gruppen"
+    },
+    "fields": "Felder",
+    "search": "Aufgaben suchen",
+    "addMore": "Mehr hinzufügen",
+    "addSection": "Abschnitt",
+    "addMilestone": "Meilenstein"
+  },
+  "myTasks": {
+    "title": "Meine Aufgaben",
+    "recentlyAssigned": "Kürzlich zugewiesen",
+    "doToday": "Heute erledigen",
+    "doNextWeek": "Nächste Woche erledigen",
+    "doLater": "Später erledigen"
+  },
+  "sections": {
+    "untitled": "Unbenannter Abschnitt",
+    "taskCount": "{n} Aufgabe | {n} Aufgaben",
+    "hiddenDone": "{n} erledigte ausgeblendet – klicken zum Anzeigen"
+  },
+  "task": {
+    "name": "Aufgabenname",
+    "namePlaceholder": "Aufgabennamen schreiben",
+    "untitled": "Unbenannte Aufgabe",
+    "assignee": "Zuständig",
+    "noAssignee": "Niemand",
+    "unassign": "Zuständigkeit entfernen",
+    "searchPeople": "Name oder E-Mail",
+    "me": "ich",
+    "dueDate": "Fälligkeit",
+    "startDate": "Start",
+    "dueTime": "Uhrzeit",
+    "repeat": "Wiederholen",
+    "noDueDate": "Kein Datum",
+    "clearDate": "Entfernen",
+    "projects": "Projekte",
+    "section": "Abschnitt",
+    "addToProject": "Zu Projekt hinzufügen",
+    "moveToProject": "In anderes Projekt verschieben",
+    "removeFromProject": "Aus Projekt entfernen",
+    "projectSearch": "Projekt suchen",
+    "dependencies": "Abhängigkeiten",
+    "waitingOn": "Wartet auf",
+    "blocking": "Blockiert",
+    "addDependency": "Abhängigkeit hinzufügen",
+    "removeDependency": "Abhängigkeit entfernen",
+    "taskSearch": "Aufgabe suchen",
+    "tags": "Tags",
+    "addTag": "Tag hinzufügen",
+    "removeTag": "Tag {tag} entfernen",
+    "tagSearch": "Tag suchen oder anlegen",
+    "createTag": "Tag „{name}“ anlegen",
+    "description": "Beschreibung",
+    "descriptionPlaceholder": "Worum geht es bei dieser Aufgabe?",
+    "subtasks": "Unteraufgaben",
+    "addSubtask": "Unteraufgabe hinzufügen",
+    "subtaskName": "Name der Unteraufgabe",
+    "subtaskPlaceholder": "Unteraufgabe",
+    "openSubtask": "Unteraufgabe öffnen",
+    "rollupDates": "Daten aus Unteraufgaben",
+    "rollupDatesHint": "Setzt den Start dieser Aufgabe auf das früheste und die Fälligkeit auf das späteste Datum ihrer Unteraufgaben",
+    "outsideParent": "Außerhalb der Daten der übergeordneten Aufgabe",
+    "shift": {
+      "title": "Wartende Aufgaben mitverschieben?",
+      "intro": "Eine Aufgabe hängt an „{name}“ und würde mitrücken: | {count} Aufgaben hängen an „{name}“ und würden mitrücken:",
+      "days": "+{n} Tag | +{n} Tage",
+      "cancel": "Abbrechen",
+      "only": "Nur diese Aufgabe",
+      "all": "Alle verschieben"
+    },
+    "activity": "Aktivität",
+    "activityFilter": "Zeigen",
+    "allActivity": "Alles",
+    "commentsOnly": "Kommentare",
+    "comment": "Kommentar",
+    "commentPlaceholder": "Frage stellen oder Update posten… ({'@'} erwähnt, Strg+Enter sendet)",
+    "send": "Kommentieren",
+    "deleteComment": "Kommentar löschen",
+    "pin": "Oben anheften",
+    "unpin": "Lösen",
+    "collaborators": "Mitwirkende",
+    "join": "Aufgabe folgen",
+    "leave": "Nicht mehr folgen",
+    "markComplete": "Als erledigt markieren",
+    "completed": "Erledigt",
+    "completedBanner": "Diese Aufgabe ist erledigt.",
+    "like": "Gefällt mir",
+    "unlike": "Gefällt mir nicht mehr",
+    "more": "Weitere Aktionen",
+    "duplicate": "Aufgabe duplizieren",
+    "toMilestone": "Als Meilenstein markieren",
+    "toApproval": "Als Genehmigung markieren",
+    "toTask": "Als Aufgabe markieren",
+    "print": "Drucken",
+    "delete": "Aufgabe löschen",
+    "fullscreen": "Vollbild",
+    "exitFullscreen": "Vollbild beenden",
+    "close": "Details schließen",
+    "parents": "Übergeordnete Aufgaben",
+    "empty": "leer",
+    "clear": "Entfernen",
+    "nobodyFound": "Niemand gefunden."
+  },
+  "approval": {
+    "approve": "Genehmigen",
+    "requestChanges": "Änderungen anfordern",
+    "reject": "Ablehnen",
+    "status": {
+      "pending": "Wartet auf Genehmigung",
+      "approved": "Genehmigt",
+      "rejected": "Abgelehnt",
+      "changes_requested": "Änderungen angefordert"
+    }
+  },
+  "status": {
+    "on_track": "Im Plan",
+    "at_risk": "Gefährdet",
+    "off_track": "Nicht im Plan",
+    "on_hold": "Pausiert",
+    "complete": "Abgeschlossen",
+    "achieved": "Erreicht",
+    "partial": "Teilweise",
+    "missed": "Verfehlt",
+    "dropped": "Verworfen"
+  },
+  "activity": {
+    "created": "hat diese Aufgabe erstellt",
+    "assigned": "hat sie {user} zugewiesen",
+    "unassigned": "hat die Zuständigkeit entfernt",
+    "dueChanged": "hat die Fälligkeit auf {date} gesetzt",
+    "dueRemoved": "hat die Fälligkeit entfernt",
+    "typeChanged": "hat den Typ auf {type} geändert",
+    "completed": "hat diese Aufgabe erledigt",
+    "reopened": "hat sie wieder geöffnet",
+    "moved": "hat sie nach {section} in {project} verschoben",
+    "addedToProject": "hat sie zu {project} hinzugefügt",
+    "removedFromProject": "hat sie aus {project} entfernt",
+    "fieldChanged": "hat {field} geändert",
+    "dependencyAdded": "lässt sie auf „{task}“ warten",
+    "projectCreated": "hat dieses Projekt erstellt",
+    "approval": {
+      "approved": "hat genehmigt",
+      "rejected": "hat abgelehnt",
+      "changes_requested": "hat Änderungen angefordert",
+      "pending": "hat um Genehmigung gebeten"
+    }
+  },
+  "project": {
+    "name": "Projektname",
+    "color": "Farbe und Symbol",
+    "star": "Zu Favoriten",
+    "unstar": "Aus Favoriten entfernen",
+    "menu": "Projektaktionen",
+    "duplicate": "Projekt duplizieren",
+    "archive": "Projekt archivieren",
+    "unarchive": "Projekt wiederherstellen",
+    "archived": "Archiviert",
+    "delete": "Projekt löschen",
+    "confirmDelete": "„{name}“ löschen? Aufgaben, die in keinem anderen Projekt sind, gehen mit. Rückgängig machen geht.",
+    "views": "Ansichten",
+    "notFound": "Projekt nicht gefunden",
+    "noViews": "Keine Ansichten verfügbar",
+    "noViewsText": "Schalte auf der Plugins-Seite ein Ansichts-Plugin (Liste, Board …) ein.",
+    "addTab": "Tab hinzufügen",
+    "allTabsShown": "Alle Ansichten sind sichtbar.",
+    "hideTab": "„{tab}“ ausblenden",
+    "syncedWith": "Mit {app} synchronisiert – dort öffnen",
+    "importedFrom": "Aus {app} importiert (Sync ist aus) – dort öffnen",
+    "customize": "Anpassen",
+    "customizeTitle": "„{name}“ anpassen",
+    "fields": "Felder",
+    "fieldsHint": "Jede Aufgabe dieses Projekts hat diese Felder; die Liste zeigt sie als Spalten.",
+    "noFields": "Noch keine Felder.",
+    "removeField": "„{name}“ aus diesem Projekt entfernen",
+    "moveFieldUp": "„{name}“ nach oben",
+    "tabs": "Tabs",
+    "tabsHint": "Die Ansichten, die dieses Projekt als Tabs zeigt.",
+    "share": "Teilen",
+    "shareTitle": "„{name}“ teilen",
+    "privacy": "Wer es sehen kann",
+    "privacyOptions": {
+      "public": "Alle im Workspace",
+      "team": "Sein Team",
+      "private": "Nur Mitglieder"
+    },
+    "members": "Mitglieder",
+    "owner": "Eigentümer",
+    "addMember": "Mitglied hinzufügen",
+    "removeMember": "{name} entfernen",
+    "copyLink": "Link kopieren",
+    "linkCopied": "Link kopiert.",
+    "shareNote": "Ovaro speichert deine Daten in diesem Browser: Teammitglieder sind hier Profile, bis der Sync-Server kommt. Ein Backup oder der Asana-Sync bringt das Projekt zu anderen.",
+    "close": "Schließen"
+  },
+  "projects": {
+    "search": "Projekte suchen",
+    "scope": "Welche Projekte",
+    "all": "Alle",
+    "favorites": "Favoriten",
+    "mine": "Meine",
+    "team": "Team",
+    "allTeams": "Alle Teams",
+    "count": "{n} Projekt | {n} Projekte",
+    "filter": "Zeigen",
+    "active": "Aktiv",
+    "archived": "Archiviert",
+    "none": "Hier sind keine Projekte.",
+    "progress": "Fortschritt"
+  },
+  "newProject": {
+    "title": "Neues Projekt",
+    "name": "Projektname",
+    "team": "Team",
+    "view": "Standardansicht",
+    "start": "Starten mit",
+    "create": "Projekt erstellen"
+  },
+  "blueprints": {
+    "blank": {
+      "title": "Leer",
+      "hint": "Ein leerer Abschnitt."
+    },
+    "kanban": {
+      "title": "Kanban",
+      "hint": "Zu tun, In Arbeit, Fertig.",
+      "todo": "Zu tun",
+      "doing": "In Arbeit",
+      "done": "Fertig"
+    },
+    "launch": {
+      "title": "Launch-Plan",
+      "hint": "Planen, bauen, starten – auf einer Zeitleiste.",
+      "plan": "Planen",
+      "build": "Bauen",
+      "launch": "Start",
+      "t1": "Ziele festlegen",
+      "t2": "Kick-off-Meeting",
+      "t3": "Umsetzen",
+      "t4": "Live gehen"
+    },
+    "requests": {
+      "title": "Anfragen",
+      "hint": "Eingangs-Board für Anfragen.",
+      "new": "Neu",
+      "progress": "In Arbeit",
+      "done": "Erledigt"
+    },
+    "meeting": {
+      "title": "Meetings",
+      "hint": "Agenda und To-dos.",
+      "agenda": "Agenda",
+      "actions": "To-dos"
+    },
+    "content": {
+      "title": "Content-Kalender",
+      "hint": "Von der Idee bis veröffentlicht.",
+      "ideas": "Ideen",
+      "writing": "Schreiben",
+      "review": "Prüfen",
+      "published": "Veröffentlicht"
+    }
+  },
+  "quickAdd": {
+    "title": "Neue Aufgabe",
+    "placeholder": "z. B. Mara anrufen morgen {'@'}mara #website",
+    "hint": "{'@'}Person weist zu, #Projekt legt ab, heute / morgen / freitag / 2026-12-24 setzen die Fälligkeit. Strg+Enter erstellt und öffnet.",
+    "keepOpen": "Weitere hinzufügen",
+    "create": "Aufgabe erstellen",
+    "createAndOpen": "Erstellen und öffnen"
+  },
+  "people": {
+    "name": "Name",
+    "email": "E-Mail",
+    "title": "Jobtitel",
+    "titlePlaceholder": "Jobtitel",
+    "invite": "Einladen",
+    "openTasks": "Offene Aufgaben",
+    "noTasks": "Keine offenen Aufgaben.",
+    "localNote": "Personen sind lokale Profile dieses Workspaces auf diesem Gerät. Teilen mit echten Kolleg:innen kommt mit dem Sync-Server."
+  },
+  "teams": {
+    "name": "Teamname",
+    "description": "Beschreibung",
+    "descriptionPlaceholder": "Was macht dieses Team?",
+    "members": "Mitglieder",
+    "remove": "Entfernen",
+    "notFound": "Team nicht gefunden"
+  },
+  "profile": {
+    "menu": "Profil und Workspaces",
+    "view": "Mein Profil"
+  },
+  "workspace": {
+    "switch": "Workspaces",
+    "new": "Neuer Workspace",
+    "name": "Name des Workspaces",
+    "namePlaceholder": "z. B. Testbereich",
+    "defaultName": "Neuer Workspace",
+    "createEmpty": "Anlegen"
+  },
+  "data": {
+    "title": "Import & Export",
+    "intro": "Lade den ganzen Workspace oder ein Projekt im Ovaro-Format herunter und spiel es wieder ein – Ovaro vergleicht die Datei vorher mit dem, was hier ist: Du siehst, was neu, geändert, abgehakt oder weg ist. Andere Formate auch.",
+    "allTitle": "Alles",
+    "allHint": "Eine .ovaro-Datei mit allen Projekten, Aufgaben, Unteraufgaben, Kommentaren, Feldern, Tags, Personen, Zielen und Seiten.",
+    "exportAll": "Alles exportieren",
+    "importAll": "Alles importieren (vorher vergleichen)",
+    "openAsNew": "Backup als neuen Workspace öffnen",
+    "projectTitle": "Ein Projekt",
+    "projectHint": "Ein Projekt im Ovaro-Format oder im JSON der üblichen Work-Management-API (wie andere Tools exportieren), als CSV oder Kalender.",
+    "project": "Projekt",
+    "exportProject": "Projekt exportieren (.ovaro)",
+    "exportAs": "Exportieren als {format}",
+    "importProject": "Projekt importieren (vorher vergleichen)",
+    "otherTitle": "Andere Formate",
+    "otherHint": "CSV-Dateien, JSON-Exporte anderer Tools oder Trello-Boards als neue Projekte hereinholen.",
+    "asana": "Asana-Sync & Backup",
+    "compareTitle": "„{name}“ mit diesem Workspace vergleichen",
+    "badFile": "„{name}“ ist keine Ovaro-Datei: {detail}",
+    "applied": "Fertig: {taken} Aufgaben übernommen, {removed} gelöscht. Rückgängig mit Strg+Z.",
+    "kinds": {
+      "new": "{n} neu",
+      "changed": "{n} geändert",
+      "checked": "{n} in der Datei abgehakt",
+      "onlyHere": "{n} nur hier",
+      "same": "{n} gleich"
+    },
+    "taskKinds": {
+      "new": "Neu",
+      "changed": "Geändert",
+      "onlyHere": "Nur hier",
+      "same": "Gleich"
+    },
+    "projectKinds": {
+      "new": "Neues Projekt",
+      "changed": "Änderungen",
+      "same": "Keine Änderungen",
+      "onlyHere": "Nur hier"
+    },
+    "completion": {
+      "checked": "✓ in der Datei abgehakt",
+      "unchecked": "↺ in der Datei wieder offen"
+    },
+    "fields": {
+      "name": "Name",
+      "notes": "Beschreibung",
+      "completed": "erledigt",
+      "dueOn": "Fälligkeit",
+      "startOn": "Start",
+      "assignee": "Zuständig",
+      "section": "Abschnitt",
+      "parent": "übergeordnete Aufgabe",
+      "tags": "Tags",
+      "fields": "Felder",
+      "type": "Typ"
+    },
+    "projectFields": {
+      "name": "Name",
+      "color": "Farbe",
+      "sections": "Abschnitte"
+    },
+    "counts": "{new} neu · {changed} geändert · {onlyHere} nur hier · {same} gleich",
+    "takeProject": "{what} aus der Datei übernehmen",
+    "takeAll": "Alle übernehmen",
+    "takeNone": "Keine übernehmen",
+    "removeAll": "Alle „nur hier“ löschen",
+    "take": "„{name}“ aus der Datei übernehmen",
+    "remove": "„{name}“ hier löschen",
+    "showSame": "Unveränderte zeigen",
+    "nothing": "Nichts anzuzeigen.",
+    "extras": "Kommt bei Bedarf mit: {users} Personen, {fields} Felder, {tags} Tags.",
+    "apply": "Übernehmen: {take} übernehmen, {remove} löschen"
+  },
+  "fields": {
+    "add": "Feld hinzufügen",
+    "fromLibrary": "Aus der Feldbibliothek",
+    "searchLibrary": "Felder suchen",
+    "noneLeft": "Alle Felder der Bibliothek sind schon im Projekt.",
+    "new": "Neues Feld",
+    "name": "Feldname",
+    "type": "Typ",
+    "options": "Optionen, mit Komma getrennt",
+    "create": "Feld anlegen",
+    "types": {
+      "text": "Text",
+      "number": "Zahl",
+      "enum": "Einfachauswahl",
+      "multi_enum": "Mehrfachauswahl",
+      "date": "Datum",
+      "people": "Personen",
+      "formula": "Formel",
+      "currency": "Währung",
+      "percent": "Prozent",
+      "checkbox": "Kontrollkästchen",
+      "reference": "Verweis"
+    }
+  }
+}

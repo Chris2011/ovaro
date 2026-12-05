@@ -1,0 +1,42 @@
+# Connectors
+
+## Repositories and tickets
+
+**Work › Repos and tickets** connects GitHub (also Enterprise), GitLab (also self-hosted), Bitbucket and Jira, with a
+token that stays in your browser.
+
+- Import a repository (or Jira project): its issues become the tasks of a project – name, description, done, labels,
+  assignees (as people), milestones (as sections) and comments.
+- Choose whether it keeps syncing both ways or stays as imported; switch any time. When a ticket was changed here and
+  there, Ovaro shows both and you pick one – nothing is overwritten.
+- **Sync all** syncs every project whose sync is on.
+- Pull requests, discussions and code stay where they are; the project's **Repository** tab lists the open ones.
+- **Jira Cloud** does not answer web pages directly: paste your team's invite code ([team sync](team-sync.md)) at the
+  Jira account, and the calls go through your sync server.
+
+![Repositories and tickets](../screenshots/issue-sync.png)
+
+### Instant updates
+
+Live projects sync every five minutes and shortly after you change a task. For changes made _there_ to come in at
+once, turn on **Instant updates** at a linked project: Ovaro shows a webhook address on your sync server. Add it to
+the repository's webhooks (GitHub, GitLab, Bitbucket) or, for Jira, ask an admin to add it – the page says where and
+which events. The service then tells the sync server when an issue changes, the server tells your browser, and the
+project syncs. The server keeps nothing and passes on no content; the address's long random key is its only secret.
+The sync server needs a public HTTPS address for this.
+
+More: [Repositories and tickets](../../src/plugins/builtin/issue-sync/README.md).
+
+## Webhooks
+
+**More › Webhooks** calls web addresses when something happens in the workspace – a task created, completed or
+changed, a comment, a status update … – for an automation service or your own server, signed with a secret if you
+like. They are kept on this device; the AI cannot set them up. More: [Webhooks](../../src/plugins/builtin/webhooks/README.md).
+
+## Asana sync
+
+**More › Asana sync** mirrors your Asana projects into Ovaro – tasks, sections, subtasks, fields, comments,
+attachments and more – and keeps them in sync both ways, or only imports them. **Sync all** brings every project of
+the Asana workspace. More: [Asana sync](../../src/plugins/builtin/asana-sync/README.md).
+
+![Asana sync](../screenshots/asana-sync.png)

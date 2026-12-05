@@ -1,0 +1,12 @@
+# Changelog – Languages
+
+The plugin `languages`. Its version goes up only when the plugin itself changes: new features raise the minor
+version, fixes and translations the patch version.
+
+## [1.0.2] – 2026-12-01 · Ovaro 0.1.0
+
+### Added
+
+- Use Ovaro in English or German; texts that are not translated yet stay English.
+- Language picker in the settings.
+- Taken over from Tonwerk and adapted to Ovaro.

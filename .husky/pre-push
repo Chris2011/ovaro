@@ -1,0 +1,2 @@
+# The last net before a push: what CI checks first. The pre-commit hook fixes staged files; this catches the rest.
+npm run lint && npm run format:check

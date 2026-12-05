@@ -1,0 +1,34 @@
+{
+  "home": {
+    "name": "Home",
+    "description": "Your start page: greeting, my week, my tasks, projects, people and a notepad.",
+    "morning": "Good morning, {name}",
+    "afternoon": "Good afternoon, {name}",
+    "evening": "Good evening, {name}",
+    "myWeek": "My week",
+    "tasksDone": "tasks completed",
+    "collaborators": "collaborators",
+    "notepad": "Private notepad",
+    "notepadPlaceholder": "Jot something down – only you see it.",
+    "myTasks": "My tasks",
+    "upcoming": "Upcoming",
+    "overdue": "Overdue",
+    "completed": "Completed",
+    "createTask": "Create task",
+    "markComplete": "Mark complete",
+    "untitled": "Untitled task",
+    "empty": {
+      "upcoming": "Nothing upcoming – enjoy the calm.",
+      "overdue": "Nothing overdue. Great!",
+      "completed": "Nothing completed yet."
+    },
+    "projects": "Projects",
+    "browse": "Browse all",
+    "createProject": "Create project",
+    "openTasks": "{n} open tasks",
+    "people": "People",
+    "nOverdue": "{n} overdue",
+    "nDone": "{n} completed",
+    "nUpcoming": "{n} upcoming"
+  }
+}

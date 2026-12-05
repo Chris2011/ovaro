@@ -1,0 +1,70 @@
+{
+  "faq": {
+    "name": "FAQ",
+    "description": "Häufige Fragen zu Ovaro und jedem Plugin, durchsuchbar.",
+    "open": "FAQ öffnen",
+    "page": {
+      "title": "Häufige Fragen",
+      "subtitle": "Kurze Antworten zu Ovaro und seinen Teilen – such oder öffne eine Frage.",
+      "search": "Fragen durchsuchen",
+      "empty": "Keine Frage passt. Versuch ein anderes Wort – oder frag Ovi.",
+      "general": "Allgemein"
+    },
+    "terms": {
+      "faq": {
+        "title": "FAQ",
+        "text": "Häufig gestellte Fragen: kurze Antworten auf das, was viele wissen wollen. Ovaros FAQ steht in der Hilfe (?)."
+      }
+    },
+    "questions": {
+      "data": {
+        "question": "Wo werden meine Daten gespeichert?",
+        "answer": "Alles bleibt in diesem Browser auf diesem Gerät: Workspaces, Aufgaben, Kommentare, Einstellungen und KI-Chats. Es gibt kein Konto und nichts wird hochgeladen. Wer die Browserdaten dieser Seite löscht, löscht sie mit – mach Backups (Einstellungen → Backup)."
+      },
+      "workspaces": {
+        "question": "Kann ich mehrere Workspaces haben – z. B. einen zum Testen?",
+        "answer": "Ja. Klick unten in der linken Leiste auf deinen Avatar → „Neuer Workspace“. Im selben Menü wechselst du; jeder ist getrennt."
+      },
+      "backup": {
+        "question": "Wie mache ich ein Backup?",
+        "answer": "Einstellungen → Backup & Wiederherstellen → „Backup herunterladen“ speichert den ganzen Workspace als .ovaro-Datei. „Wiederherstellen“ öffnet sie als neuen Workspace – nichts wird überschrieben."
+      },
+      "import": {
+        "question": "Kann ich meine Aufgaben aus einem anderen Tool übernehmen?",
+        "answer": "Ja: CSV (aus jeder Tabelle oder jedem Arbeits-Tool, mit Spaltenzuordnung), JSON-Exporte im üblichen Work-Management-API-Format und Trello-Board-Exporte. Im „…“-Menü eines Projekts → Importieren, oder in der Befehlsleiste: „Datei importieren“."
+      },
+      "shortcuts": {
+        "question": "Welche Tastenkürzel gibt es?",
+        "answer": "Strg+K öffnet die Befehlsleiste (Suche und jeder Befehl), Tab+Q legt eine Aufgabe an, Tab+M weist dir die offene Aufgabe zu, Strg+Enter erledigt sie (wenn in den Einstellungen eingeschaltet), Tab+O blendet die Seitenleiste aus, Strg+Z macht rückgängig. Umschalt+? zeigt alle."
+      },
+      "subtasks": {
+        "question": "Wie lege ich Unteraufgaben an?",
+        "answer": "Öffne eine Aufgabe („Details“) und tippe bei „Unteraufgabe hinzufügen“. Enter legt die nächste an. Unteraufgaben können eigene Zuständige, Fälligkeiten und Unteraufgaben haben."
+      },
+      "multihome": {
+        "question": "Kann eine Aufgabe in zwei Projekten sein?",
+        "answer": "Ja. In den Aufgabendetails unter Projekte → „Zu Projekt hinzufügen“. Es ist dieselbe Aufgabe in beiden – Änderungen zeigen sich überall."
+      },
+      "myTasks": {
+        "question": "Was ist Meine Aufgaben?",
+        "answer": "Deine private Liste mit allem, was dir zugewiesen ist, aus allen Projekten, sortiert in Kürzlich zugewiesen, Heute, Nächste Woche und Später. Aufgaben, die du dort ohne Projekt anlegst, sind privat."
+      },
+      "teammates": {
+        "question": "Wie arbeite ich mit meinem Team?",
+        "answer": "Füge unter Personen → Einladen Leute hinzu und weise ihnen Aufgaben zu. Personen sind vorerst lokale Profile in deinem Workspace; Echtzeit-Teilen zwischen Computern kommt mit dem Sync-Server."
+      },
+      "undo": {
+        "question": "Kann ich einen Fehler rückgängig machen?",
+        "answer": "Ja – Strg+Z macht jede Änderung rückgängig, auch Löschungen und was der KI-Assistent getan hat; Strg+Umschalt+Z wiederholt."
+      },
+      "plugins": {
+        "question": "Kann ich Funktionen ausschalten?",
+        "answer": "Ja, auf der Plugins-Seite (Mehr → Plugins), einzeln oder als ganzes Paket. Ein ausgeschaltetes Plugin verschwindet aus den Menüs; deine Daten bleiben."
+      },
+      "offline": {
+        "question": "Funktioniert Ovaro ohne Internet?",
+        "answer": "Ja. Alles läuft im Browser. Nur der Modell-Download des KI-Assistenten und Links ins Web brauchen Internet."
+      }
+    }
+  }
+}

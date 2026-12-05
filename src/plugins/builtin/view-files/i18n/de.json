@@ -1,0 +1,40 @@
+{
+  "view-files": {
+    "name": "Dateien",
+    "description": "Anhänge an Aufgaben (kleine Dateien und Links) und der Tab „Dateien“ eines Projekts mit allen Anhängen.",
+    "commands": {
+      "add": "Anhang hinzufügen",
+      "remove": "Anhang entfernen",
+      "annotate": "Notiz an ein Bild heften",
+      "removeAnnotation": "Notiz von einem Bild entfernen"
+    },
+    "attachments": "Anhänge",
+    "addFile": "Dateien anhängen (je bis zu {max})",
+    "addLink": "Link hinzufügen",
+    "link": "Link (https://…)",
+    "linkName": "Name (optional)",
+    "open": "{name} öffnen oder herunterladen",
+    "remove": "{name} entfernen",
+    "tooLarge": "{name} ist größer als {max} und wurde nicht angehängt.",
+    "filter": "Anzeigen",
+    "kinds": {
+      "all": "Alle",
+      "image": "Bilder",
+      "document": "Dokumente",
+      "link": "Links"
+    },
+    "empty": "Noch keine Dateien",
+    "emptyText": "Dateien und Links, die an Aufgaben des Projekts hängen, erscheinen hier.",
+    "openTask": "Aufgabe von {name} öffnen",
+    "proof": "Notizen zu „{name}“",
+    "proofTitle": "Notizen zu „{name}“",
+    "proofHint": "Klicke auf eine Stelle im Bild, um eine Notiz anzuheften. Jede Notiz wird eine Unteraufgabe; ist sie erledigt, ist die Notiz erledigt.",
+    "proofNote": "Notiz",
+    "proofSave": "Notiz anheften",
+    "proofNone": "Noch keine Notizen.",
+    "proofRemove": "Notiz {n} entfernen",
+    "proofCount": "{n} Notiz | {n} Notizen",
+    "close": "Schließen",
+    "attach": "Dateien anhängen"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "languages": {
+    "name": "Languages",
+    "description": "Use Ovaro in other languages. Comes with German; texts that are not translated yet stay English.",
+    "label": "Language",
+    "set": "Change language",
+    "changed": "Language changed.",
+    "faq": {
+      "change": {
+        "question": "How do I change the language?",
+        "answer": "In the header on a large screen, or under Settings → Language."
+      }
+    }
+  },
+  "errors": {
+    "languages": {
+      "invalid": "Unknown language: {locale}"
+    }
+  }
+}

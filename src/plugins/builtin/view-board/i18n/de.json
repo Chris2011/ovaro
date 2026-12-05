@@ -1,0 +1,26 @@
+{
+  "view-board": {
+    "name": "Board-Ansicht",
+    "description": "Aufgaben als Karten in Spalten – zieh sie von Schritt zu Schritt.",
+    "newColumn": "Neue Spalte",
+    "columnName": "Spaltenname",
+    "addCard": "Aufgabe hinzufügen",
+    "addColumn": "Spalte hinzufügen",
+    "doneColumn": "Hierher gezogene Karten werden erledigt",
+    "markDone": "Hierher gezogene Karten erledigen",
+    "unmarkDone": "Hierher gezogene Karten nicht mehr erledigen",
+    "markComplete": "Als erledigt markieren",
+    "cardName": "Aufgabenname",
+    "cardPlaceholder": "Aufgabennamen schreiben",
+    "like": "Gefällt mir",
+    "lanes": {
+      "label": "Zeilen",
+      "none": "Keine Zeilen",
+      "assignee": "Zeilen nach zuständiger Person",
+      "byField": "Zeilen nach {name}",
+      "hideEmpty": "Leere Zeilen ausblenden",
+      "unassigned": "Niemand zuständig",
+      "noValue": "Kein Wert"
+    }
+  }
+}

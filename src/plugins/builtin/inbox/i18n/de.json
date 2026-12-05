@@ -1,0 +1,62 @@
+{
+  "inbox": {
+    "name": "Posteingang",
+    "description": "Benachrichtigungen zu deiner Arbeit: Zuweisungen, Kommentare, {'@'}Erwähnungen, Freigaben, Statusberichte, Nachrichten und Fälligkeiten.",
+    "commands": {
+      "record": "Benachrichtigungen speichern",
+      "notify": "Personen benachrichtigen",
+      "update": "Benachrichtigungen ändern"
+    },
+    "kinds": {
+      "assigned": "hat dir eine Aufgabe zugewiesen",
+      "comment": "hat kommentiert",
+      "mention": "hat dich erwähnt",
+      "completed": "hat eine Aufgabe erledigt",
+      "due-soon": "Aufgabe bald fällig",
+      "status": "hat einen Statusbericht veröffentlicht",
+      "message": "hat eine Nachricht geschrieben",
+      "approval": "hat die Freigabe geändert: {status}",
+      "liked": "gefällt dein Kommentar",
+      "added-follower": "hat dich als Beteiligte·n hinzugefügt",
+      "rule": "Eine Regel hat dich benachrichtigt"
+    },
+    "tabs": {
+      "activity": "Aktivität",
+      "bookmarks": "Lesezeichen",
+      "archive": "Archiv"
+    },
+    "filters": {
+      "all": "Alle",
+      "unread": "Ungelesen",
+      "mentions": "{'@'}Erwähnt",
+      "assigned": "Mir zugewiesen"
+    },
+    "filterLabel": "Benachrichtigungen filtern",
+    "empty": {
+      "activity": "Alles erledigt",
+      "bookmarks": "Noch keine Lesezeichen",
+      "archive": "Nichts archiviert",
+      "text": "Hier erscheinen Benachrichtigungen zu deinen Aufgaben, Kommentaren und Projekten."
+    },
+    "keys": {
+      "move": "wechseln",
+      "archive": "archivieren",
+      "unread": "gelesen / ungelesen"
+    },
+    "markRead": "Als gelesen markieren",
+    "markUnread": "Als ungelesen markieren",
+    "markAllRead": "Alle als gelesen markieren",
+    "archiveAll": "Alle archivieren",
+    "archive": "Archivieren",
+    "unarchive": "Zurück in den Posteingang",
+    "bookmark": "Lesezeichen setzen",
+    "unbookmark": "Lesezeichen entfernen",
+    "deleted": "Gelöscht",
+    "nothingSelected": "Wähle eine Benachrichtigung, um sie hier zu lesen",
+    "readingPane": "Lesebereich",
+    "latestComments": "Neueste Kommentare",
+    "reply": "Antworten",
+    "replyPlaceholder": "Antworten … ({'@'} erwähnt jemanden)",
+    "send": "Senden"
+  }
+}

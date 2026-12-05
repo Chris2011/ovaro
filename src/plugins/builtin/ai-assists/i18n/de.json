@@ -1,0 +1,74 @@
+{
+  "ai-assists": {
+    "name": "KI-Helfer",
+    "description": "Zusammenfassungen, Ideen für Unteraufgaben, bessere Beschreibungen, Status-Entwürfe, Projekte aus einem Briefing – und KI-Teammates, denen du Aufgaben zuweisen kannst.",
+    "title": "KI-Helfer",
+    "summarize": "Zusammenfassen",
+    "suggestSubtasks": "Unteraufgaben vorschlagen",
+    "improve": "Beschreibung verbessern",
+    "thinking": "Denke nach…",
+    "notReady": "Richte ein lokales KI-Modell ein, um die Helfer zu nutzen.",
+    "setUp": "KI einrichten",
+    "discard": "Verwerfen",
+    "summaryTitle": "KI-Zusammenfassung",
+    "apply": { "summary": "Als Kommentar posten", "subtasks": "Ausgewählte Unteraufgaben anlegen", "improve": "Beschreibung ersetzen" },
+    "badPlan": "Das Modell hat keinen Plan geliefert.",
+    "plan": {
+      "menu": "Projekt aus Briefing (KI)",
+      "title": "Projekt aus einem Briefing",
+      "intro": "Beschreib, was du erreichen willst. Die KI entwirft Abschnitte und Aufgaben; du bearbeitest sie, bevor etwas angelegt wird.",
+      "brief": "Briefing",
+      "placeholder": "z. B. Plane ein zweitägiges Team-Offsite im März für 12 Personen, mit Workshops und Abendessen.",
+      "draft": "Plan entwerfen",
+      "name": "Projektname",
+      "section": "Abschnitt",
+      "task": "Aufgabe",
+      "create": "Projekt anlegen",
+      "emptyTitle": "Hier erscheint dein Plan",
+      "emptyText": "Schreib oben ein paar Sätze und lass die KI entwerfen."
+    },
+    "status": {
+      "menu": "Status-Update entwerfen (KI)",
+      "heading": "Status-Update für {project}",
+      "title": "Status: {project}",
+      "color": "Status",
+      "text": "Status-Text",
+      "post": "Update posten",
+      "again": "Neu entwerfen"
+    },
+    "teammates": {
+      "title": "KI-Teammates",
+      "intro": "Weise einem KI-Teammate Aufgaben zu wie einer Kollegin: Es bearbeitet die Aufgabe mit deinem lokalen KI-Modell, antwortet in den Kommentaren und gibt die Aufgabe zurück.",
+      "emptyTitle": "Noch keine KI-Teammates",
+      "emptyText": "Wähl eins aus der Galerie oder beschreib dein eigenes.",
+      "gallery": "Galerie",
+      "custom": "Eigenes Teammate",
+      "name": "Name, z. B. Texter",
+      "instructions": "Was es tut und wie, z. B. „Du schreibst kurze, freundliche Marketingtexte …“",
+      "add": "Teammate hinzufügen",
+      "remove": "Entfernen",
+      "reply": "Antwort des KI-Teammates",
+      "notReady": "Ich helfe gern, aber es ist noch kein KI-Modell eingerichtet. Richte eins unter Arbeit → KI-Assistent ein und weise mich erneut zu.",
+      "failed": "Ich konnte das nicht abschließen: {detail}",
+      "done": "{name} hat auf „{task}“ geantwortet."
+    },
+    "presets": {
+      "writer": {
+        "name": "Texter",
+        "instructions": "Du schreibst klare, freundliche Texte (Ankündigungen, E-Mails, Blog-Entwürfe) zum Thema der Aufgabe. Liefere einen fertigen Entwurf."
+      },
+      "planner": {
+        "name": "Planer",
+        "instructions": "Du zerlegst die Aufgabe in konkrete Schritte mit Zuständigen und groben Terminen und benennst Risiken und Abhängigkeiten."
+      },
+      "reviewer": {
+        "name": "Prüfer",
+        "instructions": "Du prüfst Beschreibung und Kommentare der Aufgabe kritisch: Was ist unklar, fehlt oder riskant, und wie behebt man es."
+      },
+      "researcher": {
+        "name": "Rechercheur",
+        "instructions": "Du sammelst, was zur Frage der Aufgabe bekannt ist, listest Optionen mit Vor- und Nachteilen und empfiehlst eine."
+      }
+    }
+  }
+}

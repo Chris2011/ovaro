@@ -1,0 +1,45 @@
+{
+  "team-sync": {
+    "name": "Team sync",
+    "description": "Work in one workspace from several devices through your own sync server.",
+    "intro": "Work together on several devices through a sync server you run yourself (npm run sync-server). Your data stays on your server.",
+    "state": {
+      "online": "Connected",
+      "offline": "Offline – changes wait",
+      "off": "Not synced"
+    },
+    "pending": "{n} changes waiting",
+    "leave": "Stop syncing",
+    "uploadTitle": "Share this workspace",
+    "uploadHint": "Upload it to your sync server with the admin token it printed on first start. Everyone in the workspace then gets an invite code.",
+    "url": "Server address",
+    "adminToken": "Admin token",
+    "upload": "Upload",
+    "joinTitle": "Join a workspace",
+    "joinHint": "Paste the invite code you got. The workspace opens here as a new one, and you work in it as that person.",
+    "code": "Invite code",
+    "join": "Join",
+    "inviteTitle": "Invite codes",
+    "inviteHint": "Each person gets their own code; whoever has it works as that person. Send codes only to the right people.",
+    "me": "me",
+    "copyCode": "Copy code",
+    "newCode": "Make a code",
+    "refused": "{n} changes: someone else changed it first – their version is here now.",
+    "privacy": "Changes go only to the server you entered. Tokens stay in this browser.",
+    "commands": {
+      "upload": "Upload a workspace to the sync server",
+      "join": "Join a workspace with an invite code",
+      "invite": "Make an invite code",
+      "leave": "Stop syncing this workspace"
+    }
+  },
+  "errors": {
+    "team-sync": {
+      "offline": "The sync server is not reachable.",
+      "token": "The server did not accept the token.",
+      "http": "The sync server answered with an error ({status}).",
+      "badCode": "This is not an invite code.",
+      "notLinked": "This workspace is not synced."
+    }
+  }
+}

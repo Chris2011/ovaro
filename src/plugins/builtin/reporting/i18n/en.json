@@ -1,0 +1,121 @@
+{
+  "reporting": {
+    "name": "Reporting",
+    "description": "Dashboards with charts over tasks, projects, goals and time – across the workspace, per project and per portfolio.",
+    "subtitle": "See how work is going, in charts.",
+    "create": "Create dashboard",
+    "universal": "Dashboards",
+    "empty": "No dashboards yet",
+    "emptyText": "Create one to chart tasks, projects, goals or time across the whole workspace.",
+    "nCharts": "Charts: {n}",
+    "ofProjects": "Project and portfolio dashboards",
+    "notFound": "This dashboard does not exist (any more).",
+    "back": "Back to reporting",
+    "dashboardName": "Dashboard name",
+    "deleteDashboard": "Delete dashboard",
+    "confirmDelete": "Delete the dashboard \"{name}\" with all its charts?",
+    "untitled": "New dashboard",
+    "untitledChart": "Untitled chart",
+    "print": "Print / PDF",
+    "addChart": "Add chart",
+    "editChart": "Edit chart",
+    "noCharts": "No charts yet",
+    "noChartsText": "Add a chart to see your work at a glance.",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "halfWidth": "Half width",
+    "fullWidth": "Full width",
+    "deleteChart": "Delete chart",
+    "noData": "Nothing to show yet",
+    "legend": {
+      "total": "Total",
+      "done": "Completed",
+      "remaining": "Remaining"
+    },
+    "showing": "{name}: {n} items",
+    "drillHint": "Click a bar to see what is behind it.",
+    "nothing": "Nothing here.",
+    "week": "Week",
+    "group": "Group",
+    "value": "Value",
+    "total": "Total",
+    "noStatus": "No status",
+    "companyGoals": "Company goals",
+    "defaults": {
+      "bySection": "Incomplete tasks by section",
+      "byAssignee": "Incomplete tasks by assignee",
+      "upcoming": "Upcoming tasks by assignee",
+      "burnup": "Task completion over time"
+    },
+    "chartTitle": "Title",
+    "kind": "Chart type",
+    "kinds": {
+      "bar": "Bar",
+      "column": "Column",
+      "line": "Line",
+      "donut": "Donut",
+      "number": "Number",
+      "burnup": "Burn-up",
+      "burndown": "Burn-down",
+      "lollipop": "Lollipop"
+    },
+    "source": "Data",
+    "sources": {
+      "tasks": "Tasks",
+      "projects": "Projects",
+      "goals": "Goals",
+      "time": "Time tracked"
+    },
+    "groupBy": "Group by",
+    "groups": {
+      "section": "Section",
+      "assignee": "Assignee",
+      "project": "Project",
+      "completed": "Completion",
+      "due": "Due date",
+      "week": "Week",
+      "none": "Nothing (one total)",
+      "status": "Status",
+      "owner": "Owner",
+      "team": "Team",
+      "period": "Time period",
+      "task": "Task"
+    },
+    "measure": "Measure",
+    "measures": {
+      "count": "Count",
+      "estimate": "Estimated time",
+      "sum": "Sum of {name}",
+      "avg": "Average of {name}",
+      "progress": "Average progress (%)",
+      "time": "Time tracked",
+      "entries": "Number of time entries"
+    },
+    "completion": "Tasks",
+    "completions": {
+      "incomplete": "Incomplete tasks",
+      "completed": "Completed tasks",
+      "all": "All tasks"
+    },
+    "size": "Width",
+    "projectsFilter": "Only these projects (none: all)",
+    "commands": {
+      "create": "Create dashboard",
+      "update": "Rename dashboard",
+      "delete": "Delete dashboard",
+      "addChart": "Add chart",
+      "updateChart": "Change chart",
+      "deleteChart": "Delete chart",
+      "moveChart": "Move chart",
+      "ensure": "Dashboard of a project"
+    }
+  },
+  "errors": {
+    "reporting": {
+      "notFound": "This dashboard does not exist.",
+      "chartNotFound": "This chart does not exist.",
+      "badKind": "Unknown chart type.",
+      "badTarget": "Project or portfolio not found."
+    }
+  }
+}

@@ -1,0 +1,120 @@
+import { expect, test } from '@playwright/test';
+
+/** The main flows through the real UI: home, a new project with tasks, the task pane, the command bar, undo. */
+test.describe('Ovaro core', () => {
+  test('home greets on an empty first start', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByTestId('home-greeting')).toBeVisible();
+    await expect(page.getByTestId('home-my-tasks')).toBeVisible();
+  });
+
+  test('create a project, add tasks with Enter, open one, comment, undo', async ({ page }) => {
+    await page.goto('/home');
+    await page.getByTestId('sidebar-new-project').click();
+    await page.getByTestId('new-project-name').fill('E2E project');
+    await page.getByTestId('new-project-create').click();
+    await expect(page.getByTestId('project-name')).toHaveValue('E2E project');
+
+    await page.getByTestId('view-add-task').click();
+    const first = page.getByTestId('list-row').first().getByRole('textbox');
+    await first.fill('First task');
+    await first.press('Enter');
+    const second = page.getByTestId('list-row').nth(1).getByRole('textbox');
+    await second.fill('Second task');
+    await second.press('Enter');
+    await expect(page.getByTestId('list-row')).toHaveCount(3);
+
+    await page.getByTestId('list-row').first().hover();
+    await page
+      .getByTestId('list-row')
+      .first()
+      .getByRole('button', { name: /Details/ })
+      .click();
+    await expect(page.getByTestId('task-pane')).toBeVisible();
+    await page.getByTestId('comment-input').getByRole('textbox').fill('Looks good');
+    await page.getByTestId('comment-send').click();
+    await expect(page.getByTestId('task-pane').getByText('Looks good')).toBeVisible();
+
+    await page.getByTestId('pane-complete').click();
+    await expect(page.getByTestId('task-pane').getByText('This task is completed.')).toBeVisible();
+    await page.getByTestId('undo').click();
+    await expect(page.getByTestId('task-pane').getByText('This task is completed.')).toBeHidden();
+  });
+
+  test('pasting six lines into a task name makes six tasks', async ({ page }) => {
+    await page.goto('/home');
+    await page.getByTestId('sidebar-new-project').click();
+    await page.getByTestId('new-project-name').fill('Paste project');
+    await page.getByTestId('new-project-create').click();
+    await page.getByTestId('view-add-task').click();
+    const name = page.getByTestId('list-row').first().getByRole('textbox');
+    await name.focus();
+    await name.evaluate((input) => {
+      const data = new DataTransfer();
+      data.setData('text/plain', ['Eggs', '- Milk', '', 'Bread', 'Butter', 'Cheese', 'Apples'].join('\n'));
+      input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    });
+    await expect(page.getByTestId('list-row')).toHaveCount(6);
+    const names = await page
+      .getByTestId('list-row')
+      .getByRole('textbox')
+      .evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value));
+    expect(names).toEqual(['Eggs', 'Milk', 'Bread', 'Butter', 'Cheese', 'Apples']);
+  });
+
+  test('completing a task offers to complete its open subtasks too', async ({ page }) => {
+    await page.goto('/home');
+    await page.getByTestId('open-palette').click();
+    await page.getByTestId('palette-input').fill('Move house');
+    await page.getByTestId('palette-item-create:task').click();
+    const pane = page.getByTestId('task-pane');
+    for (const name of ['Pack boxes', 'Hand over keys']) {
+      const add = pane.getByRole('textbox', { name: 'Add subtask' });
+      await add.fill(name);
+      await add.press('Enter');
+    }
+    await expect(pane.getByRole('heading', { name: 'Subtasks 0/2' })).toBeVisible();
+    await page.getByTestId('pane-complete').click();
+    const extra = page.getByTestId('toast-extra');
+    await expect(extra).toHaveText('Also complete subtasks (2)');
+    await extra.click();
+    await expect(page.getByTestId('toast').filter({ hasText: '2 tasks completed.' })).toBeVisible();
+    // the first toast stays and still brings the task back
+    await expect(page.getByTestId('toast').filter({ hasText: '“Move house” completed.' })).toBeVisible();
+    await expect(extra).toHaveCount(0);
+    await expect(pane.getByRole('heading', { name: 'Subtasks 2/2' })).toBeVisible();
+  });
+
+  test('the command bar creates and finds tasks', async ({ page }) => {
+    await page.goto('/home');
+    await page.getByTestId('open-palette').click();
+    await page.getByTestId('palette-input').fill('Write the release notes');
+    await page.getByTestId('palette-item-create:task').click();
+    await expect(page.getByTestId('pane-name')).toHaveValue('Write the release notes');
+    await page.getByTestId('pane-close').click();
+    await page.getByTestId('open-palette').click();
+    await page.getByTestId('palette-input').fill('release notes');
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('pane-name')).toHaveValue('Write the release notes');
+  });
+
+  test('quick add understands @me and a date word', async ({ page }) => {
+    await page.goto('/home');
+    await page.getByTestId('create-button').click();
+    await page.getByTestId('create-core.task').click();
+    await page.getByTestId('quick-add-input').fill('Call the printer tomorrow @me');
+    await expect(page.getByTestId('quick-add')).toContainText(/Tomorrow|Morgen/);
+    await page.getByTestId('quick-add-create').click();
+    // in-app navigation: a reload right away could come before the autosave
+    await page.getByTestId('nav-core.my-tasks').click();
+    await expect(page.getByRole('row', { name: /Call the printer/ })).toBeVisible();
+  });
+
+  test('Ovi opens his menu', async ({ page }) => {
+    await page.goto('/home');
+    await page.getByTestId('ovi-button').click();
+    await expect(page.getByTestId('ovi-bubble')).toBeVisible();
+    await page.getByTestId('ovi-brief').click();
+    await expect(page.getByTestId('ovi-bubble')).toContainText(/Today|Heute/);
+  });
+});

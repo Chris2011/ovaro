@@ -1,0 +1,32 @@
+{
+  "workload": {
+    "name": "Workload",
+    "description": "Who has how much to do, day by day, against their capacity – and rebalance by dragging tasks.",
+    "subtitle": "Spot who is overloaded and move work before it hurts.",
+    "scope": "Work to include",
+    "allWork": "All projects",
+    "portfolio": "Portfolio",
+    "measure": "Measure effort by",
+    "measures": { "count": "Task count", "hours": "Estimated hours" },
+    "units": { "tasks": "tasks" },
+    "zoom": "Zoom",
+    "days": "Days",
+    "weeks": "Weeks",
+    "earlier": "Earlier",
+    "today": "Today",
+    "later": "Later",
+    "person": "Person",
+    "showTasks": "Show tasks of {name}",
+    "hideTasks": "Hide tasks of {name}",
+    "capacity": "Capacity (hours per week)",
+    "noTasksInView": "No tasks with dates in this period.",
+    "hint": "Effort is spread evenly over the working days from start to due date. Drag a task to another person or day to move it; the dashed line is the capacity.",
+    "over": "over capacity",
+    "noTasks": "No tasks.",
+    "settingsOf": "Capacity and vacation of {name}",
+    "vacation": "Vacation",
+    "vacationFrom": "Vacation from",
+    "vacationTo": "Vacation until",
+    "clearVacation": "Remove vacation"
+  }
+}
