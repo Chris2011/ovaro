@@ -3,7 +3,7 @@
 The plugin `webhooks`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.0.0] – Unreleased
+## [1.0.0] – 2026-12-06 · Ovaro 0.1.0
 
 ### Added
 

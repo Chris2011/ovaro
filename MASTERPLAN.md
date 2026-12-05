@@ -1,6 +1,6 @@
 # Ovaro – Master plan
 
-> **Status:** 2026-12-05 · P0–P14 done; next: the first release (date 0.1.0 in CHANGELOG.md, publish on GitHub).
+> **Status:** 2026-12-06 · P0–P14 done; 0.1.0 released on GitHub (app on GitHub Pages, desktop installers).
 > Feature reference: [docs/research/asana-feature-inventory.md](docs/research/asana-feature-inventory.md) (what the market leader offers, verified 2026).
 
 Ovaro is a work-management app in the browser: tasks, projects, goals, portfolios, reporting, automation and knowledge
@@ -391,6 +391,8 @@ Legend: `[ ] open · [~] in progress · [x] done`
 
 ## Log
 
+- 2026-12-06 – **0.1.0 released**: public repository Chris2011/ovaro, GitHub Pages from Actions (`DEPLOY_PAGES`), 0.1.0
+  dated in CHANGELOG.md (as `npm run bump` would after the release). The plugin packages stay unreleased for now.
 - 2026-12-05 – **Webhooks** (P12): built-in plugin `webhooks` (package developer): POST JSON on chosen domain events
   (event, workspace, task/project by name), optional HMAC-SHA256 signature `X-Ovaro-Signature`, test ping, the latest
   calls; https only (http to localhost); kept in plugin storage per workspace (not shared by team sync); commands

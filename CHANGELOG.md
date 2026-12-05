@@ -12,9 +12,9 @@ details (linked in the table below).
 **Releasing** (see [CONTRIBUTING.md](CONTRIBUTING.md#releases)): every change raises the versions of the app and of
 the plugins it touches (`npm run bump`).
 
-| Version                   | Date | In one sentence                                                                               |
-| ------------------------- | ---- | --------------------------------------------------------------------------------------------- |
-| [0.1.0](#010--unreleased) | –    | Tasks, projects and their views, goals, automation, pages and a local AI – all in the browser |
+| Version                   | Date       | In one sentence                                                                               |
+| ------------------------- | ---------- | --------------------------------------------------------------------------------------------- |
+| [0.1.0](#010--2026-12-06) | 2026-12-06 | Tasks, projects and their views, goals, automation, pages and a local AI – all in the browser |
 
 Plugin versions per app version (**bold** = new version, plain = unchanged, – = not there yet):
 
@@ -56,11 +56,11 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Workload](src/plugins/builtin/workload/CHANGELOG.md) (`workload`)                             | **1.0.0** |
 | [Time tracking](src/plugins/builtin/time-tracking/CHANGELOG.md) (`time-tracking`)              | **1.0.0** |
 | [Asana sync](src/plugins/builtin/asana-sync/CHANGELOG.md) (`asana-sync`)                       | **1.0.0** |
-| [Team sync](src/plugins/builtin/team-sync/CHANGELOG.md) (`team-sync`) | **1.0.0** |
-| [Repositories and tickets](src/plugins/builtin/issue-sync/CHANGELOG.md) (`issue-sync`) | **1.0.0** |
-| [Webhooks](src/plugins/builtin/webhooks/CHANGELOG.md) (`webhooks`) | **1.0.0** |
+| [Team sync](src/plugins/builtin/team-sync/CHANGELOG.md) (`team-sync`)                          | **1.0.0** |
+| [Repositories and tickets](src/plugins/builtin/issue-sync/CHANGELOG.md) (`issue-sync`)         | **1.0.0** |
+| [Webhooks](src/plugins/builtin/webhooks/CHANGELOG.md) (`webhooks`)                             | **1.0.0** |
 
-## [0.1.0] – Unreleased
+## [0.1.0] – 2026-12-06
 
 The first version of Ovaro, built on the architecture of Tonwerk.
 
