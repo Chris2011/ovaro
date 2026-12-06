@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import { createNameWait, deliver, listens, payload, sign, validUrl, type Webhook } from '@/plugins/builtin/webhooks/webhooks';
+import { createNameWait, deliver, listens, payload, sign, validUrl, type Webhook } from '../../plugins/webhooks/src/webhooks';
 import { createProjectEntity, createSection, createTaskEntity, createWorkspace } from '@/workspace/schema';
 
 const hook: Webhook = { id: 'h', url: 'https://hooks.example.test/x', events: ['task.completed'], secret: '', active: true };

@@ -1,11 +1,11 @@
 # Ovaro wiki
 
-How to use Ovaro, page by page. Each plugin has its own page too – the [plugin portal](https://chris2011.github.io/ovaro/portal/)
-lists them all with a picture.
+How to use Ovaro, page by page. Each plugin has its own README; the [plugin portal](https://chris2011.github.io/ovaro/)
+lists the ones to install with a picture, and the [demo](https://chris2011.github.io/ovaro/demo/) lets you try Ovaro.
 
 |                                                  |                                                                            |
 | ------------------------------------------------ | -------------------------------------------------------------------------- |
-| [Getting started](getting-started.md)            | try it, install it as an app, the desktop app, your data                   |
+| [Getting started](getting-started.md)            | try the demo, install it, the desktop app, your data                       |
 | [Features](features.md)                          | tasks, projects and their views, workflow, strategy, knowledge, people     |
 | [Keyboard and command bar](keyboard.md)          | every shortcut, the command bar and its prefixes                           |
 | [Ovi and the AI assistant](ai.md)                | the guide, the AI assistant with your own model, the AI helpers            |

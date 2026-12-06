@@ -1,0 +1,78 @@
+# GitHub Pages – the site of Ovaro, built from main on every push (or by hand):
+#
+#   /<repository>/                 the plugin portal (portal/): the plugins to install, each with its address
+#   /<repository>/plugins/<id>/    every plugin package of plugins/ (manifest.json, plugin.js) – Ovaro installs it
+#                                  from this address; plugins/catalog.json lists them
+#   /<repository>/demo/            the demo (`vite build --mode demo`): Ovaro with the sample workspace, without what
+#                                  needs a server, a model or a key, and without installing plugins (ADR-009)
+#
+# The app itself is not on Pages: it runs on the user's computer (installers, web build and Docker images of the
+# app's release, release.yml). Only when the repository variable DEPLOY_PAGES is "true"
+# (Settings › Pages › Source: GitHub Actions).
+#
+# Actions are pinned to commit SHAs; the comment behind each one names the release.
+
+name: Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# one deployment at a time; a newer push replaces a run that is still building
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 22
+
+jobs:
+  pages:
+    name: Plugin portal, plugins and demo
+    if: vars.DEPLOY_PAGES == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      # the demo first: it needs none of the plugin packages the portal builds into public/ next
+      - name: Demo
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/demo/
+        run: |
+          npx vite build --mode demo --outDir dist-demo
+
+      # the portal builds the plugin packages first (public/plugins/); they and the demo go beside it. GitHub Pages
+      # answers unknown paths with the site's 404.html – the demo's page, so a link into the demo (demo/projects/…)
+      # opens it
+      - name: Plugin portal and plugins
+        run: |
+          npm run portal:build
+          cp -r public/plugins dist-portal/plugins
+          cp -r dist-demo dist-portal/demo
+          cp dist-demo/index.html dist-portal/404.html
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist-portal
+
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

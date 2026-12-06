@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveBase } from '@/plugins/builtin/asana-sync/merge';
+import { resolveBase } from '../../plugins/asana-sync/src/merge';
 import {
   applyPull,
   deletedTasks,
@@ -10,8 +10,8 @@ import {
   taskPayload,
   toColor,
   touchedHere,
-} from '@/plugins/builtin/asana-sync/plan';
-import { emptyLinks, type AsanaTask, type RemoteProject } from '@/plugins/builtin/asana-sync/types';
+} from '../../plugins/asana-sync/src/plan';
+import { emptyLinks, type AsanaTask, type RemoteProject } from '../../plugins/asana-sync/src/types';
 import { createWorkspace } from '@/workspace/schema';
 
 let seq = 0;

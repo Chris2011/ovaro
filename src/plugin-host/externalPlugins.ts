@@ -1,4 +1,6 @@
 import * as vue from 'vue';
+import * as i18n from 'vue-i18n';
+import * as router from 'vue-router';
 import * as api from '@/plugin-api';
 import type { CommandRegistry } from '@/commands/registry';
 import { AppError } from '@/shared/errors';
@@ -30,15 +32,17 @@ export interface CatalogEntry {
   version: string;
   url: string;
   homepage?: string;
+  /** Its icon, a name of the app's icons (`OvIcon`). */
+  icon?: string;
 }
 
 /**
- * What installed plugins use at runtime: Vue (the app's instance, so reactivity is shared), the Ov* UI library, the
- * plugin API and its version. Plugin packages (`plugins/<id>/`, built by `scripts/build-plugins.mjs`) import them as
+ * What installed plugins use at runtime: Vue (the app's instance, so reactivity is shared), vue-i18n and vue-router
+ * (the app's, so `useI18n` and `useRoute` find its instances), the Ov* UI library, the plugin API and its version. Plugin packages (`plugins/<id>/`, built by `scripts/build-plugins.mjs`) import them as
  * usual and get these; a plain ES module reads `globalThis.Ovaro` itself.
  */
 export function exposeRuntime(): void {
-  (globalThis as unknown as { Ovaro: unknown }).Ovaro = { vue, ui, api, apiVersion: API_VERSION };
+  (globalThis as unknown as { Ovaro: unknown }).Ovaro = { vue, i18n, router, ui, api, apiVersion: API_VERSION };
 }
 
 /** Evaluates plugin source as an ES module and checks its default export. */

@@ -26,7 +26,15 @@ let timer: ReturnType<typeof setInterval> | undefined;
  * Activity / Bookmarks / Archive, filters, J/K/I/U and a reading pane with replies.
  */
 export const inboxPlugin: Plugin = {
-  manifest: { id: 'inbox', name: 'inbox.name', description: 'inbox.description', version: '1.0.0', apiVersion: API_VERSION, builtin: true },
+  manifest: {
+    id: 'inbox',
+    name: 'inbox.name',
+    description: 'inbox.description',
+    version: '1.0.1',
+    icon: 'inbox',
+    apiVersion: API_VERSION,
+    builtin: true,
+  },
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);

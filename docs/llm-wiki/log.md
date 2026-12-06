@@ -1,13 +1,14 @@
 ---
 title: Log
 sources: []
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 
 # Log
 
 Newest first. One line per change: date, what, why.
 
+- 2026-12-06: Project conventions: built in only what every team needs from the first day; other features are installable packages in `plugins/<id>/` (they may import `vue`, `vue-i18n`, `vue-router`, `@/plugin-api`, `@/shared/ui`), every plugin names an icon (ADR-009). The user wanted a lean core and a portal of installable plugins like Shap3D.ai's.
 - 2026-12-05: Project conventions: the README may say "Inspired by Asana – not affiliated with it" (like Shap3D.ai's notice), backed by the legal notice; never a slogan or comparison with the name. The user wanted the reference named; a comparison with a trademark is a legal risk.
 - 2026-12-03: Workspace: sync goes through `ctx.services.get('workspace')` – `onPatches` for own changes, `applyRemote` for others (never during a command, no undo step), `adopt` for a whole document; `meId` and `id` never leave the device (ADR-007).
 - 2026-12-03: Workspace: undo keeps patches and writes them into the reactive store (ADR-006). Two clones per step cost 260 ms and 6 MB at 10 000 tasks, and undo took back what the app changed meanwhile.

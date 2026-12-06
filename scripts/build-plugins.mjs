@@ -7,8 +7,9 @@
  *   public/plugins/<id>/plugin.js       its src/index.ts as one ES module (Vite library build, Vue SFCs included)
  *   public/plugins/catalog.json         every package – the app's catalog (Plugins › Install) and the portal's
  *
- * `vue`, `@/shared/ui` and `@/plugin-api` are not bundled: they become the app's own, which it hands to installed
- * plugins as `globalThis.Ovaro` (`{ vue, ui, api, apiVersion }`) – one Vue, so reactivity and components are shared.
+ * `vue`, `vue-i18n`, `vue-router`, `@/shared/ui` and `@/plugin-api` are not bundled: they become the app's own, which
+ * it hands to installed plugins as `globalThis.Ovaro` (`{ vue, i18n, router, ui, api, apiVersion }`) – one Vue, so
+ * reactivity and components are shared, and `useI18n`/`useRoute` find the app's instances.
  * Any other `@/…` import of the app fails the build. All of public/plugins/ is generated (not in git).
  *
  *   node scripts/build-plugins.mjs            every package
@@ -18,6 +19,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { join, resolve } from 'node:path';
 import vue from '@vitejs/plugin-vue';
 import * as vueRuntime from 'vue';
+import * as vueI18n from 'vue-i18n';
+import * as vueRouter from 'vue-router';
 import { build } from 'vite';
 
 const ROOT = resolve(import.meta.dirname, '..');
@@ -46,8 +49,11 @@ function valueExports(file) {
   return [...names];
 }
 
+const namesOf = (module) => Object.keys(module).filter((k) => /^[A-Za-z_$][\w$]*$/.test(k) && k !== 'default');
 const SHIMS = {
-  vue: { from: 'vue', names: Object.keys(vueRuntime).filter((k) => /^[A-Za-z_$][\w$]*$/.test(k) && k !== 'default') },
+  vue: { from: 'vue', names: namesOf(vueRuntime) },
+  'vue-i18n': { from: 'i18n', names: namesOf(vueI18n) },
+  'vue-router': { from: 'router', names: namesOf(vueRouter) },
   '@/shared/ui': { from: 'ui', names: valueExports(join(ROOT, 'src/shared/ui/index.ts')) },
   '@/plugin-api': { from: 'api', names: valueExports(join(ROOT, 'src/plugin-api.ts')) },
 };
@@ -61,7 +67,7 @@ const appRuntime = {
       return `\0ovaro:${id}`;
     }
     if (id.startsWith('@/')) {
-      this.error(`${id}: an installable plugin uses only vue, @/plugin-api and @/shared/ui from the app`);
+      this.error(`${id}: an installable plugin uses only vue, vue-i18n, vue-router, @/plugin-api and @/shared/ui from the app`);
     }
     return null;
   },
@@ -92,6 +98,7 @@ function manifestOf(pkg) {
     apiVersion: o.apiVersion ?? API_VERSION,
     author: o.author ?? pkg.author ?? '',
     permissions: o.permissions ?? [],
+    ...(o.icon ? { icon: o.icon } : {}),
     main: 'plugin.js',
   };
 }
@@ -121,8 +128,15 @@ for (const folder of folders) {
       copyPublicDir: false,
       // one file: styles of Vue components stay inline (use Ov* components and Tailwind classes instead)
       cssCodeSplit: false,
+      // one module: a dynamic import() of the plugin's own code is inlined – installed code runs from a blob, which has
+      // no folder to load more files from
+      rolldownOptions: { output: { codeSplitting: false } },
     },
   });
+  const extra = readdirSync(outDir).filter((file) => file !== 'plugin.js');
+  if (extra.length) {
+    throw new Error(`${manifest.id}: the build made more than plugin.js (${extra.join(', ')}) – an installed plugin is one module`);
+  }
   writeFileSync(join(outDir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   catalog.push({
     id: manifest.id,
@@ -130,6 +144,7 @@ for (const folder of folders) {
     description: manifest.description,
     author: manifest.author,
     version: manifest.version,
+    ...(manifest.icon ? { icon: manifest.icon } : {}),
     url: `${manifest.id}/`,
   });
   console.log(`plugin ${manifest.id} ${manifest.version} → public/plugins/${manifest.id}/`);

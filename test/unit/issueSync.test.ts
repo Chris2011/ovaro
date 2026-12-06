@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Workspace } from '@/plugin-api';
-import { applyIncoming, commentWork, emptyLinks, merge, planSync, resolve, type Links } from '@/plugins/builtin/issue-sync/engine';
-import { createHookListener, hookUrl, newHookKey } from '@/plugins/builtin/issue-sync/hooks';
-import { providerFor, relayFromInvite } from '@/plugins/builtin/issue-sync/providers';
-import type { Connection, Fetch, Issue } from '@/plugins/builtin/issue-sync/types';
+import { applyIncoming, commentWork, emptyLinks, merge, planSync, resolve, type Links } from '../../plugins/issue-sync/src/engine';
+import { createHookListener, hookUrl, newHookKey } from '../../plugins/issue-sync/src/hooks';
+import { providerFor, relayFromInvite } from '../../plugins/issue-sync/src/providers';
+import type { Connection, Fetch, Issue } from '../../plugins/issue-sync/src/types';
 import { createWorkspace } from '@/workspace/schema';
 
 const values = (title: string, closed = false, labels: string[] = [], body = '', assignee = '', milestone = '') => ({

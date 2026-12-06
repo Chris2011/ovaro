@@ -1,0 +1,19 @@
+{
+  "name": "@ovaro-plugins/issue-sync",
+  "version": "1.1.0",
+  "private": true,
+  "description": "GitHub, GitLab, Bitbucket and Jira: issues become tasks and stay in sync; pull requests and code stay there.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "ovaro": {
+    "id": "issue-sync",
+    "name": "Repositories and tickets",
+    "author": "Ovaro",
+    "apiVersion": 1,
+    "permissions": [
+      "network",
+      "storage"
+    ],
+    "icon": "code"
+  }
+}

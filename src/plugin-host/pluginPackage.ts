@@ -1,4 +1,5 @@
 import { AppError } from '@/shared/errors';
+import { ICONS } from '@/shared/ui/icons';
 import type { PluginManifest, PluginPermission } from './host';
 
 export const PERMISSIONS: readonly PluginPermission[] = ['network', 'storage', 'clipboard', 'audio-input', 'midi'];
@@ -15,9 +16,14 @@ export interface PackageManifest {
   description: string;
   author: string;
   permissions: PluginPermission[];
+  /** Its icon, a name of the app's icons (`OvIcon`). */
+  icon?: string;
   /** Its ES module, relative to manifest.json (default `plugin.js`). */
   main: string;
 }
+
+/** A plugin's icon: its own when the app has it, else the general plugin icon. */
+export const pluginIcon = (name?: string): string => (name && name in ICONS ? name : 'plugin');
 
 /** What the user agreed to: the code's manifest must say the same. */
 export type Expected = Pick<PackageManifest, 'id' | 'version' | 'permissions'>;
@@ -74,6 +80,7 @@ export function parseManifest(raw: unknown, manifestUrl: string): PackageManifes
     description: text('description'),
     author: text('author'),
     permissions: [...new Set(permissions as PluginPermission[])],
+    ...(text('icon') ? { icon: text('icon') } : {}),
     main,
     moduleUrl,
   };

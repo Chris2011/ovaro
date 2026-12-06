@@ -14,7 +14,15 @@ let stop: (() => void) | undefined;
  * search, or the AI assistant when it is set up).
  */
 export const guidePlugin: Plugin = {
-  manifest: { id: 'guide', name: 'guide.name', description: 'guide.description', version: '1.0.0', apiVersion: API_VERSION, builtin: true },
+  manifest: {
+    id: 'guide',
+    name: 'guide.name',
+    description: 'guide.description',
+    version: '1.0.1',
+    icon: 'smile',
+    apiVersion: API_VERSION,
+    builtin: true,
+  },
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);

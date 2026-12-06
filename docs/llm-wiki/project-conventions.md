@@ -26,13 +26,15 @@ Code is grouped by **feature**, not by layer ([ADR-002](../adr/002-package-by-fe
 | `src/shared/`                                                                    | Generic code only: `errors`, `events`, `contributions`, `persisted`, `dates`, `i18n/`, `storage/db.ts`, `ui/` (the `Ov*` library)                |
 | `src/plugin-api.ts`                                                              | The public plugin API: re-exports only                                                                                                           |
 | `src/plugins/builtin/<id>/`                                                      | Built-in plugins, one feature folder each, listed in `src/plugins/index.ts`                                                                      |
+| `plugins/<id>/`                                                                  | Installable plugin packages (ADR-009): `package.json` with its `ovaro` field, the plugin in its `src/`, built by `scripts/build-plugins.mjs`               |
 
 Rules:
 
 - A new feature gets a new folder. A file goes into the folder of the feature that changes with it.
 - `src/shared/` holds only what has no feature of its own; it never imports a feature. The UI library `src/shared/ui/` imports nothing from the app.
 - Features may import each other's public files (`@/workspace/queries`); within a feature, import relatively.
-- Features never import plugins. Plugins import only `@/plugin-api` (`src/plugin-api.ts`) and `@/shared/ui`; views get `ctx` as a prop (`src/plugins/builtin/example/ExampleView.vue`), never `useServices()`.
+- Built in only what every team needs from the first day; any other feature is a package in `plugins/<id>/` (ADR-009). Every plugin names an icon (`manifest.icon`, a name of `src/shared/ui/icons.ts`).
+- Features never import plugins. Plugins import only `@/plugin-api` (`src/plugin-api.ts`) and `@/shared/ui` (packages also `vue-i18n` and `vue-router`, the app's own at run time); views get `ctx` as a prop (`src/plugins/builtin/example/ExampleView.vue`), never `useServices()`.
 - Feature code must not import `src/app/startApp.ts`; use `src/app/services.ts`.
 
 `test/unit/boundaries.test.ts` enforces these import rules.

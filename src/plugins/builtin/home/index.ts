@@ -31,7 +31,15 @@ declare module '@/plugin-api' {
  * plugin, more (goals, status updates, the daily brief) from others through the `home` service.
  */
 export const homePlugin: Plugin = {
-  manifest: { id: 'home', name: 'home.name', description: 'home.description', version: '1.0.0', apiVersion: API_VERSION, builtin: true },
+  manifest: {
+    id: 'home',
+    name: 'home.name',
+    description: 'home.description',
+    version: '1.0.1',
+    icon: 'home',
+    apiVersion: API_VERSION,
+    builtin: true,
+  },
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);

@@ -25,18 +25,18 @@ which events. The service then tells the sync server when an issue changes, the 
 project syncs. The server keeps nothing and passes on no content; the address's long random key is its only secret.
 The sync server needs a public HTTPS address for this.
 
-More: [Repositories and tickets](../../src/plugins/builtin/issue-sync/README.md).
+More: [Repositories and tickets](../../plugins/issue-sync/README.md).
 
 ## Webhooks
 
 **More › Webhooks** calls web addresses when something happens in the workspace – a task created, completed or
 changed, a comment, a status update … – for an automation service or your own server, signed with a secret if you
-like. They are kept on this device; the AI cannot set them up. More: [Webhooks](../../src/plugins/builtin/webhooks/README.md).
+like. They are kept on this device; the AI cannot set them up. More: [Webhooks](../../plugins/webhooks/README.md).
 
 ## Asana sync
 
 **More › Asana sync** mirrors your Asana projects into Ovaro – tasks, sections, subtasks, fields, comments,
 attachments and more – and keeps them in sync both ways, or only imports them. **Sync all** brings every project of
-the Asana workspace. More: [Asana sync](../../src/plugins/builtin/asana-sync/README.md).
+the Asana workspace. More: [Asana sync](../../plugins/asana-sync/README.md).
 
 ![Asana sync](../screenshots/asana-sync.png)

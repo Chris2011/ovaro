@@ -1,17 +1,18 @@
 # Writing a plugin for Ovaro
 
-Almost everything in Ovaro is a plugin: the views, Home, goals, the AI assistant, Ovi. You can write your own – a
+Almost everything in Ovaro is a plugin: the views, Home, the AI assistant, Ovi. You can write your own – a
 page, a project tab, a block in the task pane, a command for the command bar and the AI, a reaction to what happens
 in the workspace. This guide shows how.
 
 There are two kinds of plugins:
 
-|            | Built-in plugin                                          | Installable plugin (this folder)                             |
-| ---------- | -------------------------------------------------------- | ------------------------------------------------------------ |
-| Where      | `src/plugins/builtin/<id>/`                              | `plugins/<id>/` here – or any folder on the web              |
-| Ships      | with Ovaro, switched on and off under **More › Plugins** | installed by each user from **More › Plugins › Install**     |
-| Built      | with the app                                             | on its own (`npm run plugins:build`), released on its own    |
-| Start from | `src/plugins/builtin/example/` and CONTRIBUTING.md       | `plugins/pomodoro/` (a Vue component) or `plugins/confetti/` |
+|            | Built-in plugin                                          | Installable plugin (this folder)                            |
+| ---------- | -------------------------------------------------------- | ----------------------------------------------------------- |
+| Where      | `src/plugins/builtin/<id>/`                              | `plugins/<id>/` here – or any folder on the web             |
+| What       | what every team needs from the first day (ADR-009)       | everything else: more views, goals, connectors …            |
+| Ships      | with Ovaro, switched on and off under **More › Plugins** | installed by each user from **More › Plugins › Install**    |
+| Built      | with the app                                             | on its own (`npm run plugins:build`), released on its own   |
+| Start from | `src/plugins/builtin/example/` and CONTRIBUTING.md       | `plugins/pomodoro/` (small) or `plugins/goals/` (a big one) |
 
 Both use the same API. The rest of this guide is about installable plugins; for a built-in one see
 [CONTRIBUTING.md › Writing a plugin](../CONTRIBUTING.md#writing-a-plugin).
@@ -55,7 +56,8 @@ plugins/my-plugin/
     "name": "My plugin",
     "author": "You",
     "apiVersion": 1,
-    "permissions": []
+    "permissions": [],
+    "icon": "plugin"
   }
 }
 ```
@@ -66,6 +68,7 @@ plugins/my-plugin/
 | `ovaro.name`, `description` | shown before installing and in the catalog (English)                                              |
 | `ovaro.apiVersion`          | the plugin API it was written for (`API_VERSION`, now 1)                                          |
 | `ovaro.permissions`         | what it needs: `network`, `storage`, `clipboard`, `audio-input`, `midi` – shown to the user       |
+| `ovaro.icon`                | its icon: a name of the app's icons (`src/shared/ui/icons.ts`, e.g. `target`); else a plugin icon |
 | `version`                   | its version; a release tag is `<id>-v<version>`                                                   |
 
 `npm run plugins:build` writes `public/plugins/<id>/manifest.json` (from these fields) and `plugin.js` (your code as one
@@ -87,6 +90,7 @@ const plugin: Plugin = {
     name: 'my-plugin.name',
     description: 'my-plugin.description',
     version: pkg.version,
+    icon: pkg.ovaro.icon,
     apiVersion: pkg.ovaro.apiVersion,
   },
   activate(ctx) {
@@ -146,12 +150,13 @@ Data of your own in the workspace document: an `undoable: true` command whose `r
 ## What a plugin may import
 
 - `vue` – the app's own Vue, so your components and the app share reactivity,
+- `vue-i18n` and `vue-router` – the app's own, so `useI18n()` and `useRoute()` work in your components,
 - `@/plugin-api` – types and helpers (`AppError`, `newId`, `dates`, `queries`, the task widgets …),
 - `@/shared/ui` – the `Ov*` components (`OvButton`, `OvIcon`, `OvInput`, `OvDialog` …): use them, so your plugin looks
   and behaves like Ovaro (light and dark, keyboard, screen readers),
 - npm packages – they are bundled into `plugin.js` (name their licence in a `THIRD-PARTY-NOTICES.md`).
 
-The build turns the first three into what the app hands installed plugins (`globalThis.Ovaro`); any other `@/…` import
+The build turns the first five into what the app hands installed plugins (`globalThis.Ovaro`); any other `@/…` import
 fails the build. Use Tailwind classes and `Ov*` components instead of `<style>` blocks.
 
 ## Rights and what the user sees
@@ -173,15 +178,16 @@ the app's rights, and the dialog says so.
 
 In this repository: raise `version` in `package.json`, add its section to `CHANGELOG.md` with a date
 (`## [1.1.0] – 2027-01-15`), push to `main`. After the checks the workflow **Plugin release** makes the release
-`<id>-v<version>` with `<id>-<version>.zip` (`manifest.json` and `plugin.js`); the app's next release puts the new
-build into the catalog on GitHub Pages, and the [plugin portal](https://chris2011.github.io/ovaro/portal/) shows it.
+`<id>-v<version>` with `<id>-<version>.zip` (`manifest.json` and `plugin.js`). The workflow **Pages** puts every
+package, built from `main`, on GitHub Pages under `plugins/<id>/`, and the [plugin portal](https://chris2011.github.io/ovaro/)
+shows it with that address to copy.
 
 Elsewhere: put the built folder (`manifest.json`, `plugin.js`) on any https address that allows other sites to read
-it (CORS: `Access-Control-Allow-Origin`). Users install it from that address – or from a link
-`https://chris2011.github.io/ovaro/plugins?install=<address>`, which fills it in for them.
+it (CORS: `Access-Control-Allow-Origin`). Users install it from that address – or from a link to their Ovaro,
+`<their Ovaro>/plugins?install=<address>`, which fills it in for them.
 
 ## Without a build step
 
-A single ES module works too – it reads the app's Vue and UI library from `globalThis.Ovaro` (`{ vue, ui, api,
-apiVersion }`) and exports the plugin as default. Ovaro installs it from its address or as a `.js` file, but it cannot
+A single ES module works too – it reads the app's Vue and UI library from `globalThis.Ovaro` (`{ vue, i18n, router,
+ui, api, apiVersion }`) and exports the plugin as default. Ovaro installs it from its address or as a `.js` file, but it cannot
 say anything about itself before it runs, so the user gets a warning instead of its name and rights. Prefer a package.

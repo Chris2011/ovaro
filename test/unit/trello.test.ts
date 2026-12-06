@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isTrelloBoard, trelloToFragment, type TrelloBoard } from '@/plugins/builtin/format-trello/trello';
+import { isTrelloBoard, trelloToFragment, type TrelloBoard } from '../../plugins/format-trello/src/trello';
 import { createWorkspace } from '@/workspace/schema';
 
 const board: TrelloBoard = {

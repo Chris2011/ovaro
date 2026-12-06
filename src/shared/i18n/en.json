@@ -941,5 +941,11 @@
       "checkbox": "Checkbox",
       "reference": "Reference"
     }
+  },
+  "demo": {
+    "title": "Ovaro demo",
+    "text": "Try everything with a made-up team. Your changes stay in this browser. AI, team sync and installing plugins are in the real Ovaro.",
+    "get": "Get Ovaro",
+    "plugins": "Plugins"
   }
 }

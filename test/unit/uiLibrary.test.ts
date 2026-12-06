@@ -3,7 +3,7 @@ import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Outside src/shared/ui, components use the Tw* library instead of raw controls or daisyUI component classes.
+ * Outside src/shared/ui – also in the plugin packages of plugins/ – components use the Ov* library instead of raw controls or daisyUI component classes.
  * This guard keeps it that way (see docs/llm-wiki/ui-and-styling.md).
  */
 const SRC = join(__dirname, '../../src');
@@ -22,7 +22,7 @@ function vueFiles(dir: string): string[] {
 
 describe('UI library usage', () => {
   it('no raw controls or daisyUI classes outside src/shared/ui', () => {
-    const offenders = vueFiles(SRC).flatMap((file) =>
+    const offenders = [...vueFiles(SRC), ...vueFiles(join(SRC, '../plugins'))].flatMap((file) =>
       readFileSync(file, 'utf8')
         .split('\n')
         .map((line, i) => ({ line, at: `${relative(SRC, file)}:${i + 1}` }))

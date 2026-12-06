@@ -2,11 +2,11 @@
 import { useEventListener } from '@vueuse/core';
 import { computed, onMounted, shallowRef } from 'vue';
 import logo from '../../src/shell/logo.svg';
-import { appUrl, loadCatalog, PACKAGES, type PortalPlugin } from './catalog';
+import { DOWNLOAD_URL, GROUPS, loadCatalog, type PortalPlugin } from './catalog';
 import PluginCard from './PluginCard.vue';
 import PluginPage from './PluginPage.vue';
 
-/** The plugin portal: every plugin of Ovaro, searchable and by group – and a page for each (`#/<id>`). */
+/** The plugin portal: the plugins to install in Ovaro, searchable and by group – and a page for each (`#/<id>`). */
 const plugins = shallowRef<PortalPlugin[]>([]);
 const state = shallowRef<'loading' | 'ready' | 'failed'>('loading');
 const search = shallowRef('');
@@ -21,11 +21,11 @@ onMounted(async () => {
   }
 });
 
-const groups = computed(() => ['all', ...Object.keys(PACKAGES).filter((id) => plugins.value.some((p) => p.package === id))]);
+const groups = computed(() => ['all', ...Object.keys(GROUPS).filter((id) => plugins.value.some((p) => p.group === id))]);
 const shown = computed(() => {
   const term = search.value.trim().toLowerCase();
   return plugins.value.filter(
-    (p) => (group.value === 'all' || p.package === group.value) && (!term || `${p.name} ${p.description}`.toLowerCase().includes(term)),
+    (p) => (group.value === 'all' || p.group === group.value) && (!term || `${p.name} ${p.description}`.toLowerCase().includes(term)),
   );
 });
 
@@ -41,7 +41,7 @@ useEventListener(window, 'hashchange', () => {
 <template>
   <header>
     <a class="brand" href="#/"><img :src="logo" alt="" width="40" height="40" /><span>Ovaro</span><span class="section">Plugins</span></a>
-    <a class="open" :href="appUrl()">Open Ovaro</a>
+    <a class="open" :href="DOWNLOAD_URL">Get Ovaro</a>
   </header>
   <main v-if="current">
     <PluginPage :plugin="current" />
@@ -49,14 +49,14 @@ useEventListener(window, 'hashchange', () => {
   <main v-else>
     <h1>Plugins for Ovaro</h1>
     <p class="lead">
-      Almost everything in Ovaro is a plugin: the views, Home, goals, the AI, the guide … Those that come with Ovaro are switched on and off
-      under <em>More › Plugins</em>; the others install from there with one click.
+      Add what your team needs to Ovaro: more views, goals and reports, pages and tables, connections to other tools. To install one, copy
+      its address and paste it in Ovaro under <em>More › Plugins › Install</em> – Ovaro shows what it asks for before anything runs.
     </p>
     <div class="tools">
       <input v-model="search" type="search" placeholder="Search plugins …" aria-label="Search plugins" />
       <div class="filters" role="group" aria-label="Group">
         <button v-for="id in groups" :key="id" type="button" :aria-pressed="group === id" @click="group = id">
-          {{ id === 'all' ? 'All' : PACKAGES[id] }}
+          {{ id === 'all' ? 'All' : GROUPS[id] }}
         </button>
       </div>
     </div>
@@ -68,5 +68,8 @@ useEventListener(window, 'hashchange', () => {
       <PluginCard v-for="plugin in shown" :key="plugin.id" :plugin="plugin" />
     </div>
   </main>
-  <footer>Ovaro is free and open source (Apache-2.0). Write your own plugin: see CONTRIBUTING.md in the repository.</footer>
+  <footer>
+    Ovaro is free and open source (Apache-2.0). Write your own plugin:
+    <a href="https://github.com/Chris2011/ovaro/blob/main/plugins/README.md">plugins/README.md</a> in the repository.
+  </footer>
 </template>

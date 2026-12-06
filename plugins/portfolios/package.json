@@ -1,0 +1,16 @@
+{
+  "name": "@ovaro-plugins/portfolios",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Projects and nested portfolios in one place: status, progress, owners, dates, fields, timeline, dashboard and status updates.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "ovaro": {
+    "id": "portfolios",
+    "name": "Portfolios",
+    "author": "Ovaro",
+    "apiVersion": 1,
+    "permissions": [],
+    "icon": "portfolio"
+  }
+}

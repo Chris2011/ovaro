@@ -1,6 +1,7 @@
 # Ovaro – Master plan
 
-> **Status:** 2026-12-06 · P0–P14 done; 0.1.0 released on GitHub (app on GitHub Pages, desktop installers).
+> **Status:** 2026-12-06 · P0–P15 done; 0.2.0: lean core, installable plugins, plugin portal and demo on GitHub Pages
+> (ADR-009).
 > Feature reference: [docs/research/asana-feature-inventory.md](docs/research/asana-feature-inventory.md) (what the market leader offers, verified 2026).
 
 Ovaro is a work-management app in the browser: tasks, projects, goals, portfolios, reporting, automation and knowledge
@@ -70,32 +71,37 @@ queries), `commands` (registry, history, keybindings), `palette` (command bar), 
 
 ### 5.2 Plugins (builtin, `src/plugins/builtin/<id>/`)
 
-| Plugin                                                               | Phase | What                                                             |
-| -------------------------------------------------------------------- | ----- | ---------------------------------------------------------------- |
-| `languages`                                                          | P0    | UI language                                                      |
-| `home`                                                               | P1    | Home page with widgets                                           |
-| `my-tasks`                                                           | P1    | My tasks with auto sections                                      |
-| `view-list`                                                          | P1    | List view (grouping, sorting, filters, inline edit, bulk edit)   |
-| `task-pane`                                                          | P1    | Task details pane                                                |
-| `search`                                                             | P1    | Search + advanced search, saved searches                         |
-| `view-board`                                                         | P2    | Board view                                                       |
-| `view-calendar`                                                      | P2    | Calendar view                                                    |
-| `view-overview`                                                      | P2    | Project overview (brief, members, resources, milestones, status) |
-| `view-files`, `view-note`, `messages`                                | P2    | Files tab, note tab, messages                                    |
-| `custom-fields`                                                      | P3    | Field library, field editor, formulas                            |
-| `view-timeline`, `view-gantt`                                        | P4    | Timeline and Gantt with dependencies, critical path, baselines   |
-| `approvals`, `proofing`                                              | P4    | Approval tasks, image annotations                                |
-| `inbox`, `status-updates`                                            | P5    | Notifications, status updates                                    |
-| `rules`, `forms`, `templates`, `bundles`, `view-workflow`            | P6    | Automation                                                       |
-| `goals`, `portfolios`, `reporting`, `workload`, `time-tracking`      | P7    | Strategy                                                         |
-| `pages`, `tables`                                                    | P8    | Knowledge                                                        |
-| `format-csv`, `format-json`, `format-ical`, `format-trello`, `print` | P9    | Import / export                                                  |
-| `ai-assistant`, `ai-assists`, `ai-teammates`, `dash`                 | P10   | AI                                                               |
-| `guide` (Ovi), `onboarding`, `faq`                                   | P11   | Help                                                             |
-| `remote-api`, `marketplace`, `webhooks`                              | P12   | Extensibility                                                    |
-| `asana-sync`, `team-sync`                                            | P12/P13 | Asana mirror, team sync through the own server                 |
-| `issue-sync`                                                         | P14   | GitHub, GitLab, Bitbucket, Jira: issues as tasks (ADR-008)       |
-| `example`                                                            | P0    | Template for plugin authors (dev only)                           |
+Since 0.2.0 (ADR-009) only what every team needs from the first day is built in; the rest are installable packages in
+`plugins/<id>/` (views Timeline, Gantt, Workflow; forms, pages, tables; goals, portfolios, reporting, workload, time
+tracking; AI helpers; Asana sync, issue sync, webhooks; calendar export, Trello import). The table keeps the phase
+where each was built.
+
+| Plugin                                                               | Phase   | What                                                             |
+| -------------------------------------------------------------------- | ------- | ---------------------------------------------------------------- |
+| `languages`                                                          | P0      | UI language                                                      |
+| `home`                                                               | P1      | Home page with widgets                                           |
+| `my-tasks`                                                           | P1      | My tasks with auto sections                                      |
+| `view-list`                                                          | P1      | List view (grouping, sorting, filters, inline edit, bulk edit)   |
+| `task-pane`                                                          | P1      | Task details pane                                                |
+| `search`                                                             | P1      | Search + advanced search, saved searches                         |
+| `view-board`                                                         | P2      | Board view                                                       |
+| `view-calendar`                                                      | P2      | Calendar view                                                    |
+| `view-overview`                                                      | P2      | Project overview (brief, members, resources, milestones, status) |
+| `view-files`, `view-note`, `messages`                                | P2      | Files tab, note tab, messages                                    |
+| `custom-fields`                                                      | P3      | Field library, field editor, formulas                            |
+| `view-timeline`, `view-gantt`                                        | P4      | Timeline and Gantt with dependencies, critical path, baselines   |
+| `approvals`, `proofing`                                              | P4      | Approval tasks, image annotations                                |
+| `inbox`, `status-updates`                                            | P5      | Notifications, status updates                                    |
+| `rules`, `forms`, `templates`, `bundles`, `view-workflow`            | P6      | Automation                                                       |
+| `goals`, `portfolios`, `reporting`, `workload`, `time-tracking`      | P7      | Strategy                                                         |
+| `pages`, `tables`                                                    | P8      | Knowledge                                                        |
+| `format-csv`, `format-json`, `format-ical`, `format-trello`, `print` | P9      | Import / export                                                  |
+| `ai-assistant`, `ai-assists`, `ai-teammates`, `dash`                 | P10     | AI                                                               |
+| `guide` (Ovi), `onboarding`, `faq`                                   | P11     | Help                                                             |
+| `remote-api`, `marketplace`, `webhooks`                              | P12     | Extensibility                                                    |
+| `asana-sync`, `team-sync`                                            | P12/P13 | Asana mirror, team sync through the own server                   |
+| `issue-sync`                                                         | P14     | GitHub, GitLab, Bitbucket, Jira: issues as tasks (ADR-008)       |
+| `example`                                                            | P0      | Template for plugin authors (dev only)                           |
 
 ### 5.3 Plugin API
 
@@ -298,6 +304,7 @@ domain events).
 | P12   | Plugin packages, marketplace, webhooks                                                                     |
 | P13   | Sync server (multi-user, real time), patch undo, PWA, desktop                                              |
 | P14   | Connectors: GitHub, GitLab, Bitbucket, Jira (issues as tasks, two-way sync), relay, comments, webhooks     |
+| P15   | Lean core, installable plugins, plugin portal and demo on GitHub Pages (ADR-009)                           |
 
 ## 9. Risks
 
@@ -356,12 +363,19 @@ Legend: `[ ] open · [~] in progress · [x] done`
 - [x] System changes without undo steps (due-soon checks, first dashboard), plugin domain events for forms
 - [x] E2E specs per plugin (smoke test of every page, project setup, proofing, rules, board rows), Storybook stories for new task widgets
 
+### P15 ✅ Lean core, plugin portal, demo (ADR-009)
+
+- [x] Built in only what every team needs from the first day; 17 plugins become installable packages in `plugins/`
+- [x] Installed plugins get the app's vue-i18n and vue-router; every plugin has an icon
+- [x] GitHub Pages = plugin portal (only the packages, address to copy) + plugin folders; old app service worker removed
+- [x] Demo under `/ovaro/demo/` with the sample workspace, without AI, sync, remote API, connectors and installing
+
 ### P14 ✅ Connectors (ADR-008)
 
 - [x] Sidebar: projects another app keeps in sync get a group per app ("Synced with Asana", "Synced with GitHub")
 - [x] `issue-sync`: GitHub (also Enterprise), GitLab (also self-hosted), Bitbucket, Jira – connect, import a repository
-  as a project (issues → tasks: name, description, done, labels), "keep syncing after the import" or not, switch any
-  time; two-way three-way merge with conflicts; new tasks become issues; Repository tab with open PRs/MRs and discussions
+      as a project (issues → tasks: name, description, done, labels), "keep syncing after the import" or not, switch any
+      time; two-way three-way merge with conflicts; new tasks become issues; Repository tab with open PRs/MRs and discussions
 - [x] Jira Cloud through a relay on the sync server (browsers may not call it directly)
 - [x] Comments both ways, assignees as people, milestones as sections or milestones
 - [x] Webhooks through the sync server for instant updates
@@ -371,19 +385,19 @@ Legend: `[ ] open · [~] in progress · [x] done`
 ### P12 ✅ External plugins (rest)
 
 - [x] Install only after the user saw what a plugin is and asks for: a plugin folder with `manifest.json` (read
-  without running code), a dialog with name, version, author, source and permissions, a code manifest that must match
+      without running code), a dialog with name, version, author, source and permissions, a code manifest that must match
 - [x] Plugin packages in `plugins/<id>/` (Vite library build, Vue from the app), released on their own, in the portal
 - [x] Webhooks plugin: outgoing HTTP calls on workspace events
 
 ### Docs and delivery
 
 - [x] README in short with pictures; the details in the user wiki `docs/wiki/` (getting started, features, keyboard,
-  AI, import/export, team sync, connectors, remote control, plugins); every plugin's README starts with its picture
+      AI, import/export, team sync, connectors, remote control, plugins); every plugin's README starts with its picture
 - [x] Screenshots from a sample workspace (`npm run screenshots`, `test/screenshots/`)
 - [x] Plugin portal (`portal/`, `scripts/plugin-catalog.mjs`): every plugin with picture and README, install links
-  into the app (`/plugins?install=<url>`)
+      into the app (`/plugins?install=<url>`)
 - [x] GitHub Actions: CI (checks, browser tests), Release (web zip, desktop installers, GitHub Pages with app and
-  portal); the app works under a sub path (service worker, manifest, catalog urls)
+      portal); the app works under a sub path (service worker, manifest, catalog urls)
 
 ### Later
 
@@ -391,6 +405,17 @@ Legend: `[ ] open · [~] in progress · [x] done`
 
 ## Log
 
+- 2026-12-06 – **Lean core, plugin portal, demo** (P15, ADR-009): 17 plugins moved from `src/plugins/builtin/` to
+  installable packages in `plugins/<id>/src/` (version 1.1.0 each, `export default`, manifest from `package.json`);
+  installed plugins get the app's `vue-i18n` and `vue-router` too (`globalThis.Ovaro.i18n/.router`, shims in
+  `build-plugins.mjs`). Every plugin names an icon (`manifest.icon`, `ovaro.icon`; Plugins page, install dialog,
+  portal). GitHub Pages (`pages.yml`, every push to main): the portal lists only the packages, with **Copy address**
+  (`plugins/<id>/` beside it); `portal/public/sw.js` removes the old app's service worker. Demo `vite build --mode
+  demo` under `demo/`: built-in plugins minus AI assistant, team sync, remote API, plus the showcase packages; own
+  database `ovaro-demo`, sample workspace on the first visit (`src/demo/`), no plugin installation, no service worker.
+  E2E and screenshots install the packages they use (`test/e2e/installPlugins.ts`). Notes: core links to a moved
+  feature's page (command bar, inbox) end on "Page not found" while it is not installed; data of the old hosted app
+  stays in the browsers' `ovaro` database, unreachable on Pages.
 - 2026-12-06 – **Release like Shap3D.ai's**: `release.yml` runs on every push to main (checks itself, decides by the
   tag only), adds Docker images on GHCR (`Dockerfile`: `dev` with the remote API, `static` with nginx,
   `docker/nginx.conf` with CSP; `compose.yaml`), Pages (app + portal) and the desktop installers, then publishes;

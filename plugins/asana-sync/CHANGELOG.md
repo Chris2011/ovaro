@@ -1,0 +1,46 @@
+# Changelog
+
+## [1.1.0] – 2026-12-06
+
+### Changed
+
+- An installable plugin now: it no longer comes with Ovaro. Install it from the plugin portal
+  (<https://chris2011.github.io/ovaro/>) – copy its address and paste it under **More › Plugins › Install** – or from
+  the list there. Your data of it stays in the workspace and shows again once it is installed.
+- Has its own icon.
+
+## [1.0.0] – 2026-12-01 · Ovaro 0.1.0
+
+### Added
+
+- Order of subtasks and attachments (Asana's as links here; a file here is uploaded, a link stays a link); order
+  conflicts name the tasks and sections.
+- Order of tasks and sections, followers, likes (mine), deleted comments, and new fields and options from Ovaro are
+  synced too; a field Asana refuses (free plan) stays in Ovaro and is not asked for again.
+- Dependencies, the project's colour and description, and comments edited on one side are synced too (merged like
+  everything else).
+- Safe sync: every value is compared with what both sides had at the last sync. A value changed only in Asana comes
+  here, one changed only here goes there, and one changed on both sides becomes a **conflict**: nothing is overwritten,
+  the Asana sync page shows both values with when each changed, and you pick the side that stays. A sync first sends
+  deletions, then brings Asana's changes, then sends Ovaro's; before a task is changed in Asana it is read again.
+- Deleting a task here deletes it in Asana only when nobody changed it there since the last sync; a task deleted in
+  Asana but changed here is kept until you decide. A deleted section is deleted in Asana once its tasks moved out; a
+  section deleted in Asana goes here when it is empty. Tags (new ones too) and moves to another parent task are sent.
+- One sync job at a time, and each new task or section is linked (and saved) the moment Asana made it – nothing is
+  created twice. Each sync lists what it brought in and sent (old → new).
+- "Sync all" (`asana-sync.syncAll`): every project of the chosen workspace in one go – linked ones sync, the others
+  are mirrored. Projects whose sync is off are left out.
+- "Keep syncing after the import": choose at the mirror (and with Sync all) whether a project keeps syncing. Off, it
+  stays as imported – no automatic sync, no live push, its deletions wait – and it leaves the "Synced with Asana"
+  group. The per-project switch is now called "Sync on".
+- Connect with Asana through a personal access token; bring projects over with sections, tasks, all levels of
+  subtasks, comments, tags, custom fields and people; sync both ways, on demand or automatically;
+  create Ovaro projects in Asana.
+- Field values from an Asana CSV export: custom fields (also premium ones, which the API hides on free plans) go into
+  the mirrored tasks, matched by Task ID – or by task name into a copy of the project, only chosen columns. Columns
+  with the same name fill one field; new fields go to the field library. Later syncs keep them.
+- Favourites: projects starred in Asana become favourites here – on each pull, and for projects mirrored before with
+  “Take favourites” (`asana-sync.importFavorites`). Only adds stars, never removes Ovaro's own.
+- Live push: every change here to a linked project – completing, editing, moving, deleting a task, a comment, a
+  renamed project or section – goes to Asana about a second later (“Send changes at once”, on by default). A deleted
+  task is deleted in Asana with its subtasks; deleting a whole project or section here leaves Asana's as they are.

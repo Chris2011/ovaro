@@ -1,0 +1,33 @@
+# Changelog – Repositories and tickets
+
+The plugin `issue-sync`. Its version goes up only when the plugin itself changes: new features raise the minor
+version, fixes and translations the patch version.
+
+## [1.1.0] – 2026-12-06
+
+### Changed
+
+- An installable plugin now: it no longer comes with Ovaro. Install it from the plugin portal
+  (<https://chris2011.github.io/ovaro/>) – copy its address and paste it under **More › Plugins › Install** – or from
+  the list there. Your data of it stays in the workspace and shows again once it is installed.
+- Has its own icon.
+- Listed with the developer plugins.
+
+## [1.0.0] – 2026-12-03 · Ovaro 0.1.0
+
+### Added
+
+- Connect GitHub (also Enterprise), GitLab (also self-hosted), Bitbucket and Jira accounts; the token stays on this
+  device.
+- Import a repository or Jira project as a project: its issues become tasks (name, description, done, labels as tags).
+- Choose at the import, and any time later, whether both sides keep syncing or the project stays as imported.
+- Two-way sync with a three-way merge: changes on one side carry over, changes on both sides become conflicts you
+  settle – nothing is overwritten. New tasks in the project become issues; nothing is ever deleted on the other side.
+- The project's Repository tab lists open pull requests (merge requests) and discussions with a link; they and the
+  code stay where they are.
+- Synced projects get their own group in the sidebar ("Synced with GitHub").
+- Jira Cloud through the team's sync server: paste a team-sync invite code at the Jira account.
+- "Sync all" syncs every linked project whose sync is on; one that fails does not stop the others.
+- Instant updates: a webhook address on the team's sync server per project – changes there come in at once.
+- Assignees sync as people (found by name, or a new profile), milestones (Jira: fix versions) as sections, and
+  comments both ways.

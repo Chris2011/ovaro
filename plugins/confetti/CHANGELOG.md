@@ -7,4 +7,5 @@ fixes and translations the patch version.
 
 ### Added
 
+- Its own icon on the Plugins page and in the plugin portal.
 - A burst of confetti when you complete a task; none for people who asked for less motion.

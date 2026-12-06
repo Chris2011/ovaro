@@ -7,7 +7,7 @@ import { useServices } from '@/app/services';
 import { OvButton, OvIcon, OvInput } from '@/shared/ui';
 import { loadCatalog, type CatalogEntry } from './externalPlugins';
 import PluginConsent from './PluginConsent.vue';
-import type { PackageManifest } from './pluginPackage';
+import { pluginIcon, type PackageManifest } from './pluginPackage';
 import { usePluginList } from './usePluginList';
 
 /**
@@ -17,7 +17,7 @@ import { usePluginList } from './usePluginList';
 const { t } = useI18n();
 const { run } = useServices();
 const { plugins } = usePluginList();
-// the plugin portal links to /plugins?install=<url>: the address is filled in, installing stays the user's click
+// a link /plugins?install=<url> (the plugin portal with ?app=) fills in the address; installing stays the user's click
 const linked = useRoute().query.install;
 const url = shallowRef(typeof linked === 'string' ? linked : '');
 const catalog = shallowRef<CatalogEntry[]>([]);
@@ -74,7 +74,7 @@ async function install() {
     </p>
     <ul v-if="catalog.length" class="mb-4 grid gap-2 sm:grid-cols-2">
       <li v-for="entry in catalog" :key="entry.id" class="flex items-start gap-3 rounded-box bg-base-200 p-3">
-        <OvIcon name="plugin" :size="20" class="mt-0.5 text-primary" />
+        <OvIcon :name="pluginIcon(entry.icon)" :size="20" class="mt-0.5 text-primary" />
         <div class="min-w-0 flex-1">
           <p class="font-medium">
             {{ entry.name }} <span class="text-xs opacity-60">{{ entry.version }} · {{ entry.author }}</span>

@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest';
  * Package by feature (docs/llm-wiki/project-conventions.md):
  * - `src/shared/` is generic and imports no feature,
  * - the UI library `src/shared/ui/` imports nothing from the app, not even other shared code,
- * - plugins import from the app only through `@/plugin-api` and `@/shared/ui`,
+ * - plugins – built-in ones and the packages in `plugins/` – import from the app only through `@/plugin-api` and
+ *   `@/shared/ui`,
  * - features never import plugins,
  * - the old layer folders do not come back, and barrels exist only at public boundaries.
  */
@@ -23,8 +24,8 @@ function files(dir: string): string[] {
   });
 }
 
-function violations(folder: string, allowed: (spec: string) => boolean): string[] {
-  return files(join(SRC, folder)).flatMap((file) =>
+function violations(folder: string, allowed: (spec: string) => boolean, root = SRC): string[] {
+  return files(join(root, folder)).flatMap((file) =>
     [...readFileSync(file, 'utf8').matchAll(IMPORT)]
       .map(([, spec]) => spec!)
       .filter((spec) => !allowed(spec))
@@ -38,7 +39,9 @@ const FEATURES = readdirSync(SRC, { withFileTypes: true })
 
 describe('import boundaries', () => {
   it('plugins use only @/plugin-api and @/shared/ui from the app', () => {
-    expect(violations('plugins', (spec) => !spec.startsWith('@/') || spec === '@/plugin-api' || spec === '@/shared/ui')).toEqual([]);
+    const allowed = (spec: string) => !spec.startsWith('@/') || spec === '@/plugin-api' || spec === '@/shared/ui';
+    expect(violations('plugins', allowed)).toEqual([]);
+    expect(violations('plugins', allowed, join(SRC, '..'))).toEqual([]);
   });
 
   it('shared code imports no feature', () => {

@@ -1,0 +1,16 @@
+{
+  "name": "@ovaro-plugins/time-tracking",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Estimates, a timer and time entries on tasks, weekly timesheets, and budgets and rates per project.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "ovaro": {
+    "id": "time-tracking",
+    "name": "Time tracking",
+    "author": "Ovaro",
+    "apiVersion": 1,
+    "permissions": [],
+    "icon": "timer"
+  }
+}

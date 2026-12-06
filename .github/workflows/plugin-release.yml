@@ -7,8 +7,12 @@
 #
 # So a plugin release is: raise its version, date its changelog section, push. Each release gets the built plugin
 # folder as <id>-<version>.zip (manifest.json and plugin.js – unpack it anywhere on the web and install it in Ovaro
-# from that address) and its SHA-256, and is never marked "latest" (that stays the app's release). The app's own
-# release puts the newest build of every package on GitHub Pages, in the app's catalog.
+# from that address) and its SHA-256, and is never marked "latest" (that stays the app's release).
+#
+#   plan      finds the plugins to release
+#   release   checks, builds, packs and releases each of them (one job per plugin)
+#
+# The plugins on GitHub Pages (the address users install them from) come from pages.yml, built from main.
 #
 # Actions are pinned to commit SHAs; the comment behind each one names the release.
 

@@ -11,6 +11,7 @@ const plugin: Plugin = {
     name: 'pomodoro.name',
     description: 'pomodoro.description',
     version: pkg.version,
+    icon: pkg.ovaro.icon,
     apiVersion: pkg.ovaro.apiVersion,
   },
   activate(ctx) {

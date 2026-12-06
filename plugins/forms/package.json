@@ -1,0 +1,16 @@
+{
+  "name": "@ovaro-plugins/forms",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Intake forms for projects with branching questions: every submission becomes a task.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "ovaro": {
+    "id": "forms",
+    "name": "Forms",
+    "author": "Ovaro",
+    "apiVersion": 1,
+    "permissions": [],
+    "icon": "form"
+  }
+}

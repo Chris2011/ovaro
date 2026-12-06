@@ -8,10 +8,9 @@
 #   prepare   CHANGELOG.md section, lint, format check, web build, draft release with the web build as a zip
 #   desktop   Tauri installers for Windows (MSI, NSIS), macOS (.dmg, universal) and Linux (.deb, .rpm, AppImage)
 #   docker    images on GHCR: dev target (with the remote API) and static target (nginx)
-#   pages     the web app (an installable PWA) under /<repository>/ and the plugin portal under /<repository>/portal/
-#             on GitHub Pages – only when the repository variable DEPLOY_PAGES is "true"
-#             (Settings › Pages › Source: GitHub Actions)
 #   publish   turns the draft into the real release once everything above has worked
+#
+# GitHub Pages holds the plugin portal, not the app – see plugin-release.yml.
 #
 # Actions are pinned to commit SHAs; the comment behind each one names the release.
 
@@ -267,55 +266,9 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.target }}
           cache-to: type=gha,mode=max,scope=${{ matrix.target }}
 
-  pages:
-    name: Web app and plugin portal on GitHub Pages
-    needs: [version, prepare]
-    if: vars.DEPLOY_PAGES == 'true'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-
-      - run: npm ci --no-audit --no-fund
-
-      # Pages serves the repository under /<name>/; 404.html is the app too, so a link to a page inside it works
-      - name: Build the app for /${{ github.event.repository.name }}/
-        env:
-          BASE_PATH: /${{ github.event.repository.name }}/
-        run: |
-          node scripts/build-plugins.mjs
-          npx vite build
-          cp dist/index.html dist/404.html
-
-      # the plugin portal beside it: its links lead one folder up, to the app
-      - name: Build the plugin portal into portal/
-        run: |
-          npm run portal:build
-          cp -r dist-portal dist/portal
-
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          path: dist
-
-      - id: deploy
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-
   publish:
     name: Publish release
-    needs: [version, prepare, desktop, docker, pages]
-    # Pages may be skipped (not set up), never failed; installers and images must be there
-    if: always() && needs.prepare.result == 'success' && needs.desktop.result == 'success' && needs.docker.result == 'success' && needs.pages.result != 'failure' && needs.pages.result != 'cancelled'
+    needs: [version, prepare, desktop, docker]
     runs-on: ubuntu-latest
     permissions:
       contents: write

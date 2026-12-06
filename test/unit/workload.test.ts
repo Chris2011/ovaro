@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { capacityOf, shiftTo, spreadDays, workload } from '@/plugins/builtin/workload/effort';
+import { capacityOf, shiftTo, spreadDays, workload } from '../../plugins/workload/src/effort';
 import { createTaskEntity, createUser } from '@/workspace/schema';
 
 // 2026-11-30 is a Monday.

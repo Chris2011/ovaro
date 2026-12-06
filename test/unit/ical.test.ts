@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildIcs, escapeText, foldLine } from '@/plugins/builtin/format-ical/ical';
+import { buildIcs, escapeText, foldLine } from '../../plugins/format-ical/src/ical';
 import { createTaskEntity, createWorkspace } from '@/workspace/schema';
 
 describe('iCalendar export', () => {

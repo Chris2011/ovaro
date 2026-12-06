@@ -8,6 +8,7 @@ import { OvPageHeader } from '@/shared/ui';
 import PluginInstall from './PluginInstall.vue';
 
 const { t } = useI18n();
+const DEMO = import.meta.env.MODE === 'demo';
 const settings = useSettings();
 const { plugins, groups, setEnabled, setPackageEnabled } = usePluginList();
 </script>
@@ -30,6 +31,7 @@ const { plugins, groups, setEnabled, setPackageEnabled } = usePluginList();
       />
     </div>
     <p v-if="!plugins.length" class="opacity-70">{{ t('plugins.empty') }}</p>
-    <PluginInstall class="mt-8" />
+    <!-- the demo on the web installs nothing: its plugins are built in -->
+    <PluginInstall v-if="!DEMO" class="mt-8" />
   </section>
 </template>

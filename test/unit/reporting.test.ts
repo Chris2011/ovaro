@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aggregate, burnSeries, chartTasks, scopeOf, total } from '@/plugins/builtin/reporting/aggregate';
+import { aggregate, burnSeries, chartTasks, scopeOf, total } from '../../plugins/reporting/src/aggregate';
 import { createField, createProjectEntity, createSection, createTaskEntity, createWorkspace, newId } from '@/workspace/schema';
 import type { Chart, Workspace } from '@/workspace/types';
 

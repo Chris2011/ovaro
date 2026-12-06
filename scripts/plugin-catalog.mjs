@@ -1,24 +1,19 @@
 #!/usr/bin/env node
 /**
- * The plugin portal's data (`npm run portal:build` runs it first): every built-in plugin – its manifest (id, version,
- * package), its English name and description, its README and its picture – and the installable plugins of
+ * The plugin portal's data (`npm run portal:build` runs it first): the installable plugins of
  * `public/plugins/catalog.json` (built from the packages in `plugins/` by `scripts/build-plugins.mjs`, which runs
- * first). Writes `portal/public/catalog.json` and copies the pictures to `portal/public/pictures/` (both generated).
+ * first) with their icon, group, rights, README and picture. The built-in plugins come with Ovaro and are not listed.
+ * Writes `portal/public/catalog.json` and copies the pictures to `portal/public/pictures/` (both generated).
  *
  *   node scripts/plugin-catalog.mjs
  */
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
-const BUILTIN = 'src/plugins/builtin';
 const OUT = 'portal/public';
-/** Plugins that only ship in development builds. */
-const DEV_ONLY = new Set(['example']);
 
 const read = (file) => readFileSync(file, 'utf8');
 const field = (source, name) => new RegExp(`\\b${name}: '([^']+)'`).exec(source)?.[1];
-/** A dotted i18n key (`goals.name`) in an en.json. */
-const message = (messages, key) => key?.split('.').reduce((node, part) => node?.[part], messages);
 
 rmSync(join(OUT, 'pictures'), { recursive: true, force: true });
 mkdirSync(join(OUT, 'pictures'), { recursive: true });
@@ -48,47 +43,30 @@ function readme(folder) {
   return { text, picture };
 }
 
-const plugins = readdirSync(BUILTIN, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory() && !DEV_ONLY.has(entry.name))
-  .map(({ name: folderName }) => {
-    const folder = join(BUILTIN, folderName);
-    const source = read(join(folder, 'index.ts'));
-    const manifest = source.slice(source.indexOf('manifest:'));
-    const id = field(manifest, 'id');
-    const enFile = join(folder, 'i18n', 'en.json');
-    const en = existsSync(enFile) ? JSON.parse(read(enFile)) : {};
-    const { text, picture } = readme(folder);
-    return {
-      id,
-      name: message(en, field(manifest, 'name')) ?? id,
-      description: message(en, field(manifest, 'description')) ?? '',
-      version: field(manifest, 'version') ?? '',
-      package: field(manifest, 'package') ?? 'shared',
-      source: 'builtin',
-      readme: text,
-      picture,
-    };
-  })
-  .filter((plugin) => plugin.id)
-  .sort((a, b) => a.name.localeCompare(b.name));
+// every installable plugin: its url (a plugin folder) is relative to the catalog, which sits next to the plugin folders
+// (plugins/ on GitHub Pages and in the app); its manifest.json says which rights it asks for, its source which group
+// of the app's Plugins page it belongs to
+const plugins = JSON.parse(read('public/plugins/catalog.json')).map((entry) => {
+  const manifest = join('public/plugins', entry.url, 'manifest.json');
+  const index = join('plugins', entry.id, 'src', 'index.ts');
+  return {
+    id: entry.id,
+    name: entry.name,
+    description: entry.description,
+    version: entry.version,
+    author: entry.author,
+    icon: entry.icon,
+    group: (existsSync(index) && field(read(index), 'package')) || 'more',
+    permissions: existsSync(manifest) ? (JSON.parse(read(manifest)).permissions ?? []) : undefined,
+    url: `plugins/${entry.url}`,
+    // a package of this repository has its README (and picture) in plugins/<id>/
+    ...(({ text, picture }) => ({ readme: text, picture }))(readme(join('plugins', entry.id))),
+  };
+});
 
-// the installable ones: their url (a plugin folder) is relative to the catalog, which the app serves under plugins/;
-// their manifest.json says which rights they ask for
-const installable = JSON.parse(read('public/plugins/catalog.json')).map((entry) => ({
-  permissions: existsSync(join('public/plugins', entry.url, 'manifest.json'))
-    ? (JSON.parse(read(join('public/plugins', entry.url, 'manifest.json'))).permissions ?? [])
-    : undefined,
-  id: entry.id,
-  name: entry.name,
-  description: entry.description,
-  version: entry.version,
-  author: entry.author,
-  package: 'community',
-  source: 'catalog',
-  url: `plugins/${entry.url}`,
-  // a package of this repository has its README (and picture) in plugins/<id>/
-  ...(({ text, picture }) => ({ readme: text, picture }))(readme(join('plugins', entry.id))),
-}));
-
-writeFileSync(join(OUT, 'catalog.json'), `${JSON.stringify({ plugins: [...plugins, ...installable] }, null, 2)}\n`);
-console.log(`plugin catalog: ${plugins.length} built-in, ${installable.length} installable → ${OUT}/catalog.json`);
+writeFileSync(
+  join(OUT, 'catalog.json'),
+  `${JSON.stringify({ plugins: plugins.sort((a, b) => a.name.localeCompare(b.name)) }, null, 2)}
+`,
+);
+console.log(`plugin catalog: ${plugins.length} plugins → ${OUT}/catalog.json`);

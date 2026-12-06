@@ -7,5 +7,6 @@ fixes and translations the patch version.
 
 ### Added
 
+- Its own icon on the Plugins page and in the plugin portal.
 - A timer in the corner: 25 minutes of focus, 5 minutes of break, a note at each change; a click starts or
   pauses it.

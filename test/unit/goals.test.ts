@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { goalProgress, metricPercent, supportingProjects, wouldCycle } from '@/plugins/builtin/goals/progress';
+import { goalProgress, metricPercent, supportingProjects, wouldCycle } from '../../plugins/goals/src/progress';
 import { createSection, createTaskEntity, createProjectEntity, createWorkspace, newId } from '@/workspace/schema';
 import type { Goal, Workspace } from '@/workspace/types';
 

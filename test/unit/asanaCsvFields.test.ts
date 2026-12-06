@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { applyCsvFields, guessType } from '@/plugins/builtin/asana-sync/csvFields';
-import { applyPull } from '@/plugins/builtin/asana-sync/plan';
-import { emptyLinks, type RemoteProject } from '@/plugins/builtin/asana-sync/types';
+import { applyCsvFields, guessType } from '../../plugins/asana-sync/src/csvFields';
+import { applyPull } from '../../plugins/asana-sync/src/plan';
+import { emptyLinks, type RemoteProject } from '../../plugins/asana-sync/src/types';
 import { parseCsv } from '@/shared/csv';
 import { createWorkspace } from '@/workspace/schema';
 

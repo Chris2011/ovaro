@@ -20,7 +20,7 @@ More: [AI assistant](../../src/plugins/builtin/ai-assistant/README.md).
 
 ## AI helpers and AI teammates
 
-The **[AI helpers](../../src/plugins/builtin/ai-assists/README.md)** add buttons to summarise a task, suggest
+The **[AI helpers](../../plugins/ai-assists/README.md)** add buttons to summarise a task, suggest
 subtasks, improve a text or draft a status update. **AI teammates** are people in the workspace you assign work to;
 the model does it and reports back in the task. A [rule](../../src/plugins/builtin/rules/README.md) can ask the AI
 too.

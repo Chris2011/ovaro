@@ -1,5 +1,8 @@
 # Features
 
+"(plugin)" marks the plugins you install when you need them – from the list under **More › Plugins › Install** or
+from the [plugin portal](https://chris2011.github.io/ovaro/). Everything else comes with Ovaro. [Plugins](plugins.md)
+
 ![A project in the List view](../screenshots/hero.png)
 
 ## Work
@@ -13,7 +16,7 @@
   tasks too.
 - **[Inbox](../../src/plugins/builtin/inbox/README.md)** – notifications about assignments, comments, @mentions,
   approvals, status updates, messages and due dates.
-- **[Portfolios](../../src/plugins/builtin/portfolios/README.md)** – projects (and portfolios) side by side with
+- **[Portfolios](../../plugins/portfolios/README.md)** (plugin) – projects (and portfolios) side by side with
   status, progress, owner and fields of their own.
 
 ![A task open in its pane](../screenshots/task.png)
@@ -24,12 +27,12 @@
 | ------------------------------------------------------------- | --------------------------------------------------------------- |
 | [List](../../src/plugins/builtin/view-list/README.md)         | sections and tasks; group, sort, filter, inline and bulk edit   |
 | [Board](../../src/plugins/builtin/view-board/README.md)       | cards in columns – drag them; rows (swimlanes) by a field       |
-| [Timeline](../../src/plugins/builtin/view-timeline/README.md) | bars from start to due date; drag to plan                       |
-| [Gantt](../../src/plugins/builtin/view-gantt/README.md)       | dependencies, critical path, baselines, auto-shift              |
+| [Timeline](../../plugins/view-timeline/README.md) (plugin)    | bars from start to due date; drag to plan                       |
+| [Gantt](../../plugins/view-gantt/README.md) (plugin)          | dependencies, critical path, baselines, auto-shift              |
 | [Calendar](../../src/plugins/builtin/view-calendar/README.md) | the tasks of a month or week                                    |
 | [Overview](../../src/plugins/builtin/view-overview/README.md) | description, roles, key resources, milestones, status and goals |
-| [Workflow](../../src/plugins/builtin/view-workflow/README.md) | how work enters and moves: sources, sections, rules, forms      |
-| [Dashboard](../../src/plugins/builtin/reporting/README.md)    | charts over the project's tasks                                 |
+| [Workflow](../../plugins/view-workflow/README.md) (plugin)    | how work enters and moves: sources, sections, rules, forms      |
+| [Dashboard](../../plugins/reporting/README.md) (plugin)       | charts over the project's tasks                                 |
 | [Messages](../../src/plugins/builtin/messages/README.md)      | conversations that belong to no single task                     |
 | [Files](../../src/plugins/builtin/view-files/README.md)       | every attachment of the project's tasks                         |
 | [Note](../../src/plugins/builtin/view-note/README.md)         | one shared Markdown note                                        |
@@ -42,20 +45,20 @@
 
 - **[Rules](../../src/plugins/builtin/rules/README.md)** – when something happens to a task and the conditions hold,
   Ovaro acts: assign, move, set a field, comment, ask the AI … with a gallery of ready rules and a run log.
-- **[Forms](../../src/plugins/builtin/forms/README.md)** – intake forms with branching questions; every answer
+- **[Forms](../../plugins/forms/README.md)** (plugin) – intake forms with branching questions; every answer
   becomes a task.
 - **[Templates](../../src/plugins/builtin/templates/README.md)** – project and task templates with dates relative to
   the start, a library of custom fields and bundles that several projects share.
 
 ## Strategy
 
-- **[Goals](../../src/plugins/builtin/goals/README.md)** – company, team and personal goals with metrics, sub-goals,
+- **[Goals](../../plugins/goals/README.md)** (plugin) – company, team and personal goals with metrics, sub-goals,
   a strategy map and status.
-- **[Reporting](../../src/plugins/builtin/reporting/README.md)** – dashboards with charts over tasks, projects, goals
+- **[Reporting](../../plugins/reporting/README.md)** (plugin) – dashboards with charts over tasks, projects, goals
   and time.
-- **[Workload](../../src/plugins/builtin/workload/README.md)** – who has how much to do, by day or week; drag work to
+- **[Workload](../../plugins/workload/README.md)** (plugin) – who has how much to do, by day or week; drag work to
   balance it.
-- **[Time tracking](../../src/plugins/builtin/time-tracking/README.md)** – a timer and entries per task, timesheets
+- **[Time tracking](../../plugins/time-tracking/README.md)** (plugin) – a timer and entries per task, timesheets
   with approval, budgets.
 - **[Status updates](../../src/plugins/builtin/status-updates/README.md)** – how a project is doing, in colour and a
   few lines.
@@ -64,9 +67,9 @@
 
 ## Knowledge
 
-- **[Pages](../../src/plugins/builtin/pages/README.md)** – a wiki of nested Markdown pages; checklist items become
+- **[Pages](../../plugins/pages/README.md)** (plugin) – a wiki of nested Markdown pages; checklist items become
   tasks.
-- **[Tables](../../src/plugins/builtin/tables/README.md)** – light databases with typed columns, filters and CSV
+- **[Tables](../../plugins/tables/README.md)** (plugin) – light databases with typed columns, filters and CSV
   export.
 
 ## People and more

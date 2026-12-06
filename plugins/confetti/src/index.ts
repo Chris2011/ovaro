@@ -11,6 +11,7 @@ const plugin: Plugin = {
     name: 'confetti.name',
     description: 'confetti.description',
     version: pkg.version,
+    icon: pkg.ovaro.icon,
     apiVersion: pkg.ovaro.apiVersion,
   },
   activate(ctx) {

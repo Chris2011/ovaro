@@ -1,9 +1,16 @@
 # Getting started
 
-## Open it
+## Try it
 
-Ovaro runs at <https://chris2011.github.io/ovaro/> from its first release on – open it there and install it as an
-app. It starts with an empty workspace; **Create** (top left) makes your first project.
+The **[demo](https://chris2011.github.io/ovaro/demo/)** shows Ovaro with a made-up team, right in your browser – no
+install. Changes stay in that browser. It leaves out what needs a server, a model or a key (the AI, team sync, the
+connectors) and installing plugins.
+
+## Install it
+
+The [latest release](https://github.com/Chris2011/ovaro/releases/latest) has the desktop app for Windows, macOS and
+Linux, the web build (`ovaro_<version>_web.zip`, for any web server) and the Docker images. Ovaro starts with an empty
+workspace; **Create** (top left) makes your first project.
 
 ## Run it on your computer
 

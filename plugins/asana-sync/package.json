@@ -1,0 +1,19 @@
+{
+  "name": "@ovaro-plugins/asana-sync",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Mirror Asana projects into Ovaro and keep them in sync both ways – driven from Ovaro.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "ovaro": {
+    "id": "asana-sync",
+    "name": "Asana sync",
+    "author": "Ovaro",
+    "apiVersion": 1,
+    "permissions": [
+      "network",
+      "storage"
+    ],
+    "icon": "repeat"
+  }
+}

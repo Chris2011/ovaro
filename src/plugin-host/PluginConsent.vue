@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import { OvButton, OvDialog, OvIcon } from '@/shared/ui';
-import type { PackageManifest } from './pluginPackage';
+import { pluginIcon, type PackageManifest } from './pluginPackage';
 
 /**
  * Before a plugin is installed: what it says about itself (its manifest.json – read without running its code) and the
@@ -16,8 +16,10 @@ const { t } = useI18n();
 <template>
   <OvDialog v-model:open="open" :label="t('plugins.install.consentTitle')" :close-label="t('common.cancel')" data-testid="plugin-consent">
     <div class="space-y-4 p-5 text-sm">
-      <h2 class="font-display text-xl font-semibold">
-        {{ declared ? t('plugins.install.consentName', { name: declared.name }) : t('plugins.install.consentTitle') }}
+      <h2 class="flex items-center gap-2 font-display text-xl font-semibold">
+        <OvIcon :name="pluginIcon(declared?.icon)" :size="24" class="text-primary" />{{
+          declared ? t('plugins.install.consentName', { name: declared.name }) : t('plugins.install.consentTitle')
+        }}
       </h2>
       <template v-if="declared">
         <p class="opacity-70">

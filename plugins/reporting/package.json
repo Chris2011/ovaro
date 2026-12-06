@@ -1,0 +1,16 @@
+{
+  "name": "@ovaro-plugins/reporting",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Dashboards with charts over tasks, projects, goals and time – across the workspace, per project and per portfolio.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "ovaro": {
+    "id": "reporting",
+    "name": "Reporting",
+    "author": "Ovaro",
+    "apiVersion": 1,
+    "permissions": [],
+    "icon": "dashboard"
+  }
+}

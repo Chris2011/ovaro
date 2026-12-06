@@ -22,7 +22,7 @@ Then open <http://localhost:5173>. `npm install` also activates the git hooks (s
 | `npm run typecheck`                             | Type check only (`vue-tsc`)                                                                                      |
 | `npm run test` / `npm run test:watch`           | Unit tests (Vitest, happy-dom, fake-indexeddb)                                                                   |
 | `npm run test:e2e`                              | Browser tests (Playwright, uses the installed Google Chrome; `PW_CHANNEL=chromium` for Playwright's own browser) |
-| `npm run lint` / `npm run lint:fix`             | oxlint on `src`, `test`, `scripts`, `portal/src`                                                                 |
+| `npm run lint` / `npm run lint:fix`             | oxlint on `src`, `test`, `scripts`, `portal/src`, `plugins`                                                      |
 | `npm run format` / `npm run format:check`       | oxfmt on the same folders                                                                                        |
 | `npm run wiki:lint`                             | Checks the LLM wiki (links, named files, page headers, index)                                                    |
 | `npm run bump -- <name>=<level>`                | Raises the versions of the app and of the plugins a change touches, with their changelogs (see Releases)         |
@@ -30,6 +30,7 @@ Then open <http://localhost:5173>. `npm install` also activates the git hooks (s
 | `npm run screenshots`                           | The pictures of the README, the wiki and the plugins in `docs/screenshots/` (see Screenshots)                    |
 | `npm run plugins:build`                         | Builds the installable plugin packages of `plugins/` into `public/plugins/` (see plugins/README.md)              |
 | `npm run portal` / `npm run portal:build`       | The plugin portal on port 5296 / its build in `dist-portal/` (see Plugin portal)                                 |
+| `npx vite build --mode demo`                    | The demo of GitHub Pages (see Demo); `BASE_PATH=/ovaro/demo/` for its address there                              |
 | `npm run sync-server`                           | The team's sync server on port 8787 (see Sync server)                                                            |
 | `npm run desktop` / `npm run desktop:build`     | The desktop app (Tauri) / its installers (see Desktop app)                                                       |
 
@@ -57,17 +58,21 @@ src/
 │                  ui/ (the Ov* library)
 ├─ plugin-api.ts   the public plugin API – the only app module plugins import
 ├─ plugins/index.ts         the list of built-in plugins, in activation order
+├─ plugins/demo.ts          the plugins of the demo (built-in ones and showcase packages)
 ├─ plugins/builtin/<id>/    one folder per plugin: index.ts (manifest with version), i18n/, CHANGELOG.md,
 │                           README.md where the plugin shows something
+├─ demo/           the demo on the web: its sample workspace, its corner badge
 └─ main.ts         core routes and start
 test/unit/         Vitest (setup in test/setup.ts)
 test/e2e/          Playwright
-test/screenshots/  the screenshot run and its sample workspace (sample.ts)
+test/screenshots/  the screenshot run (with the demo's sample workspace, src/demo/sampleWorkspace.ts)
 server/            the sync server (rooms, relay, webhooks)
 portal/            the plugin portal (a page of its own, built with the app's tools)
-plugins/           installable plugin packages (guide: plugins/README.md), built into public/plugins/
+plugins/           installable plugin packages (guide: plugins/README.md), built into public/plugins/ – the
+                   features outside the core (ADR-009)
 src-tauri/         the desktop app
-.github/workflows/ CI (checks, browser tests) and Release (web zip, desktop installers, GitHub Pages)
+.github/workflows/ CI (checks, browser tests), Release (web zip, desktop installers, Docker images), Plugin release,
+                   Pages (plugin portal, plugins, demo)
 .storybook/        Storybook config; stories live next to their component (src/shared/ui/*.stories.ts)
 docs/adr/          architecture decisions
 docs/llm-wiki/     code rules (for people and AI agents)
@@ -107,7 +112,10 @@ Guard tests enforce several of these: `test/unit/boundaries.test.ts`, `test/unit
 
 ## Writing a plugin
 
-Copy `src/plugins/builtin/example/`, then:
+Built in or installable? A plugin is built in only when every team needs it from the first day, or the app needs it
+to work (Home, Inbox, the basic views, rules, templates, sync, import and export – [ADR-009](docs/adr/009-lean-core.md)).
+Everything else is an installable package in `plugins/<id>/` – see [plugins/README.md](plugins/README.md). A built-in
+one: copy `src/plugins/builtin/example/`, then:
 
 ```ts
 import { API_VERSION, type Plugin } from '@/plugin-api';
@@ -192,20 +200,31 @@ stores nothing and passes on no content. The service must reach the server, so w
 
 ## Screenshots
 
-`npm run screenshots` builds the app, opens the sample workspace of `test/screenshots/sample.ts` (a made-up team with
+`npm run screenshots` builds the app, installs the plugin packages it shows, opens the sample workspace of
+`src/demo/sampleWorkspace.ts` (a made-up team with
 four projects, goals and a portfolio – dates around today) as a backup and photographs page after page into
 `docs/screenshots/` (`playwright.screenshots.config.ts`, light theme, English, 1280 × 800; one dark and one phone
 picture). Run it after a visible change and commit the pictures that changed. A plugin's README starts with its
-picture (`![Name](../../../../docs/screenshots/<name>.png)`); the plugin portal takes it from there.
+picture (`![Name](../../../../docs/screenshots/<name>.png)`, from a package `../../docs/screenshots/<name>.png`); the
+plugin portal takes it from there.
 
 ## Plugin portal
 
-`portal/` is the plugin portal: every built-in plugin with its picture, its README and a link to the app's Plugins
-page, and the installable plugins of `public/plugins/catalog.json` with an **Install** link (`/plugins?install=<url>`
-fills in the address; installing stays the user's click). `scripts/plugin-catalog.mjs` writes its data
-(`portal/public/catalog.json`, `portal/public/pictures/`, both generated) from the manifests, the English texts and
-the READMEs. `npm run portal` serves it on port 5296 (add `?app=http://localhost:5173/` to point its links at your
-dev server); the release workflow puts it on GitHub Pages under `/<repository>/portal/`, beside the app.
+`portal/` is the plugin portal – the start page of GitHub Pages: the installable plugins of
+`public/plugins/catalog.json`, each with its icon, picture, README, rights and a **Copy address** button (the
+address Ovaro installs it from: `plugins/<id>/` beside the portal). With `?app=<url>` the button opens that Ovaro's
+Plugins page with the address filled in instead (`/plugins?install=<url>`; installing stays the user's click). The
+built-in plugins are not listed. `scripts/plugin-catalog.mjs` writes its data (`portal/public/catalog.json`,
+`portal/public/pictures/`, both generated). `npm run portal` serves it on port 5296. `portal/public/sw.js` replaces
+the service worker of the app that ran on Pages until 0.2.0 and removes itself.
+
+## Demo
+
+`vite build --mode demo` builds the demo of GitHub Pages (`/<repository>/demo/`): the plugins of
+`src/plugins/demo.ts` – the built-in ones without the AI assistant, team sync and the remote API, plus the showcase
+packages (views, goals, portfolios, reporting, workload, time tracking, forms, pages, tables) built in – its own
+database (`ovaro-demo`), no service worker and no plugin installation. `src/demo/startDemo.ts` opens the sample
+workspace on the first visit and shows the corner badge. A normal build contains none of it.
 
 ## Docker
 
@@ -278,8 +297,10 @@ npm run bump -- app=patch                      # a change outside the plugins
 - **Release** – on every push to `main` (like Shap3D.ai's): when `package.json` has a version without a tag
   `v<version>`, it checks (lint, format, build), makes a draft release with the version's `CHANGELOG.md` section and
   the web build as a zip, adds the desktop installers (Windows, macOS universal, Linux), pushes the Docker images to
-  GHCR (`ghcr.io/<owner>/ovaro` – `dev` with the remote API, `-static` with nginx), puts the app and the plugin portal
-  on GitHub Pages (only with the repository variable `DEPLOY_PAGES` = `true`, Settings › Pages › Source: GitHub
-  Actions) and then publishes the release, which creates the tag. Nothing in it commits to the repository.
+  GHCR (`ghcr.io/<owner>/ovaro` – `dev` with the remote API, `-static` with nginx) and then publishes the release,
+  which creates the tag. Nothing in it commits to the repository.
 - **Plugin release** – on every push to `main` that touches `plugins/`: every package whose version has a dated
   `CHANGELOG.md` section and no tag `<id>-v<version>` yet is checked, built and released on its own as a zip.
+- **Pages** – on every push to `main`: the plugin portal at `/<repository>/`, every plugin package under
+  `/<repository>/plugins/<id>/` and the demo under `/<repository>/demo/`, built from `main` (only with the repository
+  variable `DEPLOY_PAGES` = `true`, Settings › Pages › Source: GitHub Actions). The app itself is not on Pages.

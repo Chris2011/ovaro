@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseLines, parsePlan, parseStatus, projectFacts, taskFacts } from '@/plugins/builtin/ai-assists/prompts';
+import { parseLines, parsePlan, parseStatus, projectFacts, taskFacts } from '../../plugins/ai-assists/src/prompts';
 import { createDemoWorkspace } from '../fixtures/demoWorkspace';
 
 describe('AI helpers', () => {

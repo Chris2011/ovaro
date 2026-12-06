@@ -10,6 +10,7 @@
     "name": "Pomodoro timer",
     "author": "Ovaro",
     "permissions": [],
-    "apiVersion": 1
+    "apiVersion": 1,
+    "icon": "clock"
   }
 }

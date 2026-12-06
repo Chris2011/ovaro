@@ -941,5 +941,11 @@
       "checkbox": "Kontrollkästchen",
       "reference": "Verweis"
     }
+  },
+  "demo": {
+    "title": "Ovaro-Demo",
+    "text": "Probier alles mit einem ausgedachten Team aus. Deine Änderungen bleiben in diesem Browser. KI, Team-Sync und Plugins installieren gibt es im echten Ovaro.",
+    "get": "Ovaro holen",
+    "plugins": "Plugins"
   }
 }

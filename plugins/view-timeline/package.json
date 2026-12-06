@@ -1,0 +1,16 @@
+{
+  "name": "@ovaro-plugins/view-timeline",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Tasks as bars on a time axis, with milestones and dependencies – drag to plan.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "ovaro": {
+    "id": "view-timeline",
+    "name": "Timeline view",
+    "author": "Ovaro",
+    "apiVersion": 1,
+    "permissions": [],
+    "icon": "timeline"
+  }
+}

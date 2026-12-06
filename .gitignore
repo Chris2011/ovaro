@@ -16,6 +16,7 @@ public/soundfont/
 dist-shots/
 dist-pwa/
 dist-pages/
+dist-demo/
 # the sync server's data (workspaces, token hashes)
 server-data/
 

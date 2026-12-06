@@ -3,7 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import type { Workspace } from '@/workspace/types';
-import { sampleWorkspace } from './sample';
+import { installPlugins } from '../e2e/installPlugins';
+import { sampleWorkspace } from '@/demo/sampleWorkspace';
 
 /** The pictures of the docs: one test opens the sample workspace and photographs page after page. */
 const OUT = 'docs/screenshots';
@@ -39,6 +40,23 @@ test('screenshots', async ({ page }) => {
   const web = projects.find((p) => p.name === 'Website relaunch')!;
   const app = projects.find((p) => p.name === 'Mobile app 2.0')!;
 
+  // the installable plugins the pictures show
+  await installPlugins(page, [
+    'view-timeline',
+    'view-gantt',
+    'view-workflow',
+    'goals',
+    'portfolios',
+    'reporting',
+    'workload',
+    'time-tracking',
+    'forms',
+    'pages',
+    'tables',
+    'asana-sync',
+    'issue-sync',
+    'webhooks',
+  ]);
   await page.goto('/data');
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Open a backup as a new workspace' }).click();

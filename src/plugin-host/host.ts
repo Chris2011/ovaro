@@ -16,6 +16,8 @@ export interface PluginManifest {
   permissions?: PluginPermission[];
   dependsOn?: string[];
   builtin?: boolean;
+  /** Its icon: a name of the UI library's icons (`OvIcon`, e.g. `target`); none = the general plugin icon. */
+  icon?: string;
   /** Instrument package the plugin belongs to (e.g. `riffwerk`); none = for everyone. */
   package?: PackageId;
 }

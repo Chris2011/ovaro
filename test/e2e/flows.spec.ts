@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { installPlugins } from './installPlugins';
 
 /** Flows through plugins in the real UI: a rule that acts on its own, and board rows. */
 
@@ -43,6 +44,7 @@ test('board rows by assignee put new cards in the right row', async ({ page }) =
 });
 
 test('a timesheet is handed in, locked, and approved', async ({ page }) => {
+  await installPlugins(page, ['time-tracking']);
   await page.goto('/home');
   await page.getByTestId('create-button').click();
   await page.getByTestId('create-core.task').click();

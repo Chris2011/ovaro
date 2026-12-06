@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { renderMarkdown } from '@/shared/ui/markdown';
-import { installLink, PACKAGES, PERMISSIONS, type PortalPlugin } from './catalog';
+import { GROUPS, PERMISSIONS, pluginAddress, type PortalPlugin } from './catalog';
+import InstallButton from './InstallButton.vue';
+import PluginIcon from './PluginIcon.vue';
 
-/** A plugin's own page: picture, what it does, its README and the way to get it. */
+/** A plugin's own page: picture, what it does, its README and the way to install it. */
 const { plugin } = defineProps<{ plugin: PortalPlugin }>();
 // renderMarkdown escapes everything first; only its own tags and safe links come out
 const html = computed(() => renderMarkdown(plugin.readme));
@@ -12,20 +14,20 @@ const html = computed(() => renderMarkdown(plugin.readme));
 <template>
   <article class="page">
     <p><a href="#/">← All plugins</a></p>
-    <h2>{{ plugin.name }}</h2>
+    <h2 class="name"><PluginIcon :name="plugin.icon" />{{ plugin.name }}</h2>
     <p class="badges">
-      <span class="badge">{{ PACKAGES[plugin.package] ?? plugin.package }}</span>
+      <span class="badge">{{ GROUPS[plugin.group] ?? plugin.group }}</span>
       <span class="badge quiet">Version {{ plugin.version }}</span>
       <span v-if="plugin.author" class="badge quiet">by {{ plugin.author }}</span>
     </p>
     <p class="lead">{{ plugin.description }}</p>
     <p class="actions">
-      <a class="button" :href="installLink(plugin)">{{ plugin.source === 'builtin' ? 'Open the Plugins page' : 'Install in Ovaro' }}</a>
-      <span class="hint">{{
-        plugin.source === 'builtin'
-          ? 'Comes with Ovaro – switch it on or off under More › Plugins.'
-          : 'Opens Ovaro with its address filled in; you install it there with one click. Plugins run with the app’s rights – install only what you trust.'
-      }}</span>
+      <InstallButton :plugin="plugin" />
+      <code class="address">{{ pluginAddress(plugin) }}</code>
+    </p>
+    <p class="hint">
+      In Ovaro: <em>More › Plugins › Install</em>, paste the address, <em>Install</em>. Plugins run with the app’s rights – install only
+      what you trust.
     </p>
     <p v-if="plugin.permissions">
       <strong>It asks for:</strong>

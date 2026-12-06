@@ -1,0 +1,16 @@
+{
+  "name": "@ovaro-plugins/view-gantt",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Task table and bars with dependencies, critical path and baselines.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "ovaro": {
+    "id": "view-gantt",
+    "name": "Gantt view",
+    "author": "Ovaro",
+    "apiVersion": 1,
+    "permissions": [],
+    "icon": "gantt"
+  }
+}

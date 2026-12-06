@@ -4,10 +4,13 @@ import { describe, expect, it } from 'vitest';
  * Every English source text has a German translation next to it, and no German key is left over.
  * Finds the files by pattern, so the test knows no plugin: `<dir>/en.json` pairs with `<dir>/de.json`.
  */
-const files = import.meta.glob<Record<string, unknown>>(['/src/shared/i18n/*.json', '/src/plugins/builtin/*/i18n/*.json'], {
-  eager: true,
-  import: 'default',
-});
+const files = import.meta.glob<Record<string, unknown>>(
+  ['/src/shared/i18n/*.json', '/src/plugins/builtin/*/i18n/*.json', '/plugins/*/src/i18n/*.json'],
+  {
+    eager: true,
+    import: 'default',
+  },
+);
 
 const keys = (obj: object, prefix = ''): string[] =>
   Object.entries(obj).flatMap(([k, v]) => (v && typeof v === 'object' ? keys(v, `${prefix}${k}.`) : [`${prefix}${k}`]));

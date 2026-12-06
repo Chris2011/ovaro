@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { remoteBridge } from './src/plugins/builtin/remote-api/server/bridge';
 import { aiProxy } from './src/plugins/builtin/ai-assistant/server/proxy';
 
-/** Where the app is served from: `/` by default, a sub path on GitHub Pages (the release workflow sets BASE_PATH). */
+/** Where the app is served from: `/` by default, a sub path for the demo on GitHub Pages (pages.yml sets BASE_PATH). */
 const BASE = process.env.BASE_PATH ?? '/';
 
 export default defineConfig(() => ({

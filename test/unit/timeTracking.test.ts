@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatMinutes, hours, parseDuration } from '@/plugins/builtin/time-tracking/duration';
+import { formatMinutes, hours, parseDuration } from '../../plugins/time-tracking/src/duration';
 
 describe('time tracking durations', () => {
   it('parses what people type', () => {

@@ -1,6 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { installPlugins } from './installPlugins';
 
-/** Every page a plugin (or the core) adds, opened once: it shows its content and throws no error (plugins off by default, like the remote API, are left out). */
+/**
+ * Every page a plugin (or the core) adds, opened once: it shows its content and throws no error (plugins off by
+ * default, like the remote API, are left out). The installable plugins with a page are installed first.
+ */
+const INSTALLED = ['goals', 'portfolios', 'reporting', 'workload', 'time-tracking', 'forms', 'pages', 'tables', 'asana-sync', 'issue-sync'];
 const PAGES = [
   '/home',
   '/my-tasks',
@@ -31,9 +36,11 @@ const PAGES = [
 ];
 
 test('every page opens without errors', async ({ page }) => {
+  test.setTimeout(90_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await installPlugins(page, INSTALLED);
   await page.goto('/home');
   await expect(page.locator('#main')).toBeVisible();
   for (const path of PAGES) {
@@ -71,6 +78,7 @@ test('a repository becomes a project; its webhook signal on the sync server sync
   await page.route('https://sync.test/hooks/**', (route) =>
     route.fulfill({ body: ': connected\n\ndata: {}\n\n', headers: { ...cors, 'Content-Type': 'text/event-stream' } }),
   );
+  await installPlugins(page, ['issue-sync']);
   await page.goto('/issue-sync');
   await page.getByLabel('Token', { exact: true }).fill('test-token');
   await page.getByRole('button', { name: 'Connect' }).click();
@@ -117,6 +125,7 @@ test('a webhook gets a signed call when a task is completed', async ({ page }) =
     calls.push({ event: headers['x-ovaro-event']!, signature: headers['x-ovaro-signature'] ?? '', body: route.request().postDataJSON() });
     return route.fulfill({ status: 204, headers: cors });
   });
+  await installPlugins(page, ['webhooks']);
   await page.goto('/webhooks');
   await page.getByTestId('webhook-url').fill('https://hooks.example.test/ovaro');
   await page.getByTestId('webhook-secret').fill('s3cret');

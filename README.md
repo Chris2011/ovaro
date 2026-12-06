@@ -20,7 +20,8 @@
   <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-4-38bdf8">
   <img alt="Tauri" src="https://img.shields.io/badge/Tauri-2-24c8db">
   <img alt="Local first" src="https://img.shields.io/badge/data-100%25%20local-5b5bd6">
-  <a href="https://chris2011.github.io/ovaro/portal/"><img alt="Plugin portal" src="https://img.shields.io/badge/Plugin_portal-GitHub_Pages-8957e5"></a>
+  <a href="https://chris2011.github.io/ovaro/demo/"><img alt="Demo" src="https://img.shields.io/badge/Demo-try_it-5b5bd6"></a>
+  <a href="https://chris2011.github.io/ovaro/"><img alt="Plugin portal" src="https://img.shields.io/badge/Plugin_portal-GitHub_Pages-8957e5"></a>
   <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/License-Apache%202.0-blue"></a>
 </p>
 
@@ -34,14 +35,15 @@ Ovaro is a work-management app: from a personal to-do list to company goals in o
 keeps everything on your device, explains itself and is driven from the keyboard. A **simple mode** shows what most
 people need; the **pro mode** adds every field and option.
 
-> **Status:** early development (version 0.1.0).
+> **Status:** early development (version 0.2.0). **[Try the demo](https://chris2011.github.io/ovaro/demo/)** – a
+> made-up team, right in your browser.
 
 ## Highlights
 
-- **Projects your way** – List, Board, Timeline, Gantt (dependencies, critical path, baselines), Calendar, Overview,
-  Workflow, Dashboard, Messages, Files and Note. [Features](docs/wiki/features.md)
-- **Everything around the work** – My tasks, Inbox, portfolios, goals with a strategy map, reporting, workload, time
-  tracking, rules, forms, templates, pages and tables. [Features](docs/wiki/features.md)
+- **Projects your way** – List, Board, Calendar, Overview, Messages, Files and Note built in; Timeline, Gantt
+  (dependencies, critical path, baselines), Workflow and Dashboard as plugins. [Features](docs/wiki/features.md)
+- **Everything around the work** – My tasks, Inbox, rules and templates built in; portfolios, goals with a strategy
+  map, reporting, workload, time tracking, forms, pages and tables as plugins. [Features](docs/wiki/features.md)
 - **Driven from the keyboard** – the command bar (<kbd>Ctrl</kbd>+<kbd>K</kbd>) finds and runs everything; undo works
   for every change. [Keyboard and command bar](docs/wiki/keyboard.md)
 - **AI that runs on your machine** – Ollama, LM Studio or LiteLLM; the assistant changes things only after you say
@@ -54,8 +56,8 @@ people need; the **pro mode** adds every field and option.
 - **Remote control and webhooks** – REST API, Swagger UI and an MCP server for programs and AI agents such as Claude
   Code; webhooks call your automation when something happens. [Remote control](docs/wiki/remote-api.md) ·
   [Webhooks](docs/wiki/connectors.md#webhooks)
-- **Plugins** – almost everything is a plugin you can switch on and off; browse them on the
-  [**plugin portal**](https://chris2011.github.io/ovaro/portal/). [Plugins](docs/wiki/plugins.md)
+- **Plugins** – a lean core, and the rest when you need it: browse the [**plugin portal**](https://chris2011.github.io/ovaro/),
+  copy a plugin's address and install it in Ovaro. [Plugins](docs/wiki/plugins.md)
 
 <p align="center">
   <img src="docs/screenshots/board.png" alt="The Board view" width="49%">
@@ -66,7 +68,8 @@ people need; the **pro mode** adds every field and option.
 
 ## Quick start
 
-Open <https://chris2011.github.io/ovaro/> from the first release on, or run it on your computer with
+Try the [demo](https://chris2011.github.io/ovaro/demo/) first. For your own work, install the desktop app or the web
+build of the [latest release](https://github.com/Chris2011/ovaro/releases/latest), or run it on your computer with
 [Node.js](https://nodejs.org/) 20.19 or newer:
 
 ```bash
@@ -94,7 +97,8 @@ The details live in the [wiki](docs/wiki/README.md), and every plugin has its ow
 | [Remote control](docs/wiki/remote-api.md)                  | REST API, Swagger UI and MCP                                    |
 | [Plugins](docs/wiki/plugins.md)                            | switch on and off, install more                                 |
 | [Writing a plugin](plugins/README.md)                      | your own page, project tab, command or reaction – step by step  |
-| [Plugin portal](https://chris2011.github.io/ovaro/portal/) | every plugin with a picture and an install button               |
+| [Plugin portal](https://chris2011.github.io/ovaro/)        | the plugins to install, each with a picture and its address     |
+| [Demo](https://chris2011.github.io/ovaro/demo/)            | Ovaro with a made-up team, right in your browser                |
 | [Contributing](CONTRIBUTING.md)                            | setup, structure, rules, checks, releases                       |
 | [Credits and legal notice](docs/wiki/credits-and-legal.md) | third-party code and assets, trademarks                         |
 

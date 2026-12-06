@@ -3,7 +3,8 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { errorText, tr } from '@/shared/i18n/i18n';
 import type { PluginInfo, PluginState } from './host';
-import { OvBadge, OvButton, OvCard } from '@/shared/ui';
+import { pluginIcon } from './pluginPackage';
+import { OvBadge, OvButton, OvCard, OvIcon } from '@/shared/ui';
 import { useServices } from '@/app/services';
 
 const { plugin, showDetails = false } = defineProps<{ plugin: PluginInfo; showDetails?: boolean }>();
@@ -24,6 +25,7 @@ const active = computed(() => plugin.state === 'active');
 <template>
   <OvCard as="li" :data-testid="`plugin-${plugin.manifest.id}`">
     <div class="flex flex-wrap items-center gap-3">
+      <OvIcon :name="pluginIcon(plugin.manifest.icon)" :size="22" class="text-primary" />
       <div class="min-w-0 flex-1">
         <div class="flex flex-wrap items-center gap-2">
           <h3 class="font-medium">{{ tr(plugin.manifest.name) }}</h3>

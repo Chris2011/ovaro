@@ -10,6 +10,7 @@
     "name": "Celebrations",
     "author": "Ovaro",
     "apiVersion": 1,
-    "permissions": []
+    "permissions": [],
+    "icon": "star"
   }
 }

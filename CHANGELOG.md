@@ -14,51 +14,75 @@ the plugins it touches (`npm run bump`).
 
 | Version                   | Date       | In one sentence                                                                               |
 | ------------------------- | ---------- | --------------------------------------------------------------------------------------------- |
+| [0.2.0](#020--2026-12-06) | 2026-12-06 | A lean core, the plugin portal with installable plugins, and a demo on the web                |
 | [0.1.0](#010--2026-12-06) | 2026-12-06 | Tasks, projects and their views, goals, automation, pages and a local AI – all in the browser |
 
 Plugin versions per app version (**bold** = new version, plain = unchanged, – = not there yet):
 
-| Plugin                                                                                         | 0.1.0     |
-| ---------------------------------------------------------------------------------------------- | --------- |
-| [AI assistant](src/plugins/builtin/ai-assistant/CHANGELOG.md) (`ai-assistant`)                 | **1.1.0** |
-| [AI helpers](src/plugins/builtin/ai-assists/CHANGELOG.md) (`ai-assists`)                       | **1.0.0** |
-| [Example plugin](src/plugins/builtin/example/CHANGELOG.md) (`example`, dev builds only)        | **1.0.0** |
-| [FAQ](src/plugins/builtin/faq/CHANGELOG.md) (`faq`)                                            | **1.0.0** |
-| [CSV import & export](src/plugins/builtin/format-csv/CHANGELOG.md) (`format-csv`)              | **1.0.0** |
-| [Calendar export (.ics)](src/plugins/builtin/format-ical/CHANGELOG.md) (`format-ical`)         | **1.0.0** |
-| [JSON import & export](src/plugins/builtin/format-json/CHANGELOG.md) (`format-json`)           | **1.0.0** |
-| [Backup (.ovaro)](src/plugins/builtin/format-ovaro/CHANGELOG.md) (`format-ovaro`)              | **1.0.0** |
-| [Trello import](src/plugins/builtin/format-trello/CHANGELOG.md) (`format-trello`)              | **1.0.0** |
-| [Forms](src/plugins/builtin/forms/CHANGELOG.md) (`forms`)                                      | **1.0.0** |
-| [Goals](src/plugins/builtin/goals/CHANGELOG.md) (`goals`)                                      | **1.0.0** |
-| [Ovi](src/plugins/builtin/guide/CHANGELOG.md) (`guide`)                                        | **1.0.0** |
-| [Home](src/plugins/builtin/home/CHANGELOG.md) (`home`)                                         | **1.0.0** |
-| [Inbox](src/plugins/builtin/inbox/CHANGELOG.md) (`inbox`)                                      | **1.0.0** |
-| [Languages](src/plugins/builtin/languages/CHANGELOG.md) (`languages`)                          | **1.0.2** |
-| [Messages](src/plugins/builtin/messages/CHANGELOG.md) (`messages`)                             | **1.0.0** |
-| [Pages](src/plugins/builtin/pages/CHANGELOG.md) (`pages`)                                      | **1.0.0** |
-| [Portfolios](src/plugins/builtin/portfolios/CHANGELOG.md) (`portfolios`)                       | **1.0.0** |
-| [Remote control](src/plugins/builtin/remote-api/CHANGELOG.md) (`remote-api`, development only) | **1.1.0** |
-| [Reporting](src/plugins/builtin/reporting/CHANGELOG.md) (`reporting`)                          | **1.0.0** |
-| [Rules](src/plugins/builtin/rules/CHANGELOG.md) (`rules`)                                      | **1.0.0** |
-| [Status updates](src/plugins/builtin/status-updates/CHANGELOG.md) (`status-updates`)           | **1.0.0** |
-| [Tables](src/plugins/builtin/tables/CHANGELOG.md) (`tables`)                                   | **1.0.0** |
-| [Templates](src/plugins/builtin/templates/CHANGELOG.md) (`templates`)                          | **1.0.0** |
-| [Board view](src/plugins/builtin/view-board/CHANGELOG.md) (`view-board`)                       | **1.0.0** |
-| [Calendar view](src/plugins/builtin/view-calendar/CHANGELOG.md) (`view-calendar`)              | **1.0.0** |
-| [Files](src/plugins/builtin/view-files/CHANGELOG.md) (`view-files`)                            | **1.0.0** |
-| [Gantt view](src/plugins/builtin/view-gantt/CHANGELOG.md) (`view-gantt`)                       | **1.0.0** |
-| [List view](src/plugins/builtin/view-list/CHANGELOG.md) (`view-list`)                          | **1.0.0** |
-| [Project note](src/plugins/builtin/view-note/CHANGELOG.md) (`view-note`)                       | **1.0.0** |
-| [Project overview](src/plugins/builtin/view-overview/CHANGELOG.md) (`view-overview`)           | **1.0.0** |
-| [Timeline view](src/plugins/builtin/view-timeline/CHANGELOG.md) (`view-timeline`)              | **1.0.0** |
-| [Workflow view](src/plugins/builtin/view-workflow/CHANGELOG.md) (`view-workflow`)              | **1.0.0** |
-| [Workload](src/plugins/builtin/workload/CHANGELOG.md) (`workload`)                             | **1.0.0** |
-| [Time tracking](src/plugins/builtin/time-tracking/CHANGELOG.md) (`time-tracking`)              | **1.0.0** |
-| [Asana sync](src/plugins/builtin/asana-sync/CHANGELOG.md) (`asana-sync`)                       | **1.0.0** |
-| [Team sync](src/plugins/builtin/team-sync/CHANGELOG.md) (`team-sync`)                          | **1.0.0** |
-| [Repositories and tickets](src/plugins/builtin/issue-sync/CHANGELOG.md) (`issue-sync`)         | **1.0.0** |
-| [Webhooks](src/plugins/builtin/webhooks/CHANGELOG.md) (`webhooks`)                             | **1.0.0** |
+| Plugin                                                                                         | 0.1.0     | 0.2.0                   |
+| ---------------------------------------------------------------------------------------------- | --------- | ----------------------- |
+| [AI assistant](src/plugins/builtin/ai-assistant/CHANGELOG.md) (`ai-assistant`)                 | **1.1.0** | **1.1.1**               |
+| [AI helpers](plugins/ai-assists/CHANGELOG.md) (`ai-assists`)                                   | **1.0.0** | **1.1.0** (installable) |
+| [Example plugin](src/plugins/builtin/example/CHANGELOG.md) (`example`, dev builds only)        | **1.0.0** | **1.0.1**               |
+| [FAQ](src/plugins/builtin/faq/CHANGELOG.md) (`faq`)                                            | **1.0.0** | **1.0.1**               |
+| [CSV import & export](src/plugins/builtin/format-csv/CHANGELOG.md) (`format-csv`)              | **1.0.0** | **1.0.1**               |
+| [Calendar export (.ics)](plugins/format-ical/CHANGELOG.md) (`format-ical`)                     | **1.0.0** | **1.1.0** (installable) |
+| [JSON import & export](src/plugins/builtin/format-json/CHANGELOG.md) (`format-json`)           | **1.0.0** | **1.0.1**               |
+| [Backup (.ovaro)](src/plugins/builtin/format-ovaro/CHANGELOG.md) (`format-ovaro`)              | **1.0.0** | **1.0.1**               |
+| [Trello import](plugins/format-trello/CHANGELOG.md) (`format-trello`)                          | **1.0.0** | **1.1.0** (installable) |
+| [Forms](plugins/forms/CHANGELOG.md) (`forms`)                                                  | **1.0.0** | **1.1.0** (installable) |
+| [Goals](plugins/goals/CHANGELOG.md) (`goals`)                                                  | **1.0.0** | **1.1.0** (installable) |
+| [Ovi](src/plugins/builtin/guide/CHANGELOG.md) (`guide`)                                        | **1.0.0** | **1.0.1**               |
+| [Home](src/plugins/builtin/home/CHANGELOG.md) (`home`)                                         | **1.0.0** | **1.0.1**               |
+| [Inbox](src/plugins/builtin/inbox/CHANGELOG.md) (`inbox`)                                      | **1.0.0** | **1.0.1**               |
+| [Languages](src/plugins/builtin/languages/CHANGELOG.md) (`languages`)                          | **1.0.2** | **1.0.3**               |
+| [Messages](src/plugins/builtin/messages/CHANGELOG.md) (`messages`)                             | **1.0.0** | **1.0.1**               |
+| [Pages](plugins/pages/CHANGELOG.md) (`pages`)                                                  | **1.0.0** | **1.1.0** (installable) |
+| [Portfolios](plugins/portfolios/CHANGELOG.md) (`portfolios`)                                   | **1.0.0** | **1.1.0** (installable) |
+| [Remote control](src/plugins/builtin/remote-api/CHANGELOG.md) (`remote-api`, development only) | **1.1.0** | **1.1.1**               |
+| [Reporting](plugins/reporting/CHANGELOG.md) (`reporting`)                                      | **1.0.0** | **1.1.0** (installable) |
+| [Rules](src/plugins/builtin/rules/CHANGELOG.md) (`rules`)                                      | **1.0.0** | **1.0.1**               |
+| [Status updates](src/plugins/builtin/status-updates/CHANGELOG.md) (`status-updates`)           | **1.0.0** | **1.0.1**               |
+| [Tables](plugins/tables/CHANGELOG.md) (`tables`)                                               | **1.0.0** | **1.1.0** (installable) |
+| [Templates](src/plugins/builtin/templates/CHANGELOG.md) (`templates`)                          | **1.0.0** | **1.0.1**               |
+| [Board view](src/plugins/builtin/view-board/CHANGELOG.md) (`view-board`)                       | **1.0.0** | **1.0.1**               |
+| [Calendar view](src/plugins/builtin/view-calendar/CHANGELOG.md) (`view-calendar`)              | **1.0.0** | **1.0.1**               |
+| [Files](src/plugins/builtin/view-files/CHANGELOG.md) (`view-files`)                            | **1.0.0** | **1.0.1**               |
+| [Gantt view](plugins/view-gantt/CHANGELOG.md) (`view-gantt`)                                   | **1.0.0** | **1.1.0** (installable) |
+| [List view](src/plugins/builtin/view-list/CHANGELOG.md) (`view-list`)                          | **1.0.0** | **1.0.1**               |
+| [Project note](src/plugins/builtin/view-note/CHANGELOG.md) (`view-note`)                       | **1.0.0** | **1.0.1**               |
+| [Project overview](src/plugins/builtin/view-overview/CHANGELOG.md) (`view-overview`)           | **1.0.0** | **1.0.1**               |
+| [Timeline view](plugins/view-timeline/CHANGELOG.md) (`view-timeline`)                          | **1.0.0** | **1.1.0** (installable) |
+| [Workflow view](plugins/view-workflow/CHANGELOG.md) (`view-workflow`)                          | **1.0.0** | **1.1.0** (installable) |
+| [Workload](plugins/workload/CHANGELOG.md) (`workload`)                                         | **1.0.0** | **1.1.0** (installable) |
+| [Time tracking](plugins/time-tracking/CHANGELOG.md) (`time-tracking`)                          | **1.0.0** | **1.1.0** (installable) |
+| [Asana sync](plugins/asana-sync/CHANGELOG.md) (`asana-sync`)                                   | **1.0.0** | **1.1.0** (installable) |
+| [Team sync](src/plugins/builtin/team-sync/CHANGELOG.md) (`team-sync`)                          | **1.0.0** | **1.0.1**               |
+| [Repositories and tickets](plugins/issue-sync/CHANGELOG.md) (`issue-sync`)                     | **1.0.0** | **1.1.0** (installable) |
+| [Webhooks](plugins/webhooks/CHANGELOG.md) (`webhooks`)                                         | **1.0.0** | **1.1.0** (installable) |
+
+## [0.2.0] – 2026-12-06
+
+### Changed
+
+- **A lean core.** Ovaro comes with what every team needs from the first day: Home, Inbox, My tasks, projects with
+  List, Board, Calendar, Overview, Files, Note and Messages, status updates, rules, templates, team sync, the AI
+  assistant, Ovi and import and export (backup, JSON, CSV). Everything else is an **installable plugin**: Timeline,
+  Gantt and Workflow views, forms, pages, tables, goals, portfolios, reporting, workload, time tracking, the AI
+  helpers, Asana sync, repositories and tickets, webhooks, the calendar export and the Trello import. Install them
+  under **More › Plugins › Install** – they are listed there – or from the plugin portal. Data of a plugin you used
+  stays in the workspace and shows again once it is installed.
+- **GitHub Pages is the plugin portal** (<https://chris2011.github.io/ovaro/>): the plugins to install, each with
+  its icon, picture, rights and an address to copy. Ovaro itself runs on your computer – desktop app, web build or
+  Docker image of the release. A service worker of the app that ran there before removes itself.
+- Every plugin has an icon – on the Plugins page, in the install dialog and in the portal.
+
+### Added
+
+- **A demo on the web** (<https://chris2011.github.io/ovaro/demo/>): Ovaro with a made-up team, its projects, goals
+  and portfolio, and the plugins that show what it can do. Changes stay in that browser. Left out: the AI
+  assistant and helpers, team sync, the remote API, the connections to Asana, GitHub and webhooks, and installing
+  plugins – they need a server, a model, a key or your trust.
 
 ## [0.1.0] – 2026-12-06
 
