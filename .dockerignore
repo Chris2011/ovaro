@@ -1,0 +1,24 @@
+node_modules
+dist
+dist-*
+.git
+.github
+.claude
+.husky
+coverage
+test-results
+playwright-report
+storybook-static
+server-data
+public/plugins
+portal/public/catalog.json
+portal/public/pictures
+*.log
+# not part of the app: the docs and their pictures, the desktop app, the source image of the logo
+docs
+src-tauri
+*.png
+!public/icons/*.png
+Dockerfile
+compose.yaml
+.dockerignore

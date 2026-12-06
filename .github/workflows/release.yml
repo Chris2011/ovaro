@@ -1,46 +1,45 @@
-# Release of Ovaro – after every push to main whose checks (workflow CI) are green. It releases the version in
-# package.json when there is no tag v<version> yet. Versions are raised in each change with `npm run bump`
-# (CONTRIBUTING.md › Releases) – nothing here ever commits to the repository. A push that raised no version ends after
-# the first job. "Run workflow" starts it by hand, e.g. to finish a release whose run failed.
+# Release of Ovaro – runs by itself on every push to main and releases the version in package.json when there is no
+# release (tag v<version>) for it yet. So a release is: raise the version (`npm run bump`), write its section in
+# CHANGELOG.md, push. No tag by hand – publishing the release creates the tag on the pushed commit. Pushes without a new
+# version end after the first job. "Run workflow" (workflow_dispatch) starts it by hand, e.g. to finish a release
+# whose run failed.
 #
-#   version   reads package.json and CHANGELOG.md and decides: release, or nothing to do
-#   prepare   release notes from the version's changelog section, the web build as a zip in a draft release
-#   desktop   Tauri installers for Windows (MSI, NSIS), macOS (.dmg, universal) and Linux (.deb, .rpm, AppImage),
-#             uploaded into the draft
-#   pages     on GitHub Pages: the web app (an installable PWA) under /<repository>/ and the plugin portal under
-#             /<repository>/portal/ – only when the repository variable DEPLOY_PAGES is "true"
+#   version   reads package.json and decides: release (no tag v<version> yet) or nothing to do
+#   prepare   CHANGELOG.md section, lint, format check, web build, draft release with the web build as a zip
+#   desktop   Tauri installers for Windows (MSI, NSIS), macOS (.dmg, universal) and Linux (.deb, .rpm, AppImage)
+#   docker    images on GHCR: dev target (with the remote API) and static target (nginx)
+#   pages     the web app (an installable PWA) under /<repository>/ and the plugin portal under /<repository>/portal/
+#             on GitHub Pages – only when the repository variable DEPLOY_PAGES is "true"
 #             (Settings › Pages › Source: GitHub Actions)
-#   publish   turns the draft into the real release – that creates the tag on the checked commit
+#   publish   turns the draft into the real release once everything above has worked
 #
 # Actions are pinned to commit SHAs; the comment behind each one names the release.
 
 name: Release
 
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# one release run at a time; a newer push replaces a run that is still building
+# one release run at a time; a newer push to main replaces a run that is still building the same version
 concurrency:
   group: release
   cancel-in-progress: true
 
 env:
   NODE_VERSION: 22
-  # the commit CI checked (a run started by hand takes the newest one)
-  SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
 
 jobs:
   version:
     name: New version?
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     outputs:
       release: ${{ steps.version.outputs.release }}
       version: ${{ steps.version.outputs.version }}
@@ -48,27 +47,21 @@ jobs:
       prerelease: ${{ steps.version.outputs.prerelease }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ env.SHA }}
 
-      - name: Version, changelog and tag
+      - name: Version from package.json, released already?
         id: version
         run: |
           version="$(node -p "require('./package.json').version")"
           tag="v$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          # 1.0.0-rc.1 and the like become a pre-release
-          if [[ "$version" == *-* ]]; then echo "prerelease=true" >> "$GITHUB_OUTPUT"; else echo "prerelease=false" >> "$GITHUB_OUTPUT"; fi
-          heading="$(grep -m1 -F "## [$version]" CHANGELOG.md || true)"
-          if [ -z "$heading" ]; then
-            echo "release=false" >> "$GITHUB_OUTPUT"
-            echo "::error::CHANGELOG.md has no section for $version (npm run bump writes it)."
-            exit 1
-          elif echo "$heading" | grep -iq 'unreleased'; then
-            echo "release=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::$version is still marked Unreleased in CHANGELOG.md – give its section a date to release it."
-          elif git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+          # 0.9.0-rc.1 and the like become a pre-release
+          if [[ "$version" == *-* ]]; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
             echo "release=false" >> "$GITHUB_OUTPUT"
             echo "::notice::$tag is released already – raise the version in package.json for a new release."
           else
@@ -77,7 +70,7 @@ jobs:
           fi
 
   prepare:
-    name: Web build and draft release
+    name: Check, web build and draft release
     needs: version
     if: needs.version.outputs.release == 'true'
     runs-on: ubuntu-latest
@@ -87,8 +80,6 @@ jobs:
       release_id: ${{ steps.release.outputs.id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ env.SHA }}
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -99,16 +90,23 @@ jobs:
         env:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
-          # everything between "## [<version>]" and the next "## " heading, without leading blank lines
-          awk -v version="$VERSION" '
+          # everything between "## [<version>]" and the next "## " heading (or the link list at the end),
+          # without leading blank lines – $(…) drops the trailing ones
+          notes="$(awk -v version="$VERSION" '
             index($0, "## [" version "]") == 1 { found = 1; next }
-            found && /^## / { exit }
+            found && (/^## / || /^\[[^]]+\]: /) { exit }
             found { print }
-          ' CHANGELOG.md | sed -e '/./,$!d' > release-notes.md
+          ' CHANGELOG.md | sed -e '/./,$!d')"
+          if [ -z "$notes" ]; then
+            echo "::error::CHANGELOG.md has no section \"## [$VERSION]\"."
+            exit 1
+          fi
+          printf '%s\n' "$notes" > release-notes.md
           cat release-notes.md
 
-      # CI has checked this commit already: build only
       - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run format:check
       - run: npm run build
 
       - name: Pack the web build
@@ -131,7 +129,7 @@ jobs:
           if [ -z "$release_id" ]; then
             release_id="$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases" \
               -f tag_name="$TAG" \
-              -f target_commitish="$SHA" \
+              -f target_commitish="$GITHUB_SHA" \
               -f name="Ovaro $VERSION" \
               -F body=@release-notes.md \
               -F draft=true \
@@ -139,7 +137,7 @@ jobs:
               --jq .id)"
           else
             gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$release_id" \
-              -f target_commitish="$SHA" \
+              -f target_commitish="$GITHUB_SHA" \
               -F body=@release-notes.md \
               --silent
           fi
@@ -172,8 +170,6 @@ jobs:
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ env.SHA }}
 
       - name: Linux packages for Tauri
         if: runner.os == 'Linux'
@@ -211,6 +207,66 @@ jobs:
           args: ${{ matrix.args }}
           releaseId: ${{ needs.prepare.outputs.release_id }}
 
+  docker:
+    name: Docker images (GHCR)
+    needs: [version, prepare]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # ghcr.io/<owner>/ovaro:0.1.0, :0.1, :latest – dev server with the remote API
+          - target: dev
+            suffix: ''
+            latest: ${{ needs.version.outputs.prerelease == 'false' }}
+            extra_tag: ''
+          # ghcr.io/<owner>/ovaro:0.1.0-static, :0.1-static, :static – production build with nginx
+          - target: static
+            suffix: -static
+            latest: 'false'
+            extra_tag: type=raw,value=static,enable=${{ needs.version.outputs.prerelease == 'false' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ghcr.io/${{ github.repository }}
+          flavor: |
+            latest=${{ matrix.latest }}
+            suffix=${{ matrix.suffix }},onlatest=true
+          # the version comes from package.json – the run belongs to a push to main, not to a tag
+          tags: |
+            type=semver,pattern={{version}},value=${{ needs.version.outputs.tag }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ needs.version.outputs.tag }},enable=${{ needs.version.outputs.prerelease == 'false' }}
+            ${{ matrix.extra_tag }}
+          labels: |
+            org.opencontainers.image.title=Ovaro${{ matrix.suffix }}
+
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: ${{ matrix.target }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.target }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.target }}
+
   pages:
     name: Web app and plugin portal on GitHub Pages
     needs: [version, prepare]
@@ -225,8 +281,6 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ env.SHA }}
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -258,15 +312,15 @@ jobs:
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   publish:
-    name: Publish the release
-    needs: [version, prepare, desktop, pages]
-    # Pages may be skipped (not set up), never failed; every installer must be there
-    if: always() && needs.prepare.result == 'success' && needs.desktop.result == 'success' && needs.pages.result != 'failure' && needs.pages.result != 'cancelled'
+    name: Publish release
+    needs: [version, prepare, desktop, docker, pages]
+    # Pages may be skipped (not set up), never failed; installers and images must be there
+    if: always() && needs.prepare.result == 'success' && needs.desktop.result == 'success' && needs.docker.result == 'success' && needs.pages.result != 'failure' && needs.pages.result != 'cancelled'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - name: Publish the draft
+      - name: Publish draft
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_ID: ${{ needs.prepare.outputs.release_id }}

@@ -391,6 +391,12 @@ Legend: `[ ] open · [~] in progress · [x] done`
 
 ## Log
 
+- 2026-12-06 – **Release like Shap3D.ai's**: `release.yml` runs on every push to main (checks itself, decides by the
+  tag only), adds Docker images on GHCR (`Dockerfile`: `dev` with the remote API, `static` with nginx,
+  `docker/nginx.conf` with CSP; `compose.yaml`), Pages (app + portal) and the desktop installers, then publishes;
+  `plugin-release.yml` runs on pushes touching `plugins/`. `OVARO_REMOTE_TRUST_NETWORK` lets a container's network use
+  the remote API (published only on 127.0.0.1). v0.1.0 was released by the earlier workflow (installers, Pages live);
+  its Docker images come with the next version.
 - 2026-12-06 – **0.1.0 released**: public repository Chris2011/ovaro, GitHub Pages from Actions (`DEPLOY_PAGES`), 0.1.0
   dated in CHANGELOG.md (as `npm run bump` would after the release). The plugin packages stay unreleased for now.
 - 2026-12-05 – **Webhooks** (P12): built-in plugin `webhooks` (package developer): POST JSON on chosen domain events

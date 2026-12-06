@@ -177,6 +177,7 @@ function refused(req: IncomingMessage, res: ServerResponse): boolean {
       authorization: req.headers.authorization,
     },
     process.env.OVARO_REMOTE_TOKEN,
+    process.env.OVARO_REMOTE_TRUST_NETWORK === '1',
   );
   if (!verdict.ok) {
     send(res, verdict.status, { error: { code: 'remote.refused', message: verdict.reason } });

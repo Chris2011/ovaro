@@ -1,0 +1,27 @@
+# docker compose up                  → Ovaro with the remote API on http://localhost:5173 (REST /api, Swagger UI /api/docs, MCP /mcp)
+# OVARO_PORT=5174 docker compose up  → another port on this computer (e.g. while `npm run dev` runs)
+# docker compose --profile static up static   → the production build on http://localhost:8080 (no remote API)
+services:
+  ovaro:
+    build:
+      context: .
+      target: dev
+    image: ovaro:dev
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    ports:
+      # only on this computer – the remote API can change the workspace
+      - '127.0.0.1:${OVARO_PORT:-5173}:5173'
+    extra_hosts:
+      # lets the AI assistant's proxy reach Ollama / LM Studio on this computer as http://host.docker.internal:11434
+      - 'host.docker.internal:host-gateway'
+
+  static:
+    profiles: [static]
+    build:
+      context: .
+      target: static
+    image: ovaro:static
+    security_opt: ['no-new-privileges:true']
+    ports:
+      - '127.0.0.1:${OVARO_STATIC_PORT:-8080}:80'

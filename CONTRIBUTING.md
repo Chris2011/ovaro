@@ -207,6 +207,15 @@ fills in the address; installing stays the user's click). `scripts/plugin-catalo
 the READMEs. `npm run portal` serves it on port 5296 (add `?app=http://localhost:5173/` to point its links at your
 dev server); the release workflow puts it on GitHub Pages under `/<repository>/portal/`, beside the app.
 
+## Docker
+
+`Dockerfile` has two targets: `dev` (default – the dev server with the remote API) and `static` (the production build
+behind nginx, `docker/nginx.conf` with its security headers). `docker compose up` starts the first on
+<http://localhost:5173>, published only on this computer: inside the container connections come from the container
+network, so `OVARO_REMOTE_TRUST_NETWORK=1` lets them use the remote API (`src/shared/requestGuard.ts`) – publish the
+port elsewhere only with `OVARO_REMOTE_TOKEN`. `docker compose --profile static up static` serves the build on
+<http://localhost:8080>. Releases push both images to GHCR.
+
 ## Desktop app
 
 `npm run desktop` opens Ovaro in a Tauri window (dev server inside), `npm run desktop:build` makes the installers in
@@ -266,8 +275,11 @@ npm run bump -- app=patch                      # a change outside the plugins
 
 - **CI** – on every push and pull request: lint, format, types, unit tests, wiki, the app's and the portal's build,
   and the browser tests (their report is kept a week when they fail).
-- **Release** – after a green CI run on `main`: when `package.json` has a version without a tag `v<version>` and its
-  `CHANGELOG.md` section has a date (not "Unreleased"), it makes a draft release with the web build as a zip, adds
-  the desktop installers (Windows, macOS universal, Linux), puts the app and the plugin portal on GitHub Pages (only
-  with the repository variable `DEPLOY_PAGES` = `true`, Settings › Pages › Source: GitHub Actions) and then publishes
-  the release, which creates the tag. Nothing in it commits to the repository.
+- **Release** – on every push to `main` (like Shap3D.ai's): when `package.json` has a version without a tag
+  `v<version>`, it checks (lint, format, build), makes a draft release with the version's `CHANGELOG.md` section and
+  the web build as a zip, adds the desktop installers (Windows, macOS universal, Linux), pushes the Docker images to
+  GHCR (`ghcr.io/<owner>/ovaro` – `dev` with the remote API, `-static` with nginx), puts the app and the plugin portal
+  on GitHub Pages (only with the repository variable `DEPLOY_PAGES` = `true`, Settings › Pages › Source: GitHub
+  Actions) and then publishes the release, which creates the tag. Nothing in it commits to the repository.
+- **Plugin release** – on every push to `main` that touches `plugins/`: every package whose version has a dated
+  `CHANGELOG.md` section and no tag `<id>-v<version>` yet is checked, built and released on its own as a zip.

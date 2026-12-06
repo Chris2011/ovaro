@@ -1,5 +1,5 @@
-# Releases of the installable plugin packages in plugins/ – each on its own, apart from the app. Runs after every
-# push to main whose checks (workflow CI) are green, and by hand. It releases every package whose version is ready:
+# Releases of the installable plugin packages in plugins/ – each on its own, apart from the app. Runs on every push to
+# main that touches a plugin (or by hand) and releases every package whose version is ready:
 #
 #   - the version in plugins/<folder>/package.json has a section "## [<version>] – <date>" in the package's
 #     CHANGELOG.md (with a date, not "Unreleased"), and
@@ -15,10 +15,13 @@
 name: Plugin release
 
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
+  push:
+    branches:
+      - main
+    paths:
+      - 'plugins/**'
+      - 'scripts/build-plugins.mjs'
+      - '.github/workflows/plugin-release.yml'
   workflow_dispatch:
 
 permissions:
@@ -30,20 +33,16 @@ concurrency:
 
 env:
   NODE_VERSION: 22
-  SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
 
 jobs:
   plan:
     name: Plugins to release
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     outputs:
       plugins: ${{ steps.plan.outputs.plugins }}
       any: ${{ steps.plan.outputs.any }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ env.SHA }}
 
       - name: Versions, changelogs and tags
         id: plan
@@ -86,16 +85,21 @@ jobs:
         plugin: ${{ fromJSON(needs.plan.outputs.plugins) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ env.SHA }}
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
 
-      # CI has checked this commit already (types, lint, the app's build with every package): build only
+      # the packages build against the app's sources and types, with the root's oxlint and oxfmt
       - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npx oxlint "plugins/$FOLDER"
+        env:
+          FOLDER: ${{ matrix.plugin.folder }}
+      - run: npx oxfmt --check "plugins/$FOLDER"
+        env:
+          FOLDER: ${{ matrix.plugin.folder }}
       - run: node scripts/build-plugins.mjs "$FOLDER"
         env:
           FOLDER: ${{ matrix.plugin.folder }}
@@ -130,7 +134,7 @@ jobs:
         run: |
           title="$(node -p "require('./plugins/$FOLDER/package.json').ovaro.name") $VERSION"
           gh release create "$TAG" "$RUNNER_TEMP/$FILE" "$RUNNER_TEMP/$FILE.sha256" \
-            --target "$SHA" \
+            --target "$GITHUB_SHA" \
             --title "$title" \
             --notes-file "$RUNNER_TEMP/notes.md" \
             --latest=false

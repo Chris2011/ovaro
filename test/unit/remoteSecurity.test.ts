@@ -32,4 +32,12 @@ describe('remote API security', () => {
       ok: false,
     });
   });
+
+  it('in a container (trusted network) a request from the container network passes – still only for this computer', () => {
+    const fromDocker = { host: 'localhost:5173', remoteAddress: '172.17.0.1' };
+    expect(checkRequest(fromDocker)).toMatchObject({ ok: false, status: 401 });
+    expect(checkRequest(fromDocker, undefined, true)).toEqual({ ok: true });
+    expect(checkRequest({ ...fromDocker, host: 'evil.example:5173' }, undefined, true)).toMatchObject({ ok: false, status: 403 });
+    expect(checkRequest({ ...fromDocker, origin: 'https://evil.example' }, undefined, true)).toMatchObject({ ok: false });
+  });
 });

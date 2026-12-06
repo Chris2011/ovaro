@@ -74,7 +74,8 @@ npm install
 npm run dev
 ```
 
-Then open <http://localhost:5173>. Installing it as an app, the desktop app and more:
+Then open <http://localhost:5173> – or `docker compose up --build`. Installing it as an app, the desktop app, Docker
+and more:
 [Getting started](docs/wiki/getting-started.md).
 
 ## Documentation

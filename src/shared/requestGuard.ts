@@ -23,10 +23,14 @@ const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 /** "localhost:5173" → "localhost", "[::1]:5173" → "[::1]". */
 const hostname = (host: string) => (host.startsWith('[') ? host.slice(0, host.indexOf(']') + 1) : host.split(':')[0]!).toLowerCase();
 
-export function checkRequest(request: RemoteRequest, token?: string): Verdict {
+/**
+ * `trustNetwork` (OVARO_REMOTE_TRUST_NETWORK=1) is for a container: its connections come from the container network,
+ * not from 127.0.0.1 – safe only while its port is published on the host's 127.0.0.1 (compose.yaml does so).
+ */
+export function checkRequest(request: RemoteRequest, token?: string, trustNetwork = false): Verdict {
   const withToken = !!token && request.authorization === `Bearer ${token}`;
   if (!withToken) {
-    if (!LOOPBACK.has(request.remoteAddress ?? '')) {
+    if (!trustNetwork && !LOOPBACK.has(request.remoteAddress ?? '')) {
       return { ok: false, status: 401, reason: 'Requests from another computer need the token (OVARO_REMOTE_TOKEN).' };
     }
     if (!request.host || !LOCAL_NAMES.has(hostname(request.host))) {

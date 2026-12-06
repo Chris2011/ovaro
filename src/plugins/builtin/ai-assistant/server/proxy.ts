@@ -30,6 +30,7 @@ export function aiProxy(): Plugin {
               authorization: req.headers.authorization,
             },
             process.env.OVARO_REMOTE_TOKEN,
+            process.env.OVARO_REMOTE_TRUST_NETWORK === '1',
           );
           // a page opened directly (no fetch from the app) may not use it either
           if (!/^https?:\/\//i.test(target) || !verdict.ok || req.headers['sec-fetch-site'] === 'none') {

@@ -16,6 +16,25 @@ npm run dev
 
 Then open <http://localhost:5173>. `npm run build` makes the production build in `dist/`, `npm run preview` serves it.
 
+## With Docker
+
+No Node.js needed – Docker (or Rancher/Podman Desktop) is enough:
+
+```bash
+docker compose up --build
+```
+
+Then open <http://localhost:5173> – with the remote control for AI agents
+([Remote control](remote-api.md)). Or take a released image:
+
+| Command                                                               | What you get                                                 |
+| --------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `docker run --rm -p 127.0.0.1:5173:5173 ghcr.io/chris2011/ovaro`      | the app with the remote control on <http://localhost:5173>   |
+| `docker run --rm -p 127.0.0.1:8080:80 ghcr.io/chris2011/ovaro:static` | the production build behind nginx on <http://localhost:8080> |
+| `OVARO_PORT=5174 docker compose up`                                   | another port, e.g. while `npm run dev` already uses 5173     |
+
+An AI model on this computer is reached from the container as `http://host.docker.internal:11434` (Ollama).
+
 ## As an app
 
 In Chrome or Edge choose **Install Ovaro** (in the address bar), on an iPad or iPhone **Add to Home Screen**: Ovaro gets
