@@ -3,60 +3,37 @@
 ## Try it
 
 The **[demo](https://chris2011.github.io/ovaro/demo/)** shows Ovaro with a made-up team, right in your browser – no
-install. Changes stay in that browser. It leaves out what needs a server, a model or a key (the AI, team sync, the
-connectors) and installing plugins.
+install, no account. It runs without a server: changes are gone after a reload. It leaves out what needs a server, a
+model or a key (sign-in, the AI, the connectors) and installing plugins.
 
-## Install it
+## Run it
 
-The [latest release](https://github.com/Chris2011/ovaro/releases/latest) has the desktop app for Windows, macOS and
-Linux, the web build (`ovaro_<version>_web.zip`, for any web server) and the Docker images. Ovaro starts with an empty
-workspace; **Create** (top left) makes your first project.
-
-## Run it on your computer
-
-You need [Node.js](https://nodejs.org/) (version 20.19 or newer):
+Ovaro runs on a server you run yourself, with a PostgreSQL database. Docker is enough:
 
 ```bash
-npm install
-npm run dev
+git clone https://github.com/Chris2011/ovaro.git
+cd ovaro
+cp .env.example .env       # set OVARO_PUBLIC_URL, POSTGRES_PASSWORD, OVARO_SECRET and a sign-in
+docker compose up -d --build
 ```
 
-Then open <http://localhost:5173>. `npm run build` makes the production build in `dist/`, `npm run preview` serves it.
+Then open <http://localhost:8787>. On a server, Coolify deploys the same `compose.yaml`; the released image is
+`ghcr.io/chris2011/ovaro`. Every setting, the Google sign-in step by step and backups:
+[Server and accounts](server.md). To work on Ovaro itself: [CONTRIBUTING](../../CONTRIBUTING.md#setup).
 
-## With Docker
+## Sign in
 
-No Node.js needed – Docker (or Rancher/Podman Desktop) is enough:
+Ovaro opens with its sign-in page: **Sign in with Google**, or the sign-in of your company when the server has one.
+Ovaro keeps no passwords. Who may sign in is up to whoever runs the server: the addresses it allows, and everyone
+invited to a workspace. Your first workspace is empty; **Create** (top left) makes your first project.
 
-```bash
-docker compose up --build
-```
-
-Then open <http://localhost:5173> – with the remote control for AI agents
-([Remote control](remote-api.md)). Or take a released image:
-
-| Command                                                               | What you get                                                 |
-| --------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `docker run --rm -p 127.0.0.1:5173:5173 ghcr.io/chris2011/ovaro`      | the app with the remote control on <http://localhost:5173>   |
-| `docker run --rm -p 127.0.0.1:8080:80 ghcr.io/chris2011/ovaro:static` | the production build behind nginx on <http://localhost:8080> |
-| `OVARO_PORT=5174 docker compose up`                                   | another port, e.g. while `npm run dev` already uses 5173     |
-
-An AI model on this computer is reached from the container as `http://host.docker.internal:11434` (Ollama).
+**Sign out** is in the profile menu (top right).
 
 ## As an app
 
 In Chrome or Edge choose **Install Ovaro** (in the address bar), on an iPad or iPhone **Add to Home Screen**: Ovaro gets
-its own icon and window and keeps working without a network. A new version asks before it loads.
-
-## Desktop app
-
-Installers for Windows (MSI, NSIS), macOS (universal .dmg) and Linux (.deb, .rpm, AppImage) come with every
-[release](https://github.com/Chris2011/ovaro/releases). To build one yourself (needs [Rust](https://rustup.rs/) and
-the [Tauri prerequisites](https://tauri.app/start/prerequisites/)):
-
-```bash
-npm run desktop          # a window with the dev server
-npm run desktop:build    # the installers of your system in src-tauri/target/release/bundle/
-```
+its own icon and window. A new version asks before it loads. The desktop app is paused since 0.4.0 – it comes back
+once it can open an Ovaro server.
 
 ## Simple and pro mode
 
@@ -67,15 +44,19 @@ npm run desktop:build    # the installers of your system in src-tauri/target/rel
 
 ## Your data
 
-Everything stays in this browser on your device: workspaces, settings and plugin data (IndexedDB). Ovaro needs no
-account and sends nothing to a server. Several workspaces live side by side; the people of a workspace are local
-profiles until you turn on [team sync](team-sync.md).
+Your workspaces, settings and plugin data live on your Ovaro server, in its database – nothing stays in the browser.
+So you see the same work on every device, and so does everyone you invite
+([Server and accounts](server.md#inviting-people)). Changes go to the server at once; the top bar shows
+**Saving …**, or **Offline** while the server cannot be reached. Changes made then wait in the open window and go out
+when it is back.
 
-Only what you turn on goes online:
+Besides your server, only what you turn on goes online:
 
 - the [AI assistant](ai.md) talks to the model server you choose, and its model search asks a public model list,
-- [team sync](team-sync.md) talks to your own sync server,
-- [connectors](connectors.md) talk to the services you connect (tokens stay in this browser),
+- [connectors](connectors.md) talk to the services you connect,
 - [installed plugins](plugins.md) load from the address you give.
 
-Make a backup now and then: **More › Import & export › Export everything** ([Import and export](import-export.md)).
+Backups are database backups ([Server and accounts](server.md#backups)). A single workspace can also be saved as a
+file: **More › Import & export › Export everything** ([Import and export](import-export.md)). Workspaces an older
+Ovaro kept in this browser can be uploaded to the server once
+([Import and export](import-export.md#data-from-before-040)).

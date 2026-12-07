@@ -1,11 +1,11 @@
 import type { App, Ref } from 'vue';
+import type { Backend } from '@/backend/backend';
 import type { Router } from 'vue-router';
 import type { History } from '@/commands/history';
 import type { CommandRegistry } from '@/commands/registry';
 import type { PluginContext } from '@/plugin-host/context';
 import type { PluginHost } from '@/plugin-host/host';
 import type { Result } from '@/shared/errors';
-import type { OvaroDb } from '@/shared/storage/db';
 import type { TourRunner } from '@/tours/tours';
 import type { WorkspaceSession } from '@/workspace/startWorkspace';
 import type { Workspace } from '@/workspace/types';
@@ -21,7 +21,8 @@ export interface Services {
   history: History<Workspace>;
   session: WorkspaceSession;
   plugins: PluginHost<PluginContext>;
-  db: OvaroDb;
+  /** Where the data lives (ADR-010). */
+  backend: Backend;
   /** Command bar visibility, and the text it opens with (e.g. ">" for commands only). */
   paletteOpen: Ref<boolean>;
   paletteQuery: Ref<string>;

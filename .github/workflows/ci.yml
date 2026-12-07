@@ -2,10 +2,10 @@
 # (CONTRIBUTING.md). The pre-commit hook only looks at staged files; this catches everything else (older files,
 # commits made with --no-verify).
 #
-#   checks   lint, format, types, unit tests (with the real sync server), wiki, the app's build and the plugin
-#            portal's build – quick, a few minutes
-#   browser  the Playwright tests in Google Chrome (installed on the runner) against the test servers; on a failure
-#            the report with traces is kept for a week
+#   checks   lint, format, types, unit tests (with the real Ovaro server and PostgreSQL), wiki, the app's build and
+#            the plugin portal's build – quick, a few minutes
+#   browser  the Playwright tests in Google Chrome (installed on the runner) against the Ovaro server with PostgreSQL;
+#            on a failure the report with traces is kept for a week
 #
 # Actions are pinned to commit SHAs; the comment behind each one names the release.
 
@@ -30,6 +30,19 @@ jobs:
   checks:
     name: Lint, format, types, unit tests, wiki and builds
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: ovaro
+          POSTGRES_PASSWORD: ovaro
+          POSTGRES_DB: ovaro_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ovaro -d ovaro_test" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      OVARO_TEST_DATABASE_URL: postgres://ovaro:ovaro@localhost:5432/ovaro_test
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -51,6 +64,19 @@ jobs:
     name: Browser tests (Playwright, Chrome)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: ovaro
+          POSTGRES_PASSWORD: ovaro
+          POSTGRES_DB: ovaro_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ovaro -d ovaro_test" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      OVARO_TEST_DATABASE_URL: postgres://ovaro:ovaro@localhost:5432/ovaro_test
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

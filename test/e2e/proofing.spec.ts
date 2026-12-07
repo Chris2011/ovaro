@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 /** A 2×2 PNG, enough for an image attachment. */
 const PNG = Buffer.from(

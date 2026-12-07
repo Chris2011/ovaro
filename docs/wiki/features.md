@@ -14,6 +14,10 @@ from the [plugin portal](https://chris2011.github.io/ovaro/). Everything else co
   subtasks, dependencies, tags, custom fields, a Markdown description with @mentions, attachments, likes, followers
   and an activity feed with comments. A task can live in several projects at once; approvals and milestones are
   tasks too.
+- **Task numbers and links** – every task has a number in its workspace (`#123`), given by the server and never
+  reused. In a description or comment, `#` plus a number or a few words offers matching tasks and inserts a link to
+  the one you pick; `@` stays for people. The task pane shows the number and a **Mentioned in** list of the tasks
+  that link to it. The command bar finds a task by its number (`#123`).
 - **[Inbox](../../src/plugins/builtin/inbox/README.md)** – notifications about assignments, comments, @mentions,
   approvals, status updates, messages and due dates.
 - **[Portfolios](../../plugins/goals/README.md#portfolios)** (plugin, with goals) – projects (and portfolios) side by side with
@@ -74,6 +78,10 @@ from the [plugin portal](https://chris2011.github.io/ovaro/). Everything else co
 
 ## People and more
 
+- **Accounts and working together** – sign in with Google or your company's sign-in; your work is on your Ovaro
+  server and opens on every device. **People › Invite** adds someone by e-mail address: once they sign in, they see
+  the workspace. Changes show up live for everyone. Roles: admin (everything), member (works and invites, but changes
+  no roles or addresses) and guest (reads only). [Server and accounts](server.md)
 - **Teams and profiles** – everyone in the workspace with their tasks and projects.
 - **[Plugins](plugins.md)** – almost everything in Ovaro is a plugin you can switch on and off.
 - **Help** – a short tour the first time you open a page, how-to guides, a searchable

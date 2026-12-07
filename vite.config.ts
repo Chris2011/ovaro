@@ -8,9 +8,16 @@ import { aiProxy } from './src/plugins/builtin/ai-assistant/server/proxy';
 /** Where the app is served from: `/` by default, a sub path for the demo on GitHub Pages (pages.yml sets BASE_PATH). */
 const BASE = process.env.BASE_PATH ?? '/';
 
+/** The Ovaro server (`npm run server`) behind the dev server and `vite preview`: its API, sign-in and webhooks. */
+const SERVER = process.env.OVARO_SERVER_URL ?? 'http://localhost:8787';
+const proxy = Object.fromEntries(['/api', '/auth', '/hooks'].map((path) => [path, { target: SERVER, changeOrigin: false }]));
+
 export default defineConfig(() => ({
   base: BASE,
   plugins: [vue(), tailwindcss(), remoteBridge(), aiProxy()],
+  // 5290: the address of .env.example's OVARO_PUBLIC_URL (the sign-in returns there)
+  server: { port: 5290, proxy },
+  preview: { proxy },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

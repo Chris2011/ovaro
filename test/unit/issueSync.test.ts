@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Workspace } from '@/plugin-api';
 import { applyIncoming, commentWork, emptyLinks, merge, planSync, resolve, type Links } from '../../plugins/issue-sync/src/engine';
 import { createHookListener, hookUrl, newHookKey } from '../../plugins/issue-sync/src/hooks';
-import { providerFor, relayFromInvite } from '../../plugins/issue-sync/src/providers';
+import { providerFor } from '../../plugins/issue-sync/src/providers';
 import type { Connection, Fetch, Issue } from '../../plugins/issue-sync/src/types';
 import { createWorkspace } from '@/workspace/schema';
 
@@ -303,23 +303,20 @@ describe('issue sync: providers', () => {
     expect(put.fields).not.toHaveProperty('assignee');
   });
 
-  it('with a relay, every call goes to the sync server, which gets the real call to make', async () => {
-    const relay = relayFromInvite(btoa(JSON.stringify({ u: 'https://sync.example/', w: 'ws', t: 'member' })))!;
-    expect(relay).toEqual({ url: 'https://sync.example', token: 'member' });
-    expect(relayFromInvite('not a code')).toBeUndefined();
-    const { fetcher, sent } = fake({ 'POST /relay': { issues: [] } });
-    const jira = providerFor({ ...conn('jira', 'https://acme.atlassian.net', 'me@acme.test'), relay }, fetcher);
+  it('with the relay, every call goes to the Ovaro server, which gets the real call to make', async () => {
+    const { fetcher, sent } = fake({ 'POST /api/relay': { issues: [] } });
+    const jira = providerFor({ ...conn('jira', 'https://acme.atlassian.net', 'me@acme.test'), relay: true }, fetcher);
     expect(await jira.issues({ id: 'AB', name: 'AB', url: '' })).toEqual([]);
-    expect(sent[0]!.auth).toBe('Bearer member');
+    expect(sent[0]!.key).toBe('POST /api/relay');
     const call = sent[0]!.body as { url: string; method: string; headers: Record<string, string> };
     expect(call.url.startsWith('https://acme.atlassian.net/rest/api/2/search/jql')).toBe(true);
     expect([call.method, call.headers.Authorization]).toEqual(['GET', `Basic ${btoa('me@acme.test:tok')}`]);
   });
 
   it('a relay that refuses says why instead of "offline"', async () => {
-    const fetcher: Fetch = async () => new Response('{}', { status: 401, headers: { 'X-Ovaro-Relay-Error': 'token' } });
-    const jira = providerFor({ ...conn('jira', 'https://acme.atlassian.net', 'me'), relay: { url: 'https://s', token: 'x' } }, fetcher);
-    await expect(jira.repos()).rejects.toMatchObject({ code: 'issue-sync.relayToken' });
+    const fetcher: Fetch = async () => new Response('{}', { status: 403, headers: { 'X-Ovaro-Relay-Error': 'host' } });
+    const jira = providerFor({ ...conn('jira', 'https://acme.atlassian.net', 'me'), relay: true }, fetcher);
+    await expect(jira.repos()).rejects.toMatchObject({ code: 'issue-sync.relayHost' });
   });
 });
 
@@ -343,14 +340,14 @@ describe('instant updates', () => {
     const hooks = createHookListener((id) => synced.push(id), FakeSource as unknown as typeof EventSource, 2000);
     const key = newHookKey();
     expect(key).toMatch(/^[0-9a-f]{64}$/);
-    const hook = { url: 'https://sync.test', token: 't&1', key };
-    expect(hookUrl(hook)).toBe(`https://sync.test/hooks/${key}`);
+    const hook = { url: 'https://ovaro.test', key };
+    expect(hookUrl(hook)).toBe(`https://ovaro.test/hooks/${key}`);
     const links: Links = emptyLinks();
     const repo = { id: 'r', name: 'r', url: '' };
     links.projects = { p1: { connectionId: 'c', repo, live: true, hook }, p2: { connectionId: 'c', repo, live: false, hook } };
     hooks.update(links);
-    // only the live project listens, with its token in the address
-    expect(opened.map((s) => s.url)).toEqual([`https://sync.test/hooks/${key}/events?token=t%261`]);
+    // only the live project listens, on the Ovaro server's stream (its session cookie decides)
+    expect(opened.map((s) => s.url)).toEqual([`https://ovaro.test/api/hooks/${key}/events`]);
     opened[0]!.onmessage!();
     opened[0]!.onmessage!();
     vi.advanceTimersByTime(2000);

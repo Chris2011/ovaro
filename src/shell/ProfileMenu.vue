@@ -5,7 +5,7 @@ import { useServices } from '@/app/services';
 import { OvAvatar, OvButton, OvIcon, OvInput, OvPopover } from '@/shared/ui';
 import { useWorkspaceStore } from '@/workspace/workspaceStore';
 
-/** The avatar at the bottom of the rail: profile, workspace switcher, new (empty) workspace, settings. */
+/** The avatar at the bottom of the rail: profile, workspace switcher, new (empty) workspace, settings, sign out. */
 const { t } = useI18n();
 const { run, session } = useServices();
 const store = useWorkspaceStore();
@@ -101,6 +101,14 @@ async function create() {
         @click="open = false"
       >
         <OvIcon name="settings" />{{ t('nav.settings') }}
+      </OvButton>
+      <OvButton
+        variant="bare"
+        class="flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-left hover:bg-base-200"
+        data-testid="sign-out"
+        @click="run('account.signOut')"
+      >
+        <OvIcon name="logout" />{{ t('sync.signOut') }}
       </OvButton>
     </div>
   </OvPopover>

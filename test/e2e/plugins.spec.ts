@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { installPlugins } from './installPlugins';
 
 /**
@@ -30,7 +30,6 @@ const PAGES = [
   '/settings',
   '/faq',
   '/asana-sync',
-  '/team-sync',
   '/issue-sync',
   '/ai-assistant',
 ];
@@ -58,7 +57,7 @@ test('every page opens without errors', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('a repository becomes a project; its webhook signal on the sync server syncs it at once', async ({ page }) => {
+test('a repository becomes a project; its webhook signal on the Ovaro server syncs it at once', async ({ page }) => {
   const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' };
   let issueCalls = 0;
   await page.route('https://api.github.com/**', (route) => {
@@ -74,10 +73,6 @@ test('a repository becomes a project; its webhook signal on the sync server sync
         : [];
     return route.fulfill({ json, headers: cors });
   });
-  // the sync server: every connection to the webhook stream gets one signal
-  await page.route('https://sync.test/hooks/**', (route) =>
-    route.fulfill({ body: ': connected\n\ndata: {}\n\n', headers: { ...cors, 'Content-Type': 'text/event-stream' } }),
-  );
   await installPlugins(page, ['issue-sync']);
   await page.goto('/issue-sync');
   await page.getByLabel('Token', { exact: true }).fill('test-token');
@@ -89,12 +84,14 @@ test('a repository becomes a project; its webhook signal on the sync server sync
   // in the app, not a reload: the workspace is saved a moment later
   await page.getByRole('link', { name: 'Repos and tickets' }).click();
   await page.getByRole('button', { name: 'Instant updates' }).click();
-  await page
-    .getByLabel('Team invite code')
-    .fill(Buffer.from(JSON.stringify({ u: 'https://sync.test', w: 'w', t: 'tok' })).toString('base64'));
   await page.getByRole('button', { name: 'Turn on' }).click();
-  await expect(page.getByTestId('issue-sync-hook-url')).toHaveValue(/^https:\/\/sync\.test\/hooks\/[0-9a-f]{64}$/);
+  const hookUrl = page.getByTestId('issue-sync-hook-url');
+  await expect(hookUrl).toHaveValue(/^http:\/\/localhost:\d+\/hooks\/[0-9a-f]{64}$/);
+  // the service calls the webhook on the Ovaro server; the server tells this browser, which syncs
+  // the browser listens a moment after the hook is on; one signal, then the sync follows (2 s later)
+  await page.waitForTimeout(1000);
   const before = issueCalls;
+  expect((await page.request.post(await hookUrl.inputValue(), { data: {} })).status()).toBe(202);
   await expect.poll(() => issueCalls, { timeout: 10_000 }).toBeGreaterThan(before);
 });
 

@@ -1,4 +1,4 @@
-import type { OvaroDb } from '@/shared/storage/db';
+import type { Backend } from '@/backend/backend';
 
 export interface PluginStorage {
   get<T>(key: string, fallback: T): Promise<T>;
@@ -7,22 +7,26 @@ export interface PluginStorage {
   keys(): Promise<string[]>;
 }
 
-/** Each plugin gets its own key space in the `pluginData` table. */
-export function createPluginStorage(db: OvaroDb, pluginId: string): PluginStorage {
+/** Each plugin gets its own key space on the server, per account (ADR-010); read once, then kept here. */
+export function createPluginStorage(backend: Backend, pluginId: string): PluginStorage {
+  let values: Promise<Record<string, unknown>> | undefined;
+  const all = () => (values ??= backend.pluginData.all(pluginId));
   return {
     async get<T>(key: string, fallback: T): Promise<T> {
-      const row = await db.pluginData.get([pluginId, key]);
-      return row === undefined ? fallback : (row.value as T);
+      const v = (await all())[key];
+      return v === undefined ? fallback : (v as T);
     },
     async set(key, value) {
-      await db.pluginData.put({ pluginId, key, value });
+      const plain = JSON.parse(JSON.stringify(value ?? null)) as unknown;
+      (await all())[key] = plain;
+      await backend.pluginData.set(pluginId, key, plain);
     },
     async delete(key) {
-      await db.pluginData.delete([pluginId, key]);
+      delete (await all())[key];
+      await backend.pluginData.delete(pluginId, key);
     },
     async keys() {
-      const rows = await db.pluginData.where('pluginId').equals(pluginId).toArray();
-      return rows.map((r) => r.key);
+      return Object.keys(await all());
     },
   };
 }

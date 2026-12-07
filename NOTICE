@@ -25,7 +25,10 @@ Third-party content bundled with this product (under its own license):
 
 Third-party libraries used at runtime (installed via npm, not copied into
 this repository): Vue, Vue Router, vue-i18n, Pinia, VueUse (@vueuse/core) –
-all MIT licensed; Dexie – Apache License 2.0; lucide-vue-next – ISC License.
+all MIT licensed; Dexie – Apache License 2.0 (reads the browser database of
+Ovaro before 0.4.0, for the upload to the server); lucide-vue-next – ISC
+License. The Ovaro server (server/) uses node-postgres (pg) and jose – both
+MIT licensed.
 Styles are generated at build time with Tailwind CSS and daisyUI – both MIT
 licensed; the generated CSS is part of the build.
 

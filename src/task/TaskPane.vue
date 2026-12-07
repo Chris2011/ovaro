@@ -7,6 +7,7 @@ import { byOrder } from '@/shared/contributions';
 import { OvAvatar, OvButton, OvCheck, OvIcon, OvIconButton, OvInlineText, OvMarkdown, OvPopover } from '@/shared/ui';
 import { taskSections } from '@/shell/slots';
 import { ancestors, taskProjects } from '@/workspace/queries';
+import { taskNumber } from '@/workspace/taskRefs';
 import type { Task } from '@/workspace/types';
 import { useWorkspaceStore } from '@/workspace/workspaceStore';
 import ActivityFeed from './ActivityFeed.vue';
@@ -17,6 +18,7 @@ import MentionTextarea from './MentionTextarea.vue';
 import SubtaskList from './SubtaskList.vue';
 import TagPicker from './TagPicker.vue';
 import TaskDependencies from './TaskDependencies.vue';
+import TaskMentions from './TaskMentions.vue';
 import TaskProjects from './TaskProjects.vue';
 import { paneFullscreen } from './taskPaneCommands';
 
@@ -253,6 +255,9 @@ useEventListener(window, 'ovaro:focus-field', (e: Event) => {
           :label="t('task.markComplete')"
           @update:model-value="run('task.complete', { id: task.id })"
         />
+        <span v-if="task.number" class="mt-2.5 shrink-0 font-mono text-sm opacity-50" data-testid="pane-number">{{
+          taskNumber(task)
+        }}</span>
         <OvInlineText
           class="flex-1"
           size="xl"
@@ -317,6 +322,7 @@ useEventListener(window, 'ovaro:focus-field', (e: Event) => {
 
       <component :is="s.component" v-for="s in sections" :key="s.id" v-bind="s.props" :task="task" class="mt-5" />
 
+      <TaskMentions :task="task" class="mt-5" />
       <SubtaskList :task="task" class="mt-5" />
       <ActivityFeed :target="{ type: 'task', id: task.id }" class="mt-6" />
     </div>

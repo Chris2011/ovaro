@@ -12,12 +12,8 @@ export interface Connection {
   user: string;
   token: string;
   /** Calls go through the team's sync server (Jira Cloud refuses web pages): its address and a member token. */
-  relay?: Relay;
-}
-
-export interface Relay {
-  url: string;
-  token: string;
+  /** Calls go through the Ovaro server (`/api/relay`) – Jira Cloud refuses calls from web pages. */
+  relay?: boolean;
 }
 
 /** A repository (GitHub, GitLab, Bitbucket) or a Jira project: what becomes one Ovaro project. */

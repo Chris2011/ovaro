@@ -330,6 +330,11 @@
     },
     "team": {
       "emptyName": "Please enter a team name."
+    },
+    "server": {
+      "offline": "The Ovaro server cannot be reached.",
+      "signedOut": "You are signed out. Please sign in again.",
+      "failed": "The server did not accept this: {detail}"
     }
   },
   "plugins": {
@@ -399,7 +404,7 @@
     "installed": "Plugin “{name}” installed.",
     "permission": {
       "network": "Talk to other websites",
-      "storage": "Keep its own data in this browser",
+      "storage": "Keep its own data with your account",
       "clipboard": "Read and write the clipboard",
       "audio-input": "Use the microphone",
       "midi": "Use MIDI devices"
@@ -646,7 +651,8 @@
     "parents": "Parent tasks",
     "empty": "empty",
     "clear": "Clear",
-    "nobodyFound": "Nobody found."
+    "nobodyFound": "Nobody found.",
+    "mentionedIn": "Mentioned in"
   },
   "approval": {
     "approve": "Approve",
@@ -736,7 +742,7 @@
     "removeMember": "Remove {name}",
     "copyLink": "Copy link",
     "linkCopied": "Link copied.",
-    "shareNote": "Ovaro keeps your data in this browser: teammates are profiles here until the sync server comes. A backup or the Asana sync takes the project to others.",
+    "shareNote": "Everyone you invite with their e-mail address (People → Invite) sees this workspace and its projects after signing in. A backup or the Asana sync takes the project elsewhere.",
     "close": "Close"
   },
   "projects": {
@@ -823,7 +829,7 @@
     "invite": "Invite",
     "openTasks": "Open tasks",
     "noTasks": "No open tasks.",
-    "localNote": "People are local profiles of this workspace on this device. Sharing with real teammates comes with the sync server."
+    "localNote": "Adding a person with an e-mail address invites them: when they sign in with it, this workspace opens for them."
   },
   "teams": {
     "name": "Team name",
@@ -944,8 +950,35 @@
   },
   "demo": {
     "title": "Ovaro demo",
-    "text": "Try everything with a made-up team. Your changes stay in this browser. AI, team sync and installing plugins are in the real Ovaro.",
+    "text": "Try everything with a made-up team. Your changes are gone when you reload. AI, sign-in and installing plugins are in the real Ovaro.",
     "get": "Get Ovaro",
     "plugins": "Plugins"
+  },
+  "signIn": {
+    "title": "Sign in to Ovaro",
+    "text": "Your workspaces live on the Ovaro server – sign in to open them on any device.",
+    "with": "Sign in with {provider}",
+    "offline": "The Ovaro server cannot be reached. Check your connection and try again.",
+    "retry": "Try again",
+    "noAccess": "This account has no access yet. Ask someone of your team to invite your e-mail address.",
+    "failed": "Signing in did not work. Please try again.",
+    "none": "No way to sign in is set up on this server yet.",
+    "dev": "Development sign-in (e-mail address)",
+    "devButton": "Sign in"
+  },
+  "sync": {
+    "refused": "Someone changed {n} value(s) at the same time – their version is kept.",
+    "offline": "Not connected – your changes wait and are sent when the server is back.",
+    "saving": "Saving …",
+    "signOut": "Sign out",
+    "local": {
+      "title": "Data in this browser",
+      "text": "This browser still holds {n} workspace(s) from before Ovaro kept everything on the server.",
+      "upload": "Upload to the server",
+      "uploaded": "{n} workspace(s) are on the server now.",
+      "delete": "Delete the copy in this browser",
+      "deleted": "The copy in this browser is deleted."
+    },
+    "offlineShort": "Offline"
   }
 }

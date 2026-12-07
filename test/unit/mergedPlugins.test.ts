@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MERGED_INTO, mergedInto, moveStorage } from '@/plugin-host/mergedPlugins';
-import { OvaroDb } from '@/shared/storage/db';
+import { createMemoryBackend } from '@/backend/memoryBackend';
 
 const exists = (id: string) => existsSync(`src/plugins/builtin/${id}`) || existsSync(`plugins/${id}`);
 
@@ -19,15 +19,12 @@ describe('merged plugins', () => {
   });
 
   it('moves stored values once; a value the holder has already wins', async () => {
-    const db = new OvaroDb(`test-${Math.random()}`);
-    await db.pluginData.bulkPut([
-      { pluginId: 'portfolios', key: 'values', value: { a: 1 } },
-      { pluginId: 'portfolios', key: 'kept', value: 'old' },
-      { pluginId: 'goals', key: 'kept', value: 'new' },
-    ]);
-    await moveStorage(db, 'portfolios', 'goals');
-    expect(await db.pluginData.where('pluginId').equals('portfolios').count()).toBe(0);
-    expect((await db.pluginData.get(['goals', 'values']))?.value).toEqual({ a: 1 });
-    expect((await db.pluginData.get(['goals', 'kept']))?.value).toBe('new');
+    const backend = createMemoryBackend();
+    await backend.pluginData.set('portfolios', 'values', { a: 1 });
+    await backend.pluginData.set('portfolios', 'kept', 'old');
+    await backend.pluginData.set('goals', 'kept', 'new');
+    await moveStorage(backend, 'portfolios', 'goals');
+    expect(await backend.pluginData.all('portfolios')).toEqual({});
+    expect(await backend.pluginData.all('goals')).toEqual({ kept: 'new', values: { a: 1 } });
   });
 });

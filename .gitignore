@@ -26,3 +26,8 @@ portal/public/catalog.json
 portal/public/pictures/
 # the installable plugins built from plugins/ (scripts/build-plugins.mjs)
 public/plugins/
+
+# secrets of the server (copy .env.example)
+.env
+.env.*
+!.env.example

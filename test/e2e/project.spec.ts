@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 /** A project's own setup through the real UI: the add menu, a new field from the List, Customize and Share. */
 test.describe('Ovaro project setup', () => {

@@ -5,7 +5,7 @@ import * as api from '@/plugin-api';
 import type { CommandRegistry } from '@/commands/registry';
 import { AppError } from '@/shared/errors';
 import { tr } from '@/shared/i18n/i18n';
-import type { OvaroDb } from '@/shared/storage/db';
+import type { Backend } from '@/backend/backend';
 import * as ui from '@/shared/ui';
 import { toast } from '@/toast/toasts';
 import { API_VERSION, type PluginContext } from './context';
@@ -13,7 +13,7 @@ import type { Plugin, PluginHost } from './host';
 import { MERGED_INTO, mergedInto, moveStorage } from './mergedPlugins';
 import { mismatch, packageUrls, parseManifest, unchanged, type Expected, type PackageManifest } from './pluginPackage';
 
-/** Where installed plugin code is kept: the host's own key space in `pluginData`. */
+/** Where installed plugin code is kept: the host's own key space of the plugin data (per account, on the server). */
 const STORE = '__host__';
 const PREFIX = 'external:';
 
@@ -70,15 +70,17 @@ export async function evaluatePlugin(code: string): Promise<Plugin<PluginContext
 }
 
 /** Installed plugins, loading at start, install from a URL or file, uninstall – and the commands for it. */
-export async function startExternalPlugins(db: OvaroDb, host: PluginHost<PluginContext>, commands: CommandRegistry): Promise<void> {
+export async function startExternalPlugins(backend: Backend, host: PluginHost<PluginContext>, commands: CommandRegistry): Promise<void> {
   exposeRuntime();
-  const rows = (await db.pluginData.where('pluginId').equals(STORE).toArray()).filter((r) => r.key.startsWith(PREFIX));
+  const rows = Object.entries(await backend.pluginData.all(STORE))
+    .filter(([key]) => key.startsWith(PREFIX))
+    .map(([key, value]) => ({ key, value }));
   const installed = new Set(rows.map((r) => r.key.slice(PREFIX.length)));
   for (const row of rows) {
     // an old package whose plugin is part of an installed one now (ADR-009): the installed one has it
     const holder = MERGED_INTO[row.key.slice(PREFIX.length)];
     if (holder && installed.has(holder)) {
-      await db.pluginData.delete([STORE, row.key]);
+      await backend.pluginData.delete(STORE, row.key);
       continue;
     }
     try {
@@ -102,15 +104,16 @@ export async function startExternalPlugins(db: OvaroDb, host: PluginHost<PluginC
     // the old packages this one holds now (ADR-009) go; their stored values move to it
     for (const merged of mergedInto(id)) {
       await host.unregister(merged);
-      await db.pluginData.delete([STORE, `${PREFIX}${merged}`]);
-      await moveStorage(db, merged, id);
+      await backend.pluginData.delete(STORE, `${PREFIX}${merged}`);
+      await moveStorage(backend, merged, id);
     }
+    // stored first: the page may go right after it says "Installed"
+    await backend.pluginData.set(STORE, `${PREFIX}${id}`, {
+      code,
+      source,
+      installedAt: new Date().toISOString(),
+    } satisfies StoredPlugin);
     host.register(plugin);
-    await db.pluginData.put({
-      pluginId: STORE,
-      key: `${PREFIX}${id}`,
-      value: { code, source, installedAt: new Date().toISOString() } satisfies StoredPlugin,
-    });
     await host.activate(id);
     toast({ kind: 'success', text: 'plugins.installed', params: { name: tr(plugin.manifest.name) } });
     return id;
@@ -200,7 +203,7 @@ export async function startExternalPlugins(db: OvaroDb, host: PluginHost<PluginC
         throw new AppError('plugin.notFound', 'Plugin not found', { id: String(p.id) });
       }
       await host.unregister(p.id);
-      await db.pluginData.delete([STORE, `${PREFIX}${p.id}`]);
+      await backend.pluginData.delete(STORE, `${PREFIX}${p.id}`);
     },
   });
 }

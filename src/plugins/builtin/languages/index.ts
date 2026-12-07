@@ -32,7 +32,7 @@ export const languagesPlugin: Plugin = {
     id: 'languages',
     name: 'languages.name',
     description: 'languages.description',
-    version: '1.0.3',
+    version: '1.0.4',
     icon: 'globe',
     apiVersion: API_VERSION,
     builtin: true,
@@ -52,8 +52,9 @@ export const languagesPlugin: Plugin = {
       await ctx.storage.set('locale', locale);
     };
 
+    // at start only the language is set; it is stored when someone chooses one
     const stored = await ctx.storage.get('locale', browserLanguage());
-    await apply(LANGUAGES.some((l) => l.code === stored) ? stored : 'en');
+    ctx.i18n.setLocale(LANGUAGES.some((l) => l.code === stored) ? stored : 'en');
 
     ctx.commands.register({
       id: 'languages.set',

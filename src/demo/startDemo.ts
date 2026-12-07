@@ -1,24 +1,17 @@
-import { useLocalStorage } from '@vueuse/core';
 import type { Services } from '@/app/services';
+import { createMemoryBackend } from '@/backend/memoryBackend';
 import { registerCornerItem } from '@/shell/cornerItems';
 import DemoBadge from './DemoBadge.vue';
 import { sampleWorkspace } from './sampleWorkspace';
 
-/** The demo build (`vite build --mode demo`) keeps its data apart from a real Ovaro on the same site. */
-export const DEMO_DB = 'ovaro-demo';
+/** The demo build (`vite build --mode demo`) has no server: its data lives in memory and goes with the page. */
+export async function demoBackend() {
+  const backend = createMemoryBackend({ id: 'demo', email: 'mia@example.org', name: 'Mia Kraus' });
+  await backend.workspaces.create(sampleWorkspace());
+  return backend;
+}
 
-/**
- * The demo on the web: says what it is in the corner and opens with the sample workspace on the first visit (the
- * empty workspace of the first start goes). Everything stays in this browser, like in Ovaro itself.
- */
-export async function startDemo({ session }: Services): Promise<void> {
+/** The demo on the web: says what it is in the corner. */
+export async function startDemo(_services: Services): Promise<void> {
   registerCornerItem({ id: 'demo', component: DemoBadge, order: 0 });
-  const seeded = useLocalStorage('ovaro-demo-seeded', false);
-  if (seeded.value) {
-    return;
-  }
-  const empty = session.store.ws.id;
-  await session.importWorkspace(sampleWorkspace());
-  await session.remove(empty);
-  seeded.value = true;
 }

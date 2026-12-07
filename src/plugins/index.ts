@@ -1,6 +1,5 @@
 import type { Plugin } from '@/plugin-api';
 import { aiAssistantPlugin } from './builtin/ai-assistant';
-import { teamSyncPlugin } from './builtin/team-sync';
 import { examplePlugin } from './builtin/example';
 import { guidePlugin } from './builtin/guide';
 import { homePlugin } from './builtin/home';
@@ -38,7 +37,6 @@ export const builtinPlugins: Plugin[] = [
   rulesPlugin,
   templatesPlugin,
   importExportPlugin,
-  teamSyncPlugin,
   aiAssistantPlugin,
   guidePlugin,
   ...(import.meta.env.MODE === 'production' ? [] : [examplePlugin]),

@@ -8,6 +8,7 @@ updated: 2026-12-07
 
 Newest first. One line per change: date, what, why.
 
+- 2026-12-07: Project conventions: server first (ADR-010) – data only through `src/backend/` (server, or memory in the demo and unit tests), never IndexedDB; changes reach the server as patches of commands; tests that need the server use PostgreSQL (OVARO_TEST_DATABASE_URL) and sign in as a new account each. The user wants the same data on every device and accounts for the team.
 - 2026-12-07: Project conventions: what belongs together is one plugin – merge when two share data or code or a team nearly always wants both; keep apart when they ask for different rights or serve different people. A merged plugin keeps each part's i18n namespace and command ids, and an old id goes into `MERGED_INTO` (`src/plugin-host/mergedPlugins.ts`). The user found one plugin per feature too many.
 - 2026-12-06: Project conventions: built in only what every team needs from the first day; other features are installable packages in `plugins/<id>/` (they may import `vue`, `vue-i18n`, `vue-router`, `@/plugin-api`, `@/shared/ui`), every plugin names an icon (ADR-009). The user wanted a lean core and a portal of installable plugins like Shap3D.ai's.
 - 2026-12-05: Project conventions: the README may say "Inspired by Asana – not affiliated with it" (like Shap3D.ai's notice), backed by the legal notice; never a slogan or comparison with the name. The user wanted the reference named; a comparison with a trademark is a legal risk.

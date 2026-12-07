@@ -1,7 +1,7 @@
 # Ovaro – Master plan
 
-> **Status:** 2026-12-07 · P0–P16 done; 0.3.0: fewer plugins – what belongs together is one plugin
-> (ADR-009).
+> **Status:** 2026-12-07 · P0–P17 done; 0.4.0: server first – PostgreSQL, sign-in with Google (OpenID Connect),
+> task numbers and `#` links (ADR-010).
 > Feature reference: [docs/research/asana-feature-inventory.md](docs/research/asana-feature-inventory.md) (what the market leader offers, verified 2026).
 
 Ovaro is a work-management app in the browser: tasks, projects, goals, portfolios, reporting, automation and knowledge
@@ -43,10 +43,11 @@ operated by an AI that uses the same commands as the user.
 | Framework | Vue 3.5 (`<script setup>`, TS 6), Vite 8                                                     |
 | Styling   | Tailwind 4 + daisyUI 5, two own themes (`ovaro-light`, `ovaro-dark`)                         |
 | State     | Pinia (UI state), one workspace document per workspace (plain JSON) with patch undo          |
-| Storage   | Dexie (IndexedDB): `settings`, `workspaces`, `files` (attachment bytes), `pluginData`        |
+| Storage   | Ovaro server (`server/`, Node 22) with PostgreSQL – records as JSONB rows (ADR-010)          |
+| Sign-in   | OpenID Connect (Google first), sessions as HttpOnly cookies                                  |
 | i18n      | vue-i18n, English source, German translation; every plugin brings its own                    |
 | Utilities | VueUse                                                                                       |
-| Tests     | Vitest + happy-dom + fake-indexeddb (unit), Playwright (E2E)                                 |
+| Tests     | Vitest + happy-dom (unit, memory backend), Playwright (E2E) – both against PostgreSQL        |
 | Quality   | oxlint, oxfmt, husky + lint-staged, Storybook for the UI library                             |
 | AI        | Local models over OpenAI-compatible APIs (Ollama, LM Studio, LiteLLM, custom) – from Tonwerk |
 
@@ -170,8 +171,8 @@ workspace). Task pane slides in from the right on every page.
 
 ### 7.2 Workspace (core, P0)
 
-Several workspaces per device (switcher; "New workspace" creates an empty one or one with demo data). Autosave
-(debounced 400 ms) to IndexedDB. Commands for every change, grouped: `workspace.*`, `project.*`, `section.*`,
+Several workspaces per account (switcher; "New workspace" creates an empty one). Every change goes to the Ovaro
+server as patches; changes of others come in live (ADR-010). Commands for every change, grouped: `workspace.*`, `project.*`, `section.*`,
 `task.*`, `field.*`, `tag.*`, `comment.*`, `goal.*`, `portfolio.*` … all undoable, with JSON-schema params and a
 description (AI tools and remote API use them).
 
@@ -308,6 +309,7 @@ domain events).
 | P14   | Connectors: GitHub, GitLab, Bitbucket, Jira (issues as tasks, two-way sync), relay, comments, webhooks     |
 | P15   | Lean core, installable plugins, plugin portal and demo on GitHub Pages (ADR-009)                           |
 | P16   | Fewer plugins: what belongs together is one plugin (ADR-009)                                               |
+| P17   | Server first: PostgreSQL, sign-in (OpenID Connect), invitations by address, task numbers and # links       |
 
 ## 9. Risks
 
@@ -366,6 +368,21 @@ Legend: `[ ] open · [~] in progress · [x] done`
 - [x] System changes without undo steps (due-soon checks, first dashboard), plugin domain events for forms
 - [x] E2E specs per plugin (smoke test of every page, project setup, proofing, rules, board rows), Storybook stories for new task widgets
 
+### P17 ✅ Server first (ADR-010)
+
+- [x] Ovaro server in the core (`server/`): PostgreSQL schema with migrations, records as JSONB rows, change log,
+      live changes (Server-Sent Events), serves the app with security headers
+- [x] Sign-in with OpenID Connect (Google; any provider through `OVARO_OIDC_*`), sessions, `OVARO_ALLOWED_EMAILS`,
+      dev sign-in for tests; sign-in page in front of the app, sign out in the profile menu
+- [x] Access by address: a person of a workspace may open it; roles decide what changes (only admins change roles
+      and addresses, guests read)
+- [x] App on `src/backend/` (server and memory backend); Dexie only for the one-time upload of old browser data
+- [x] Team sync folded into the core; issue-sync relay and webhooks on the Ovaro server
+- [x] Task numbers (`#123`) from the server, `#` picker in descriptions and comments, "Mentioned in", search by number
+- [x] Docker image (server + app), `compose.yaml` for Coolify, `compose.dev.yaml` for development, CI with PostgreSQL
+- [ ] Desktop app as a window onto an Ovaro server (paused since 0.4.0)
+- [ ] Attachments as files on the server instead of inside the workspace document
+
 ### P16 ✅ Fewer plugins (ADR-009)
 
 - [x] Packages 19 → 14: Timeline + Gantt (one time axis), Time tracking + Pomodoro, Goals + Portfolios, Forms +
@@ -415,6 +432,17 @@ Legend: `[ ] open · [~] in progress · [x] done`
 - P13 ✅ sync server (ADR-007), desktop app (Tauri), patch undo (PWA ✅, proofing ✅, bundles ✅, timesheet approvals ✅, E2E per plugin ✅)
 
 ## Log
+
+- 2026-12-07 – **Server first** (P17, ADR-010): the data moved from IndexedDB to the Ovaro server with PostgreSQL
+  (`server/db.ts`: users, identities, sessions, workspaces with root JSON, `records` one row per record, `changes`,
+  `user_settings`, `plugin_data`). The sync server's patch protocol is the core's: `src/workspace/serverSync.ts` sends
+  every step's patches (keepalive, so a reload right after a change keeps it), the server checks before-values,
+  numbers new tasks (`amended`) and streams changes to the other windows. Sign-in: OIDC with PKCE (`server/auth.ts`,
+  `jose`), cookie sessions, `X-Ovaro: 1` on changing calls. Access: a person with the account's address; members may
+  invite (add a person), only admins change roles and addresses. Team sync plugin removed; issue-sync 1.2.0 uses
+  `/api/relay` and `/api/hooks`. Routes of the remote-API bridge stay in the dev server; other `/api` paths go to the
+  Ovaro server (Vite proxy). Fixed on the way: path parts must be decoded (`external%3Agoals`), an install is stored
+  before it says "Installed", the plugins' disabled list is written only when it changes. Desktop release paused.
 
 - 2026-12-07 – **Fewer plugins** (P16, ADR-009 point 6): related plugins merged – `view-gantt` into `view-timeline`
   (Gantt uses the Timeline's axis, `GanttAxis`/`axis.ts` gone), `pomodoro` into `time-tracking`, `portfolios` into

@@ -14,7 +14,7 @@ Calendar export as iCalendar (`.ics`, RFC 5545).
 - `ical.ts` is pure and tested (`test/unit/ical.test.ts`): text escaping, line folding at 75 octets (UTF-8 safe),
   `VEVENT` and `VTODO` output.
 
-A live subscription URL is not possible in a local-first app without a server; the file is a snapshot.
+There is no live subscription URL (yet); the file is a snapshot.
 
 ## Trello import
 

@@ -13,8 +13,8 @@ export interface ProjectLink {
 
 /** A webhook on the sync server (ADR-008): its address, a member token to listen with, and the secret key. */
 export interface Hook {
+  /** The Ovaro server the service calls. */
   url: string;
-  token: string;
   key: string;
 }
 

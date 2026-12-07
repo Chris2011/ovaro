@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.1] – 2026-12-07
+
+### Changed
+
+- Says where the token is kept now: with your account on the Ovaro server.
+
 ## [1.1.0] – 2026-12-06
 
 ### Changed

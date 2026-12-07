@@ -3,6 +3,15 @@
 The plugin `issue-sync`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.2.0] – 2026-12-07
+
+### Changed
+
+- Jira calls and instant updates go through the Ovaro server (Ovaro 0.4.0): no team invite code anymore. Jira
+  accounts use the server's relay by themselves; **Instant updates** gives a webhook address on the Ovaro server at
+  once.
+- Says where tokens are kept now: with your account on the Ovaro server.
+
 ## [1.1.0] – 2026-12-06
 
 ### Changed

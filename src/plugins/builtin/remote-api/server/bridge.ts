@@ -83,7 +83,12 @@ export function remoteBridge(): Plugin {
           tab.send(EVENTS.request, request);
         });
 
-      server.middlewares.use('/api', (req, res) => {
+      server.middlewares.use('/api', (req, res, next) => {
+        // the rest of /api belongs to the Ovaro server (the dev server passes it on, see vite.config.ts)
+        if (!isBridgePath((req.url ?? '/').split('?')[0]!)) {
+          next();
+          return;
+        }
         void handle(req, res).catch((error: unknown) => send(res, 500, { error: { code: 'remote.failed', message: String(error) } }));
       });
       server.middlewares.use('/mcp', (req, res) => {
@@ -91,6 +96,13 @@ export function remoteBridge(): Plugin {
           send(res, 500, { jsonrpc: '2.0', id: null, error: { code: -32603, message: String(error) } }),
         );
       });
+
+      /** The paths of the remote API under /api. */
+      const isBridgePath = (path: string) =>
+        ['/health', '/openapi.json', '/docs', '/docs/', '/commands'].includes(path) ||
+        path in RESOURCES ||
+        /^\/docs\/[\w.-]+$/.test(path) ||
+        /^\/commands\/[\w.-]+$/.test(path);
 
       async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
         if (refused(req, res)) {

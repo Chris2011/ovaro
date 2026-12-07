@@ -39,7 +39,7 @@ export const guidePlugin: Plugin = {
     id: 'guide',
     name: 'guide.pluginName',
     description: 'guide.description',
-    version: '1.1.0',
+    version: '1.1.1',
     icon: 'smile',
     apiVersion: API_VERSION,
     builtin: true,

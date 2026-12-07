@@ -116,7 +116,7 @@
     "questions": {
       "data": {
         "question": "Where is my data kept?",
-        "answer": "Everything stays in this browser on this device: workspaces, tasks, comments, settings and AI chats. There is no account and nothing is uploaded. Deleting the browser's data for this site deletes it too – make backups (Settings → Backup)."
+        "answer": "On the Ovaro server your team runs, in its database: workspaces, tasks, comments, your settings and the plugins' data. You sign in with your account, so you see the same on every device. The browser keeps nothing; a backup (Settings → Backup & restore) saves a workspace as a file."
       },
       "workspaces": {
         "question": "Can I have several workspaces – e.g. one to test?",
@@ -148,7 +148,7 @@
       },
       "teammates": {
         "question": "How do I work with my team?",
-        "answer": "Add people under People → Invite and assign them tasks. For now people are local profiles in your workspace; real-time sharing between computers comes with the sync server."
+        "answer": "People → Invite: add them with their e-mail address. When they sign in with that address, the workspace opens for them and changes of everyone come in live. Their role decides what they may change: admins everything, members everything but roles and addresses, guests only read."
       },
       "undo": {
         "question": "Can I undo a mistake?",
@@ -160,7 +160,7 @@
       },
       "offline": {
         "question": "Does Ovaro work without internet?",
-        "answer": "Yes. Everything runs in the browser. Only the AI assistant's model download and links to the web need the internet."
+        "answer": "Ovaro needs its server. When the connection drops for a moment, your changes wait in the open window and go out as soon as it is back – the top bar shows \"Offline\" meanwhile."
       }
     }
   }

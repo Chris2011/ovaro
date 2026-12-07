@@ -1,6 +1,6 @@
 {
   "name": "@ovaro-plugins/time-tracking",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "Estimates, a timer and time entries on tasks, weekly timesheets, budgets and rates per project, and a Pomodoro timer.",
   "license": "Apache-2.0",

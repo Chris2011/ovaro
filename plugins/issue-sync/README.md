@@ -11,10 +11,11 @@ assignees as people, milestones (Jira: fix versions) as sections, and comments b
   imported. Nothing is ever deleted on the other side.
 - **Sync all** syncs every project whose sync is on; live projects also sync every five minutes and shortly after
   you change a task.
-- **Instant updates** – a webhook address on your team's sync server per project: the service signals a change, the
-  project syncs at once.
+- **Instant updates** – a webhook address on the Ovaro server per project (`<Ovaro address>/hooks/<key>`): the
+  service signals a change, the project syncs at once.
 - **Repository tab** – the open pull requests (merge requests) and discussions, with a link; they stay where they are.
-- **Jira Cloud** goes through your team's sync server (paste a team-sync invite code at the account).
+- **Jira Cloud** goes through the Ovaro server's relay (`/api/relay`) by itself; other hosts only when they are in
+  `OVARO_RELAY_HOSTS`.
 
-Tokens stay in this browser (plugin storage), never in the workspace. Design: ADR-008. Code: `engine.ts` (merge,
+Tokens are kept with the account on the Ovaro server (plugin storage), never in the workspace. Design: ADR-008. Code: `engine.ts` (merge,
 tested in `test/unit/issueSync.test.ts`), `providers.ts` (the four APIs), `hooks.ts` (instant updates).

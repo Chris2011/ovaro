@@ -190,6 +190,8 @@ export interface Recurrence {
 
 export interface Task {
   id: Id;
+  /** Its number in the workspace (`#123`), given by the server when the task is stored; unique, never reused. */
+  number?: number;
   name: string;
   /** Description as Markdown (bold, lists, links, @mentions as `@[name](user:<id>)`). */
   notes: string;

@@ -4,7 +4,7 @@ Almost everything in Ovaro is a plugin: the views, Home, the inbox, the AI, Ovi 
 and off, one by one. Each has its icon.
 
 Ovaro comes with what every team needs from the first day: Home, Inbox, the List, Board, Calendar, Overview, Files,
-Note and Messages of a project, status updates, rules, templates, team sync, the AI assistant, help and Ovi, and
+Note and Messages of a project, status updates, rules, templates, the AI assistant, help and Ovi, and
 import and export. The rest you install when you need it – what belongs together is one plugin: **Timeline and
 Gantt**, **Forms and workflow**, **Goals and portfolios**, **Time tracking** (with a Pomodoro timer), **More formats**
 (calendar export, Trello import), pages, tables, reporting, workload, the AI helpers and the connectors (Asana,
@@ -18,7 +18,8 @@ plugin is back.
 The plugins to install are on the **[plugin portal](https://chris2011.github.io/ovaro/)**, each with its icon, a
 picture, what it does and the rights it asks for. **Copy address** copies where Ovaro installs it from; paste it under
 **More › Plugins › Install**. The portal and the [demo](https://chris2011.github.io/ovaro/demo/) are the only parts
-of Ovaro on the web – Ovaro itself runs on your computer.
+of Ovaro on the web – Ovaro itself runs on your own
+[server](server.md).
 
 ## Install more
 

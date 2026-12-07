@@ -4,7 +4,9 @@
 
 - [Vue](https://vuejs.org) (MIT), [Vue Router](https://router.vuejs.org) (MIT), [Pinia](https://pinia.vuejs.org) (MIT), [vue-i18n](https://vue-i18n.intlify.dev) (MIT), [VueUse](https://vueuse.org) (MIT), [Vite](https://vitejs.dev) (MIT)
 - [Tailwind CSS](https://tailwindcss.com) (MIT) and [daisyUI](https://daisyui.com) (MIT) – styling and UI building blocks
-- [Dexie](https://dexie.org) (Apache-2.0) – storage in the browser (IndexedDB)
+- [node-postgres](https://node-postgres.com) (MIT) – the Ovaro server's PostgreSQL client; [PostgreSQL](https://www.postgresql.org) (PostgreSQL License) – the database
+- [jose](https://github.com/panva/jose) (MIT) – checks the sign-in tokens of Google and other OpenID Connect providers
+- [Dexie](https://dexie.org) (Apache-2.0) – reads the browser database of Ovaro before 0.4.0, for the upload to the server
 - [Lucide](https://lucide.dev) icons via lucide-vue-next (ISC; partly from Feather, MIT) – every icon in Ovaro
 - [Fredoka](https://fonts.google.com/specimen/Fredoka) from [Fontsource](https://fontsource.org) (SIL Open Font License 1.1) – headings and the wordmark
 - [Tauri](https://tauri.app) (MIT OR Apache-2.0) – the desktop app
@@ -15,8 +17,11 @@
 
 ## Online services
 
-Ovaro works without an account and keeps your work in your browser. Only these features go to the network, and only
-when you use them:
+Ovaro keeps your work on the Ovaro server you or your team run (ADR-010) – the browser talks only to it. Beyond that,
+these go to the network, and only when you use them:
+
+- **Sign-in** goes to the provider the server sets up (Google, or another OpenID Connect provider): it tells Ovaro
+  your name and verified e-mail address, nothing else.
 
 - **AI assistant** talks to the model server you set up – usually on your own computer (Ollama, LM Studio, LiteLLM),
   or any OpenAI-compatible address you enter.

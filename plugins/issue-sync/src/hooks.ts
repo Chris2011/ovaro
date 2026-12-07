@@ -1,7 +1,7 @@
 import type { Id } from '@/plugin-api';
 import type { Hook, Links } from './engine';
 
-/** The address the service's webhook calls (ADR-008). */
+/** The address the service's webhook calls (ADR-008): the Ovaro server. */
 export const hookUrl = (h: Hook) => `${h.url}/hooks/${h.key}`;
 
 /** A long random key: the webhook's only secret. */
@@ -30,7 +30,7 @@ export function createHookListener(onSignal: (projectId: Id) => void, Source?: t
       [...open.keys()].filter((id) => wanted.get(id)?.key !== open.get(id)!.key).forEach(close);
       for (const [id, hook] of wanted) {
         if (!open.has(id)) {
-          const source = new (Source ?? EventSource)(`${hookUrl(hook)}/events?token=${encodeURIComponent(hook.token)}`);
+          const source = new (Source ?? EventSource)(`${hook.url}/api/hooks/${hook.key}/events`, { withCredentials: true });
           const entry: { key: string; source: EventSource; timer?: ReturnType<typeof setTimeout> } = { key: hook.key, source };
           source.onmessage = () => {
             clearTimeout(entry.timer);

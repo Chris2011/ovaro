@@ -116,7 +116,7 @@
     "questions": {
       "data": {
         "question": "Wo werden meine Daten gespeichert?",
-        "answer": "Alles bleibt in diesem Browser auf diesem Gerät: Workspaces, Aufgaben, Kommentare, Einstellungen und KI-Chats. Es gibt kein Konto und nichts wird hochgeladen. Wer die Browserdaten dieser Seite löscht, löscht sie mit – mach Backups (Einstellungen → Backup)."
+        "answer": "Auf dem Ovaro-Server, den dein Team betreibt, in seiner Datenbank: Workspaces, Aufgaben, Kommentare, deine Einstellungen und die Daten der Plugins. Du meldest dich mit deinem Konto an und siehst so auf jedem Gerät dasselbe. Der Browser behält nichts; eine Sicherung (Einstellungen → Backup & Wiederherstellen) speichert einen Workspace als Datei."
       },
       "workspaces": {
         "question": "Kann ich mehrere Workspaces haben – z. B. einen zum Testen?",
@@ -148,7 +148,7 @@
       },
       "teammates": {
         "question": "Wie arbeite ich mit meinem Team?",
-        "answer": "Füge unter Personen → Einladen Leute hinzu und weise ihnen Aufgaben zu. Personen sind vorerst lokale Profile in deinem Workspace; Echtzeit-Teilen zwischen Computern kommt mit dem Sync-Server."
+        "answer": "Personen → Einladen: Füg sie mit ihrer E-Mail-Adresse hinzu. Melden sie sich mit dieser Adresse an, öffnet sich der Workspace für sie, und die Änderungen aller kommen live an. Ihre Rolle bestimmt, was sie ändern dürfen: Admins alles, Mitglieder alles außer Rollen und Adressen, Gäste nur lesen."
       },
       "undo": {
         "question": "Kann ich einen Fehler rückgängig machen?",
@@ -160,7 +160,7 @@
       },
       "offline": {
         "question": "Funktioniert Ovaro ohne Internet?",
-        "answer": "Ja. Alles läuft im Browser. Nur der Modell-Download des KI-Assistenten und Links ins Web brauchen Internet."
+        "answer": "Ovaro braucht seinen Server. Bricht die Verbindung kurz ab, warten deine Änderungen im offenen Fenster und gehen raus, sobald sie wieder da ist – die obere Leiste zeigt solange „Offline“."
       }
     }
   }

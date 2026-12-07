@@ -18,8 +18,8 @@
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-6-3178c6">
   <img alt="Vite" src="https://img.shields.io/badge/Vite-8-646cff">
   <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-4-38bdf8">
-  <img alt="Tauri" src="https://img.shields.io/badge/Tauri-2-24c8db">
-  <img alt="Local first" src="https://img.shields.io/badge/data-100%25%20local-5b5bd6">
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-17-4169e1">
+  <img alt="Self-hosted" src="https://img.shields.io/badge/data-your%20own%20server-5b5bd6">
   <a href="https://chris2011.github.io/ovaro/demo/"><img alt="Demo" src="https://img.shields.io/badge/Demo-try_it-5b5bd6"></a>
   <a href="https://chris2011.github.io/ovaro/"><img alt="Plugin portal" src="https://img.shields.io/badge/Plugin_portal-GitHub_Pages-8957e5"></a>
   <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/License-Apache%202.0-blue"></a>
@@ -31,11 +31,11 @@
 > set follows Asana's, but it contains no Asana code, logos, icons, screenshots, colours or texts. See
 > [Legal notice](docs/wiki/credits-and-legal.md#legal-notice).
 
-Ovaro is a work-management app: from a personal to-do list to company goals in one fast place. It works offline,
-keeps everything on your device, explains itself and is driven from the keyboard. A **simple mode** shows what most
+Ovaro is a work-management app: from a personal to-do list to company goals in one fast place. It runs on your own
+server, keeps your data there, explains itself and is driven from the keyboard. A **simple mode** shows what most
 people need; the **pro mode** adds every field and option.
 
-> **Status:** early development (version 0.2.0). **[Try the demo](https://chris2011.github.io/ovaro/demo/)** – a
+> **Status:** early development (version 0.4.0). **[Try the demo](https://chris2011.github.io/ovaro/demo/)** – a
 > made-up team, right in your browser.
 
 ## Highlights
@@ -48,9 +48,11 @@ people need; the **pro mode** adds every field and option.
   for every change. [Keyboard and command bar](docs/wiki/keyboard.md)
 - **AI that runs on your machine** – Ollama, LM Studio or LiteLLM; the assistant changes things only after you say
   yes. And **Ovi**, a guide who helps and never takes over. [Ovi and the AI assistant](docs/wiki/ai.md)
-- **Your data stays yours** – in the browser, offline, no account. Install it as an app or as a
-  [desktop app](docs/wiki/getting-started.md#desktop-app). [Getting started](docs/wiki/getting-started.md)
-- **Work together** – team sync through a sync server you run yourself. [Working together](docs/wiki/team-sync.md)
+- **Your data on your server** – one Docker image with PostgreSQL, on your own machine or with Coolify. Sign in with
+  Google or your company's sign-in and open your work on any device. [Server and accounts](docs/wiki/server.md)
+- **Work together** – invite people by their e-mail address; changes show up live for everyone, with roles for
+  admins, members and guests. Every task has a number (`#123`), and `#` links tasks in descriptions and comments.
+  [Features](docs/wiki/features.md)
 - **Connectors** – GitHub, GitLab, Bitbucket and Jira issues as tasks, two-way, with instant updates; Asana sync.
   [Connectors](docs/wiki/connectors.md)
 - **Remote control and webhooks** – REST API, Swagger UI and an MCP server for programs and AI agents such as Claude
@@ -68,39 +70,40 @@ people need; the **pro mode** adds every field and option.
 
 ## Quick start
 
-Try the [demo](https://chris2011.github.io/ovaro/demo/) first. For your own work, install the desktop app or the web
-build of the [latest release](https://github.com/Chris2011/ovaro/releases/latest), or run it on your computer with
-[Node.js](https://nodejs.org/) 20.19 or newer:
+Try the [demo](https://chris2011.github.io/ovaro/demo/) first – it runs in your browser, without a server. For your
+own work, run Ovaro with [Docker](https://docs.docker.com/get-docker/):
 
 ```bash
-npm install
-npm run dev
+git clone https://github.com/Chris2011/ovaro.git
+cd ovaro
+cp .env.example .env       # set OVARO_PUBLIC_URL, POSTGRES_PASSWORD, OVARO_SECRET and a sign-in
+docker compose up -d --build
 ```
 
-Then open <http://localhost:5173> – or `docker compose up --build`. Installing it as an app, the desktop app, Docker
-and more:
-[Getting started](docs/wiki/getting-started.md).
+Then open <http://localhost:8787>. On a server, Coolify deploys the same `compose.yaml`; the released image is
+`ghcr.io/chris2011/ovaro`. Every setting, the Google sign-in step by step, inviting people and backups:
+[Server and accounts](docs/wiki/server.md). To work on Ovaro itself: [Contributing](CONTRIBUTING.md).
 
 ## Documentation
 
 The details live in the [wiki](docs/wiki/README.md), and every plugin has its own page:
 
-|                                                            |                                                                 |
-| ---------------------------------------------------------- | --------------------------------------------------------------- |
-| [Getting started](docs/wiki/getting-started.md)            | try it, install it, desktop app, simple and pro mode, your data |
-| [Features](docs/wiki/features.md)                          | tasks, projects and their views, workflow, strategy, knowledge  |
-| [Keyboard and command bar](docs/wiki/keyboard.md)          | every shortcut and the command bar's prefixes                   |
-| [Ovi and the AI assistant](docs/wiki/ai.md)                | the guide, your own AI model, AI helpers and teammates          |
-| [Import and export](docs/wiki/import-export.md)            | backup, CSV, JSON, Trello, calendar                             |
-| [Working together](docs/wiki/team-sync.md)                 | team sync through your own server                               |
-| [Connectors](docs/wiki/connectors.md)                      | GitHub, GitLab, Bitbucket, Jira, instant updates, Asana sync    |
-| [Remote control](docs/wiki/remote-api.md)                  | REST API, Swagger UI and MCP                                    |
-| [Plugins](docs/wiki/plugins.md)                            | switch on and off, install more                                 |
-| [Writing a plugin](plugins/README.md)                      | your own page, project tab, command or reaction – step by step  |
-| [Plugin portal](https://chris2011.github.io/ovaro/)        | the plugins to install, each with a picture and its address     |
-| [Demo](https://chris2011.github.io/ovaro/demo/)            | Ovaro with a made-up team, right in your browser                |
-| [Contributing](CONTRIBUTING.md)                            | setup, structure, rules, checks, releases                       |
-| [Credits and legal notice](docs/wiki/credits-and-legal.md) | third-party code and assets, trademarks                         |
+|                                                            |                                                                |
+| ---------------------------------------------------------- | -------------------------------------------------------------- |
+| [Getting started](docs/wiki/getting-started.md)            | try it, run it, sign in, simple and pro mode, your data        |
+| [Features](docs/wiki/features.md)                          | tasks, projects and their views, workflow, strategy, knowledge |
+| [Keyboard and command bar](docs/wiki/keyboard.md)          | every shortcut and the command bar's prefixes                  |
+| [Ovi and the AI assistant](docs/wiki/ai.md)                | the guide, your own AI model, AI helpers and teammates         |
+| [Import and export](docs/wiki/import-export.md)            | backup, CSV, JSON, Trello, calendar, data from before 0.4.0    |
+| [Server and accounts](docs/wiki/server.md)                 | Docker, Coolify, sign-in, inviting people, roles, backups      |
+| [Connectors](docs/wiki/connectors.md)                      | GitHub, GitLab, Bitbucket, Jira, instant updates, Asana sync   |
+| [Remote control](docs/wiki/remote-api.md)                  | REST API, Swagger UI and MCP                                   |
+| [Plugins](docs/wiki/plugins.md)                            | switch on and off, install more                                |
+| [Writing a plugin](plugins/README.md)                      | your own page, project tab, command or reaction – step by step |
+| [Plugin portal](https://chris2011.github.io/ovaro/)        | the plugins to install, each with a picture and its address    |
+| [Demo](https://chris2011.github.io/ovaro/demo/)            | Ovaro with a made-up team, right in your browser               |
+| [Contributing](CONTRIBUTING.md)                            | setup, structure, rules, checks, releases                      |
+| [Credits and legal notice](docs/wiki/credits-and-legal.md) | third-party code and assets, trademarks                        |
 
 Changes are listed in the [CHANGELOG](CHANGELOG.md); the plan is in [MASTERPLAN.md](MASTERPLAN.md).
 

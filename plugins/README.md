@@ -116,7 +116,7 @@ is switched off; an optional `deactivate()` cleans up anything else (timers, lis
 | `ctx.workspace`            | `get()` the open workspace (read-only, reactive), `on(event => …)` for what happens (task created, completed, moved …)                                                                                                                                                                                  |
 | `ctx.services`             | services of the app and other plugins: `workspace` (change data inside your command), `home` (Home widgets), `formats` (import and export), `ai` (the user's model)                                                                                                                                     |
 | `ctx.i18n`                 | `registerMessages`, `t`, `locale`                                                                                                                                                                                                                                                                       |
-| `ctx.storage`              | `get`, `set`, `delete`, `keys` – the plugin's own data in this browser                                                                                                                                                                                                                                  |
+| `ctx.storage`              | `get`, `set`, `delete`, `keys` – the plugin's own data, per account on the Ovaro server                                                                                                                                                                                                                 |
 | `ctx.help`, `ctx.glossary` | FAQ entries, how-to guides, glossary terms                                                                                                                                                                                                                                                              |
 
 The full types are in [`src/plugin-api.ts`](../src/plugin-api.ts) and
@@ -145,7 +145,7 @@ ctx.commands.register({
 ```
 
 Data of your own in the workspace document: an `undoable: true` command whose `run` calls
-`ctx.services.get('workspace').mutate((ws) => …)`. Data only for this device: `ctx.storage`.
+`ctx.services.get('workspace').mutate((ws) => …)`. Data only for the signed-in account, not in the workspace: `ctx.storage`.
 
 ## What a plugin may import
 
@@ -170,7 +170,7 @@ the app's rights, and the dialog says so.
 ## Rules
 
 - Texts through i18n, English first, German next to it; keys below your id (`my-plugin.…`).
-- Local first: no network unless the user turned on what needs it – and then declare `network`.
+- No network beyond the Ovaro server unless the user turned on what needs it – and then declare `network`.
 - Your own brand: no names, logos or texts of other products.
 - Accessible: real buttons and inputs (the `Ov*` ones), labels, everything by keyboard.
 

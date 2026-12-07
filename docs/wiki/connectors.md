@@ -3,7 +3,7 @@
 ## Repositories and tickets
 
 **Work › Repos and tickets** connects GitHub (also Enterprise), GitLab (also self-hosted), Bitbucket and Jira, with a
-token that stays in your browser.
+token that is kept with your account on your Ovaro server – never in the workspace, so teammates do not see it.
 
 - Import a repository (or Jira project): its issues become the tasks of a project – name, description, done, labels,
   assignees (as people), milestones (as sections) and comments.
@@ -11,19 +11,20 @@ token that stays in your browser.
   there, Ovaro shows both and you pick one – nothing is overwritten.
 - **Sync all** syncs every project whose sync is on.
 - Pull requests, discussions and code stay where they are; the project's **Repository** tab lists the open ones.
-- **Jira Cloud** does not answer web pages directly: paste your team's invite code ([team sync](team-sync.md)) at the
-  Jira account, and the calls go through your sync server.
+- **Jira Cloud** does not answer web pages directly, so its calls go through your Ovaro server – nothing to set up.
+  A self-hosted Jira works the same way once its host is in `OVARO_RELAY_HOSTS` ([Server and accounts](server.md)).
 
 ![Repositories and tickets](../screenshots/issue-sync.png)
 
 ### Instant updates
 
 Live projects sync every five minutes and shortly after you change a task. For changes made _there_ to come in at
-once, turn on **Instant updates** at a linked project: Ovaro shows a webhook address on your sync server. Add it to
-the repository's webhooks (GitHub, GitLab, Bitbucket) or, for Jira, ask an admin to add it – the page says where and
-which events. The service then tells the sync server when an issue changes, the server tells your browser, and the
-project syncs. The server keeps nothing and passes on no content; the address's long random key is its only secret.
-The sync server needs a public HTTPS address for this.
+once, turn on **Instant updates** at a linked project: Ovaro shows a webhook address on your Ovaro server,
+`<Ovaro address>/hooks/<key>`. Add it to the repository's webhooks (GitHub, GitLab, Bitbucket) or, for Jira, ask an
+admin to add it – the page says where and which events. The service then tells the Ovaro server when an issue
+changes, the server tells your browser, and the project syncs. The server keeps nothing and passes on no content; the
+address's long random key is its only secret. The service must reach your Ovaro server, so it needs a public HTTPS
+address for this.
 
 More: [Repositories and tickets](../../plugins/issue-sync/README.md).
 
@@ -31,7 +32,7 @@ More: [Repositories and tickets](../../plugins/issue-sync/README.md).
 
 **More › Webhooks** calls web addresses when something happens in the workspace – a task created, completed or
 changed, a comment, a status update … – for an automation service or your own server, signed with a secret if you
-like. They are kept on this device; the AI cannot set them up. More: [Webhooks](../../plugins/webhooks/README.md).
+like. They are kept with your account on your Ovaro server, not in the workspace; the AI cannot set them up. More: [Webhooks](../../plugins/webhooks/README.md).
 
 ## Asana sync
 

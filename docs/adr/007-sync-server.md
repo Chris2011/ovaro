@@ -1,6 +1,6 @@
 # ADR-007: Self-hosted sync server
 
-- **Status:** accepted (builds on [ADR-005](005-local-first-and-sync.md) and [ADR-006](006-patch-undo.md))
+- **Status:** accepted (builds on [ADR-005](005-local-first-and-sync.md) and [ADR-006](006-patch-undo.md)); its change protocol is part of the core since [ADR-010](010-server-first.md), tokens and invite codes are gone
 - **Date:** 2026-12-03
 
 ## Context

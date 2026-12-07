@@ -17,7 +17,7 @@ import de from './i18n/de.json';
 import en from './i18n/en.json';
 import { createHookListener, hookUrl, newHookKey } from './hooks';
 import IssueSyncPage from './IssueSyncPage.vue';
-import { PROVIDER_LABEL, providerFor, relayFromInvite, valuesOf } from './providers';
+import { PROVIDER_LABEL, providerFor, valuesOf } from './providers';
 import RepoActivity from './RepoActivity.vue';
 import { PROVIDERS, type Connection, type Issue, type IssueValues, type Provider, type ProviderId, type Repo } from './types';
 import pkg from '../package.json';
@@ -30,7 +30,7 @@ export interface SyncReport {
   comments: number;
 }
 
-/** What the page shows: connections (without tokens; `relayed`: through the sync server), the links of the open workspace, a running job, errors. */
+/** What the page shows: connections (without tokens; `relayed`: through the Ovaro server), the links of the open workspace, a running job, errors. */
 export const state = shallowRef<{
   connections: (Omit<Connection, 'token' | 'relay'> & { relayed: boolean })[];
   links: Links;
@@ -282,7 +282,7 @@ function createSync(ctx: PluginContext) {
     palette: false,
     remote: false,
     description:
-      'Adds an account (GitHub, GitLab, Bitbucket, Jira) with its token; checks it by listing the repositories. relay: a team-sync invite code, so calls go through that sync server (needed for Jira Cloud).',
+      'Adds an account (GitHub, GitLab, Bitbucket, Jira) with its token; checks it by listing the repositories. Jira calls go through the Ovaro server (Jira Cloud refuses calls from web pages).',
     params: {
       type: 'object',
       properties: {
@@ -290,22 +290,17 @@ function createSync(ctx: PluginContext) {
         url: { type: 'string' },
         user: { type: 'string' },
         token: { type: 'string' },
-        relay: { type: 'string' },
       },
       required: ['provider', 'token'],
     },
-    run: async (p: { provider: ProviderId; url?: string; user?: string; token: string; relay?: string }) => {
-      const relay = p.relay?.trim() ? relayFromInvite(p.relay) : undefined;
-      if (p.relay?.trim() && !relay) {
-        throw new AppError('issue-sync.relayCode', 'This is not an invite code of a sync server');
-      }
+    run: async (p: { provider: ProviderId; url?: string; user?: string; token: string }) => {
       const c: Connection = {
         id: newId(),
         provider: p.provider,
         url: (p.url ?? '').trim().replace(/\/+$/, ''),
         user: (p.user ?? '').trim(),
         token: p.token.trim(),
-        ...(relay ? { relay } : {}),
+        ...(p.provider === 'jira' ? { relay: true } : {}),
       };
       if (p.provider === 'jira' && (!c.url || !c.user)) {
         throw new AppError('issue-sync.jiraNeeds', 'Jira needs the site address and your e-mail');
@@ -477,13 +472,13 @@ function createSync(ctx: PluginContext) {
     palette: false,
     remote: false,
     description:
-      "Turns instant updates of a linked project on or off. On: a webhook address on the sync server (the account's, or the one of a team-sync invite code in server) to add to the repository's settings; returns it.",
+      "Turns instant updates of a linked project on or off. On: a webhook address on the Ovaro server to add to the repository's settings; returns it.",
     params: {
       type: 'object',
-      properties: { projectId: { type: 'string' }, on: { type: 'boolean' }, server: { type: 'string' } },
+      properties: { projectId: { type: 'string' }, on: { type: 'boolean' } },
       required: ['projectId', 'on'],
     },
-    run: async (p: { projectId: Id; on: boolean; server?: string }) => {
+    run: async (p: { projectId: Id; on: boolean }) => {
       const links = await loadLinks();
       const link = links.projects[p.projectId];
       if (!link) {
@@ -494,14 +489,7 @@ function createSync(ctx: PluginContext) {
         await saveLinks(links);
         return undefined;
       }
-      const code = p.server?.trim();
-      const server = code ? relayFromInvite(code) : (await connection(link.connectionId)).relay;
-      if (!server) {
-        throw code
-          ? new AppError('issue-sync.relayCode', 'This is not an invite code of a sync server')
-          : new AppError('issue-sync.hookServer', 'Instant updates need a sync server: paste a team-sync invite code');
-      }
-      link.hook = { ...server, key: newHookKey() };
+      link.hook = { url: location.origin, key: newHookKey() };
       await saveLinks(links);
       return hookUrl(link.hook);
     },

@@ -1,5 +1,5 @@
 import { AppError } from '@/plugin-api';
-import type { Activity, Connection, Fetch, Issue, IssueValues, Provider, ProviderId, Relay, RemoteComment, Repo } from './types';
+import type { Activity, Connection, Fetch, Issue, IssueValues, Provider, ProviderId, RemoteComment, Repo } from './types';
 
 /** Pages fetched at most per list (100 items each): enough for a team, bounded for a huge account. */
 const MAX_PAGES = 10;
@@ -502,39 +502,30 @@ function jira(c: Connection, fetcher: Fetch): Provider {
 }
 
 /**
- * A fetch through the team's sync server (`POST /relay`, ADR-008): the server makes the call and sends the answer back
- * as it is. Its own refusals (unknown token, host not allowed) carry X-Ovaro-Relay-Error.
+ * A fetch through the Ovaro server (`POST /api/relay`, ADR-008, ADR-010): the server makes the call and sends the
+ * answer back as it is. Its own refusals (host not allowed) carry X-Ovaro-Relay-Error.
  */
 export const relayed =
-  (relay: Relay, fetcher: Fetch): Fetch =>
+  (fetcher: Fetch): Fetch =>
   async (url, init) => {
-    const res = await fetcher(`${relay.url}/relay`, {
+    const res = await fetcher('/api/relay', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${relay.token}`, 'Content-Type': 'application/json' },
+      credentials: 'include',
+      headers: { 'X-Ovaro': '1', 'Content-Type': 'application/json' },
       body: JSON.stringify({ url, method: init?.method ?? 'GET', headers: init?.headers, body: init?.body }),
     });
     const refused = res.headers.get('X-Ovaro-Relay-Error');
     if (refused) {
-      throw new AppError(refused === 'token' ? 'issue-sync.relayToken' : 'issue-sync.relayHost', `Relay: ${refused}`);
+      throw new AppError('issue-sync.relayHost', `Relay: ${refused}`);
     }
     return res;
   };
-
-/** The sync server and token inside a team-sync invite code (base64 JSON { u, w, t }). */
-export function relayFromInvite(code: string): Relay | undefined {
-  try {
-    const v = JSON.parse(atob(code.trim())) as { u?: string; t?: string };
-    return v.u && v.t ? { url: v.u.replace(/\/+$/, ''), token: v.t } : undefined;
-  } catch {
-    return undefined;
-  }
-}
 
 const FACTORIES: Record<ProviderId, (c: Connection, fetcher: Fetch) => Provider> = { github, gitlab, bitbucket, jira };
 
 /** The API client of a connection. */
 export const providerFor = (c: Connection, fetcher: Fetch = (url, init) => fetch(url, init)): Provider =>
-  FACTORIES[c.provider](c, c.relay ? relayed(c.relay, fetcher) : fetcher);
+  FACTORIES[c.provider](c, c.relay ? relayed(fetcher) : fetcher);
 
 /** Labels on the page and in the project badge. */
 export const PROVIDER_LABEL: Record<ProviderId, string> = { github: 'GitHub', gitlab: 'GitLab', bitbucket: 'Bitbucket', jira: 'Jira' };

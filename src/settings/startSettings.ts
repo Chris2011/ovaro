@@ -1,6 +1,5 @@
 import { provideService } from '@/plugin-host/serviceRegistry';
-import type { OvaroDb } from '@/shared/storage/db';
-import { createSettingsRepo } from './settingsRepo';
+import type { Backend } from '@/backend/backend';
 import { applyTheme, bindSettings, useSettings, type UiMode } from './settingsStore';
 
 /** What plugins may read from the app settings: `ctx.services.get('settings')`. Changes go through commands. */
@@ -15,10 +14,10 @@ declare module '@/plugin-api' {
   }
 }
 
-/** Loads the stored settings, saves every later change, applies the theme and offers the settings service. */
-export async function startSettings(db: OvaroDb) {
+/** Loads the account's settings from the server, saves every later change, applies the theme and offers the settings service. */
+export async function startSettings(backend: Backend) {
   const settings = useSettings();
-  await bindSettings(settings, createSettingsRepo(db));
+  await bindSettings(settings, backend.settings);
   applyTheme(settings);
   provideService('settings', { mode: () => settings.mode });
   return settings;

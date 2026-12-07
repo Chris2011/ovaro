@@ -3,6 +3,12 @@
 The plugin `languages`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.0.4] – Unreleased
+
+### Changed
+
+- The language is stored when you choose one (with your account on the server), not again at every start.
+
 ## [1.0.3] – 2026-12-06 · Ovaro 0.2.0
 
 ### Changed

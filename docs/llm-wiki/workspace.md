@@ -1,7 +1,7 @@
 ---
 title: Workspace and commands
-sources: [docs/adr/004-workspace-document.md, src/workspace/types.ts, src/workspace/schema.ts, src/workspace/workspaceStore.ts, src/workspace/startWorkspace.ts, src/workspace/workspaceService.ts, src/workspace/events.ts, src/workspace/commandKit.ts, src/commands/history.ts, src/commands/registry.ts]
-updated: 2026-12-01
+sources: [docs/adr/004-workspace-document.md, docs/adr/010-server-first.md, src/backend/backend.ts, src/workspace/serverSync.ts, src/workspace/taskRefs.ts, src/workspace/types.ts, src/workspace/schema.ts, src/workspace/workspaceStore.ts, src/workspace/startWorkspace.ts, src/workspace/workspaceService.ts, src/workspace/events.ts, src/workspace/commandKit.ts, src/commands/history.ts, src/commands/registry.ts]
+updated: 2026-12-07
 ---
 
 # Workspace and commands
@@ -9,10 +9,11 @@ updated: 2026-12-01
 ## The document
 
 - One workspace is **one plain JSON document** (`Workspace` in `src/workspace/types.ts`, schema 1): records keyed by id (`users`, `projects`, `sections`, `tasks`, `customFields`, `tags`, `stories`, `goals`, `portfolios`, `rules`, `pages` …). Order lives in id arrays on the parent (`Project.sectionIds`, `Section.taskIds`, `Task.subtaskIds`); a task in several projects has several `memberships`.
-- No class instances, functions, `Date` objects or DOM nodes in it: it is cloned for undo, saved to IndexedDB and exported as JSON. Dates are `YYYY-MM-DD` strings, moments ISO strings.
+- No class instances, functions, `Date` objects or DOM nodes in it: it is cloned for undo, sent to the server as JSON patches and exported as JSON. Dates are `YYYY-MM-DD` strings, moments ISO strings.
 - New ids come from `newId()` (`src/workspace/schema.ts`, also in `@/plugin-api`). Colours are `Color` names, never hex.
 - A new field or record needs a default in `createWorkspace` and, if old documents lack it, a step in `migrateWorkspace`, which checks every stored and imported workspace once.
-- Attachment bytes live in the `files` table (`src/shared/storage/db.ts`), the document keeps only their metadata.
+- Attached files up to `MAX_BYTES` (2 MB) live in the document as data URLs (`src/plugins/builtin/view-files/files.ts`).
+- `Task.number` (`#123`) comes from the server, never from the app: it numbers new tasks and refuses a patch to a number. Links between tasks are Markdown links to `task:<id>` with the text `#123 Name` – build them with `taskLink` and find them with `mentionsOf` (`src/workspace/taskRefs.ts`).
 - My tasks is a project of kind `my-tasks` per user (`myTasksProject` in `src/workspace/queries.ts`).
 
 ## Reading
@@ -56,6 +57,10 @@ ctx.commands.register({
 
 ## Workspaces and saving
 
-- `startWorkspace` opens the last workspace (or an empty one on the first start; demo data only in tests, `test/fixtures/demoWorkspace.ts`) and autosaves 400 ms after a change (`watchDebounced`, max wait 3 s) through `src/workspace/workspaceRepo.ts`.
-- Several workspaces per device: `workspace.create`, `workspace.open`, `workspace.delete`. Opening another one clears the undo history.
+- The data lives on the Ovaro server ([ADR-010](../adr/010-server-first.md)); nothing is stored in the browser. The app reaches it only through the `Backend` interface (`src/backend/backend.ts`): `serverBackend` in the app, `memoryBackend` in the demo and the unit tests (`src/backend/memoryBackend.ts`). New storage needs go into that interface, never into `fetch` calls in a feature.
+- `startWorkspace(backend, lastId)` opens the account's last workspace (or creates an empty one when it has none; demo data only in tests, `test/fixtures/demoWorkspace.ts`).
+- No autosave: each committed undo step (`history.committed`) goes to the server as patches through `createServerSync` (`src/workspace/serverSync.ts`), in order. Without a connection they wait and are sent again every 5 s. `meId` and `id` are never sent (`shareable`): they differ per person.
+- The server applies a patch only where its value still equals `before`. A refused patch comes back with the server's value and a toast; `amended` brings what the server added (task numbers). Changes of others arrive live and go in through `history.applyRemote` – no undo step, and never inside a running command.
+- `src/workspace/SyncState.vue` shows saving and offline in the top bar.
+- Several workspaces per account: `workspace.create`, `workspace.open`, `workspace.delete` (admins only). Opening another one clears the undo history.
 - Imports never overwrite: a backup becomes a new workspace, a fragment is merged with `workspace.importFragment` (see [Plugins](plugins-and-commands.md#file-formats)).

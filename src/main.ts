@@ -2,6 +2,9 @@ import '@/app/styles.css';
 import App from '@/app/App.vue';
 import { registerServiceWorker } from '@/app/pwa';
 import { startApp } from '@/app/startApp';
+import type { Backend } from '@/backend/backend';
+import { connectServer } from '@/backend/serverBackend';
+import { startSignIn } from '@/backend/startSignIn';
 import { showAppSkeleton } from '@/shell/appSkeleton';
 import { builtinPlugins } from './plugins';
 
@@ -13,12 +16,30 @@ if (!DEMO) {
   registerServiceWorker();
 }
 const demo = DEMO ? Promise.all([import('./plugins/demo'), import('@/demo/startDemo')]) : undefined;
+/** The demo keeps its data in memory; Ovaro itself on its server – after the sign-in (ADR-010). */
+async function backendOf(loaded: Awaited<typeof demo>): Promise<Backend | undefined> {
+  if (loaded) {
+    return loaded[1].demoBackend();
+  }
+  try {
+    return await connectServer();
+  } catch {
+    startSignIn(true);
+    throw new Error('the Ovaro server is not reachable');
+  }
+}
+
 void (async () => {
   const loaded = await demo;
+  const backend = await backendOf(loaded);
+  if (!backend) {
+    startSignIn();
+    return;
+  }
   const services = await startApp({
     root: App,
     plugins: loaded ? loaded[0].demoPlugins : builtinPlugins,
-    dbName: loaded?.[1].DEMO_DB,
+    backend,
     routes: [
       { path: '/', redirect: '/home' },
       { path: '/my-tasks/:view?', name: 'my-tasks', component: () => import('@/projects/MyTasksPage.vue'), meta: { hub: 'work' } },
@@ -33,6 +54,10 @@ void (async () => {
     ],
   });
   await loaded?.[1].startDemo(services);
+  if (!loaded) {
+    // workspaces this browser kept before the server: offer to upload them
+    void import('@/backend/localData').then((m) => m.offerLocalData(services.commands));
+  }
 })()
   .then(hideSkeleton)
   .catch((error: unknown) => {

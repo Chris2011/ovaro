@@ -1,6 +1,12 @@
 # Changelog
 
-## [1.1.0] – Unreleased
+## [1.1.1] – Unreleased
+
+### Changed
+
+- The FAQ answers about your data, teammates and working offline describe the Ovaro server and accounts.
+
+## [1.1.0] – 2026-12-07 · Ovaro 0.3.0
 
 ### Changed
 

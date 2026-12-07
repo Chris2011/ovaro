@@ -2,7 +2,7 @@
   "webhooks": {
     "name": "Webhooks",
     "description": "Call web addresses when something happens in the workspace – for automation services or your own server.",
-    "intro": "When something happens in this workspace – a task created or completed, a comment, a status update – Ovaro calls the addresses you add here. The webhooks are kept on this device only.",
+    "intro": "When something happens in this workspace – a task created or completed, a comment, a status update – Ovaro calls the addresses you add here. The webhooks are kept with your account.",
     "listTitle": "Webhooks of this workspace",
     "signed": "signed",
     "active": "On",

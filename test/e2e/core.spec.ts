@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 /** The main flows through the real UI: home, a new project with tasks, the task pane, the command bar, undo. */
 test.describe('Ovaro core', () => {
@@ -39,6 +39,49 @@ test.describe('Ovaro core', () => {
     await expect(page.getByTestId('task-pane').getByText('This task is completed.')).toBeVisible();
     await page.getByTestId('undo').click();
     await expect(page.getByTestId('task-pane').getByText('This task is completed.')).toBeHidden();
+  });
+
+  test('a task gets a number; "#" links another task, which lists where it is mentioned; it stays after a reload', async ({ page }) => {
+    await page.goto('/home');
+    await page.getByTestId('sidebar-new-project').click();
+    await page.getByTestId('new-project-name').fill('Links');
+    await page.getByTestId('new-project-create').click();
+    await page.getByTestId('view-add-task').click();
+    const first = page.getByTestId('list-row').first().getByRole('textbox');
+    await first.fill('Release notes');
+    await first.press('Enter');
+    const second = page.getByTestId('list-row').nth(1).getByRole('textbox');
+    await second.fill('Blog post');
+    await second.press('Enter');
+    await expect(page.getByTestId('list-row')).toHaveCount(3);
+
+    const open = async (row: number) => {
+      await page.getByTestId('list-row').nth(row).hover();
+      await page
+        .getByTestId('list-row')
+        .nth(row)
+        .getByRole('button', { name: /Details/ })
+        .click();
+    };
+    await open(0);
+    // the server gives the number
+    const number = (await page.getByTestId('pane-number').textContent())!.trim();
+    expect(number).toMatch(/^#\d+$/);
+    await open(1);
+    await page.getByTestId('pane-description').click();
+    const notes = page.getByTestId('task-pane').getByRole('textbox', { name: 'Description' });
+    await notes.pressSequentially(`See ${number}`);
+    await page.getByRole('option', { name: /Release notes/ }).click();
+    await notes.blur();
+    await expect(page.getByTestId('pane-description').getByRole('link', { name: `${number} Release notes` })).toBeVisible();
+
+    await page.getByTestId('pane-description').getByRole('link').click();
+    await expect(page.getByTestId('pane-name')).toHaveValue('Release notes');
+    await expect(page.getByTestId('task-mentions')).toContainText('Blog post');
+    // on the server: after a reload it is still there
+    await expect(page.getByTestId('sync-state')).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByTestId('task-mentions')).toContainText('Blog post');
   });
 
   test('pasting six lines into a task name makes six tasks', async ({ page }) => {

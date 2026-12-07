@@ -23,7 +23,7 @@
       "github": "A personal access token with access to the repositories' issues (GitHub → Settings → Developer settings). Fine-grained: Issues read and write, Pull requests and Discussions read.",
       "gitlab": "A personal access token with the scope api (GitLab → Preferences → Access tokens).",
       "bitbucket": "An app password with Repositories read and Issues read and write – or a workspace access token (then leave the user name empty).",
-      "jira": "An API token (id.atlassian.com → Security → API tokens). Jira Cloud refuses calls from web pages: paste your team-sync invite code too, and the calls go through your sync server. A Jira server that allows this address needs no code."
+      "jira": "An API token (id.atlassian.com → Security → API tokens). Jira Cloud refuses calls from web pages, so Ovaro makes them through its server."
     },
     "connect": "Connect",
     "disconnect": "Remove",
@@ -72,7 +72,7 @@
     "mergeRequests": "Merge requests",
     "discussions": "Discussions",
     "nothingOpen": "Nothing open right now.",
-    "privacy": "Tokens stay in this browser; Ovaro talks only to the services you connect.",
+    "privacy": "Tokens are kept with your account on the Ovaro server; Ovaro talks only to the services you connect.",
     "commands": {
       "connect": "Connect an account for repositories and tickets",
       "disconnect": "Remove an account",
@@ -86,15 +86,13 @@
       "syncAll": "Sync all repositories",
       "setHook": "Turn instant updates on or off"
     },
-    "relay": "Team invite code (Jira Cloud)",
-    "viaRelay": "via sync server",
+    "viaRelay": "via the Ovaro server",
     "syncAll": "Sync all",
     "syncAllHint": "Syncs every project whose sync is on; the others stay as they are.",
     "syncAllFailed": "{n} projects could not sync: {names}. The error shows at each.",
     "instant": "Instant updates",
     "instantOn": "Instant updates on",
-    "hookIntro": "Changes there come in at once instead of within five minutes: the service calls your team's sync server, which tells this browser. Paste a team-sync invite code (an account that goes through the sync server needs none).",
-    "hookServer": "Team invite code",
+    "hookIntro": "Changes there come in at once instead of within five minutes: the service calls the Ovaro server, which tells this browser.",
     "hookOn": "Turn on",
     "hookOff": "Turn off",
     "hookUrl": "Webhook address",
@@ -117,10 +115,7 @@
       "notLinked": "This project is not linked to a repository.",
       "alreadyLinked": "This repository is already linked to “{project}”.",
       "jiraNeeds": "Jira needs the site address and your e-mail.",
-      "relayToken": "The sync server did not accept the invite code. Ask for a new one.",
-      "relayHost": "The sync server does not relay to this address. Jira Cloud sites always work; other hosts go into OVARO_RELAY_HOSTS on the server.",
-      "relayCode": "This is not an invite code of a sync server.",
-      "hookServer": "Instant updates need a sync server: paste a team-sync invite code."
+      "relayHost": "The Ovaro server does not relay to this address. Jira Cloud sites always work; other hosts go into OVARO_RELAY_HOSTS on the server."
     }
   }
 }

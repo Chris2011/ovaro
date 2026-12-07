@@ -1,14 +1,13 @@
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { createMemoryBackend } from '@/backend/memoryBackend';
 import { CommandRegistry } from '@/commands/registry';
 import { addDays, today } from '@/shared/dates';
-import { OvaroDb } from '@/shared/storage/db';
 import { registerProjectCommands } from '@/workspace/projectCommands';
 import { groupTasks, myTasksProject, projectTasks, searchWorkspace, sectionOf } from '@/workspace/queries';
 import { createWorkspace, migrateWorkspace } from '@/workspace/schema';
 import { createDemoWorkspace } from '../fixtures/demoWorkspace';
 import { nextOccurrence, registerTaskCommands } from '@/workspace/taskCommands';
-import { createWorkspaceRepo } from '@/workspace/workspaceRepo';
 import { createWorkspaceHistory, useWorkspaceStore } from '@/workspace/workspaceStore';
 
 function setup() {
@@ -142,13 +141,14 @@ describe('workspace data', () => {
     expect(migrateWorkspace({ ...createWorkspace(), schema: 99 }).ok).toBe(false);
   });
 
-  it('saves and loads through IndexedDB', async () => {
-    const repo = createWorkspaceRepo(new OvaroDb(`test-${Math.random()}`));
+  it('stores and loads through a backend; tasks get numbers', async () => {
+    const backend = createMemoryBackend();
     const ws = createDemoWorkspace('Stored');
-    await repo.save(ws);
-    const loaded = await repo.load(ws.id);
+    await backend.workspaces.create(ws);
+    const loaded = migrateWorkspace((await backend.workspaces.load(ws.id)).doc);
     expect(loaded.ok && loaded.value.name).toBe('Stored');
-    expect((await repo.list()).map((w) => w.id)).toContain(ws.id);
+    expect(loaded.ok && Object.values(loaded.value.tasks).every((t) => typeof t.number === 'number')).toBe(true);
+    expect((await backend.workspaces.list()).map((w) => w.id)).toContain(ws.id);
   });
 
   it('weekly recurrence on chosen weekdays finds the next one', () => {

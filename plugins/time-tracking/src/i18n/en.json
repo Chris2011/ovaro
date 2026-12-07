@@ -37,7 +37,7 @@
     "budgetOf": "Budget hours of {name}",
     "rateOf": "Hourly rate of {name}",
     "spentOf": "Time spent on {name}",
-    "budgetHint": "Time spent counts every time entry on the project's tasks and subtasks. Budgets and rates are kept on this device.",
+    "budgetHint": "Time spent counts every time entry on the project's tasks and subtasks. Budgets and rates are kept with your account.",
     "commands": {
       "add": "Log time",
       "update": "Change time entry",

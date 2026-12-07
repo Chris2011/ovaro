@@ -1,6 +1,6 @@
 {
   "name": "@ovaro-plugins/webhooks",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Call web addresses when something happens in the workspace – for automation services or your own server.",
   "license": "Apache-2.0",

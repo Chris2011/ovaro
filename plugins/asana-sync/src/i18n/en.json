@@ -10,7 +10,7 @@
     "openTokens": "Open the token page in Asana",
     "token": "Personal access token",
     "tokenPlaceholder": "Paste your personal access token",
-    "tokenNote": "The token is stored only in this browser on this computer and is sent only to Asana. Disconnect forgets it.",
+    "tokenNote": "The token is kept with your account on the Ovaro server and is sent only to Asana. Disconnect forgets it.",
     "connect": "Connect",
     "connectedAs": "Connected as {name} ({email})",
     "workspace": "Asana workspace",

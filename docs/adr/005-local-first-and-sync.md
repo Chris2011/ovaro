@@ -1,6 +1,6 @@
 # ADR-005: Local first, sync later
 
-- **Status:** accepted; decision 4 (sync server) made in [ADR-007](007-sync-server.md); connectors to other apps in [ADR-008](008-repository-and-ticket-sync.md)
+- **Status:** replaced by [ADR-010](010-server-first.md) (Ovaro 0.4.0: server first); decision 4 (sync server) made in [ADR-007](007-sync-server.md); connectors to other apps in [ADR-008](008-repository-and-ticket-sync.md)
 - **Date:** 2026-12-01
 
 ## Context

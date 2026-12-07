@@ -19,17 +19,17 @@ While Ovaro runs with the dev server (`npm run dev`), programs and AI agents on 
 | `POST /mcp`                                          | the MCP server (JSON-RPC over HTTP) for AI agents                 |
 
 ```bash
-curl http://localhost:5173/api/commands
-curl -X POST http://localhost:5173/api/commands/task.create -H 'Content-Type: application/json' \
+curl http://localhost:5290/api/commands
+curl -X POST http://localhost:5290/api/commands/task.create -H 'Content-Type: application/json' \
   -d '{"name": "Call the printer"}'
 ```
 
 ## MCP for AI agents
 
-Clients that speak MCP over HTTP use `http://localhost:5173/mcp`, e.g. Claude Code:
+Clients that speak MCP over HTTP use `http://localhost:5290/mcp`, e.g. Claude Code:
 
 ```bash
-claude mcp add --transport http ovaro http://localhost:5173/mcp
+claude mcp add --transport http ovaro http://localhost:5290/mcp
 ```
 
 Clients that only speak stdio start `node src/plugins/builtin/remote-api/server/mcpStdio.mjs` (`OVARO_URL` sets
@@ -39,7 +39,7 @@ another dev server address). Every command with a description is one tool (`task
 
 Only this computer may call – unless a request brings the token: set `OVARO_REMOTE_TOKEN` before `npm run dev`, and
 send `Authorization: Bearer <token>` (`mcpStdio.mjs` takes the same variable). The Host header must name this
-computer, and a browser may call only from Ovaro itself. Commands that touch accounts and tokens (connectors, team
-sync) are not offered remotely. The production build has no remote control.
+computer, and a browser may call only from Ovaro itself. Commands that touch accounts and tokens (connectors, sign
+out) are not offered remotely. The production build has no remote control.
 
 More: [Remote control](../../src/plugins/builtin/remote-api/README.md).

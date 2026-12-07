@@ -1,0 +1,19 @@
+# Development: only a database, reachable from this computer (`npm run db`). The app runs with `npm run server` and
+# `npm run dev` (CONTRIBUTING.md › Setup). The tests use the database ovaro_test of the same server.
+name: ovaro-dev
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ovaro
+      POSTGRES_PASSWORD: ovaro
+      POSTGRES_DB: ovaro
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./docker/test-db.sql:/docker-entrypoint-initdb.d/test-db.sql:ro
+    ports:
+      - '127.0.0.1:5432:5432'
+
+volumes:
+  db:

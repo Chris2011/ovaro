@@ -2,7 +2,7 @@
   "webhooks": {
     "name": "Webhooks",
     "description": "Web-Adressen aufrufen, wenn im Workspace etwas passiert – für Automatisierungsdienste oder den eigenen Server.",
-    "intro": "Wenn in diesem Workspace etwas passiert – eine Aufgabe angelegt oder erledigt, ein Kommentar, ein Statusbericht – ruft Ovaro die Adressen auf, die du hier einträgst. Die Webhooks liegen nur auf diesem Gerät.",
+    "intro": "Wenn in diesem Workspace etwas passiert – eine Aufgabe angelegt oder erledigt, ein Kommentar, ein Statusbericht – ruft Ovaro die Adressen auf, die du hier einträgst. Die Webhooks liegen bei deinem Konto.",
     "listTitle": "Webhooks dieses Workspaces",
     "signed": "signiert",
     "active": "An",

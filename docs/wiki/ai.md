@@ -13,7 +13,8 @@ him off in the settings. More: [Ovi – the guide](../../src/plugins/builtin/gui
 Chat with an AI model that runs on your own computer – Ollama, LM Studio, LiteLLM or any OpenAI-compatible server. A
 wizard helps you set it up and find a model. The assistant knows your workspace, answers from Ovaro's help and can
 create and change tasks, projects and more – always after you say yes, and all changes of one answer are undone with
-one <kbd>Ctrl</kbd>+<kbd>Z</kbd>. No account, and your work does not leave your computer.
+one <kbd>Ctrl</kbd>+<kbd>Z</kbd>. No account with an AI service: what the assistant reads of your workspace goes only
+to the model server you choose.
 More: [AI assistant](../../src/plugins/builtin/ai-assistant/README.md).
 
 ![The AI assistant](../screenshots/ai-assistant.png)

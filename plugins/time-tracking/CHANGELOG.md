@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.1] – 2026-12-07
+
+### Changed
+
+- Budgets and rates are kept with your account (on the Ovaro server), the hint says so.
+
 ## [1.2.0] – 2026-12-07
 
 ### Changed

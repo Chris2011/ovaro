@@ -63,7 +63,7 @@ export async function bindSettings(store: SettingsStore, repo: SettingsRepo): Pr
   for (const key of PERSISTED) {
     watchDeep(
       () => state[key],
-      // JSON round trip strips Vue proxies so IndexedDB can clone the value.
+      // JSON round trip: plain values, no Vue proxies.
       (value) => void repo.set(key, JSON.parse(JSON.stringify(value))).catch(() => undefined),
     );
   }

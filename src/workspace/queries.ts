@@ -339,7 +339,12 @@ export function searchWorkspace(ws: Workspace, query: string, limit = 30): Searc
   }
   for (const t of Object.values(ws.tasks)) {
     const project = taskProjects(ws, t)[0];
-    consider({ kind: 'task', id: t.id, title: t.name, context: project?.name, completed: t.completed }, t.name);
+    // "#123" (or "123") finds the task with that number
+    consider(
+      { kind: 'task', id: t.id, title: t.name, context: project?.name, completed: t.completed },
+      t.name,
+      t.number ? `#${t.number}` : '',
+    );
   }
   for (const u of Object.values(ws.users)) {
     consider({ kind: 'user', id: u.id, title: u.name, context: u.email }, u.name, u.email);

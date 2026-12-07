@@ -330,6 +330,11 @@
     },
     "team": {
       "emptyName": "Bitte gib einen Teamnamen ein."
+    },
+    "server": {
+      "offline": "Der Ovaro-Server ist nicht erreichbar.",
+      "signedOut": "Du bist abgemeldet. Bitte melde dich wieder an.",
+      "failed": "Der Server hat das nicht angenommen: {detail}"
     }
   },
   "plugins": {
@@ -399,7 +404,7 @@
     "installed": "Plugin „{name}“ installiert.",
     "permission": {
       "network": "Mit anderen Websites sprechen",
-      "storage": "Eigene Daten in diesem Browser speichern",
+      "storage": "Eigene Daten bei deinem Konto speichern",
       "clipboard": "Die Zwischenablage lesen und schreiben",
       "audio-input": "Das Mikrofon nutzen",
       "midi": "MIDI-Geräte nutzen"
@@ -646,7 +651,8 @@
     "parents": "Übergeordnete Aufgaben",
     "empty": "leer",
     "clear": "Entfernen",
-    "nobodyFound": "Niemand gefunden."
+    "nobodyFound": "Niemand gefunden.",
+    "mentionedIn": "Erwähnt in"
   },
   "approval": {
     "approve": "Genehmigen",
@@ -736,7 +742,7 @@
     "removeMember": "{name} entfernen",
     "copyLink": "Link kopieren",
     "linkCopied": "Link kopiert.",
-    "shareNote": "Ovaro speichert deine Daten in diesem Browser: Teammitglieder sind hier Profile, bis der Sync-Server kommt. Ein Backup oder der Asana-Sync bringt das Projekt zu anderen.",
+    "shareNote": "Alle, die du mit ihrer E-Mail-Adresse einlädst (Personen → Einladen), sehen diesen Workspace und seine Projekte nach der Anmeldung. Eine Sicherung oder der Asana-Sync bringt das Projekt woandershin.",
     "close": "Schließen"
   },
   "projects": {
@@ -823,7 +829,7 @@
     "invite": "Einladen",
     "openTasks": "Offene Aufgaben",
     "noTasks": "Keine offenen Aufgaben.",
-    "localNote": "Personen sind lokale Profile dieses Workspaces auf diesem Gerät. Teilen mit echten Kolleg:innen kommt mit dem Sync-Server."
+    "localNote": "Wer mit E-Mail-Adresse hinzugefügt wird, ist eingeladen: Meldet er sich damit an, öffnet sich dieser Workspace für ihn."
   },
   "teams": {
     "name": "Teamname",
@@ -944,8 +950,35 @@
   },
   "demo": {
     "title": "Ovaro-Demo",
-    "text": "Probier alles mit einem ausgedachten Team aus. Deine Änderungen bleiben in diesem Browser. KI, Team-Sync und Plugins installieren gibt es im echten Ovaro.",
+    "text": "Probier alles mit einem ausgedachten Team aus. Deine Änderungen sind nach dem Neuladen weg. KI, Anmeldung und Plugins installieren gibt es im echten Ovaro.",
     "get": "Ovaro holen",
     "plugins": "Plugins"
+  },
+  "signIn": {
+    "title": "Bei Ovaro anmelden",
+    "text": "Deine Workspaces liegen auf dem Ovaro-Server – melde dich an, um sie auf jedem Gerät zu öffnen.",
+    "with": "Mit {provider} anmelden",
+    "offline": "Der Ovaro-Server ist nicht erreichbar. Prüf deine Verbindung und versuch es noch einmal.",
+    "retry": "Noch einmal versuchen",
+    "noAccess": "Dieses Konto hat noch keinen Zugang. Bitte jemanden aus deinem Team, deine E-Mail-Adresse einzuladen.",
+    "failed": "Die Anmeldung hat nicht geklappt. Bitte versuch es noch einmal.",
+    "none": "Auf diesem Server ist noch keine Anmeldung eingerichtet.",
+    "dev": "Entwickler-Anmeldung (E-Mail-Adresse)",
+    "devButton": "Anmelden"
+  },
+  "sync": {
+    "refused": "Jemand hat {n} Wert(e) gleichzeitig geändert – seine Fassung bleibt.",
+    "offline": "Nicht verbunden – deine Änderungen warten und gehen raus, sobald der Server wieder da ist.",
+    "saving": "Speichert …",
+    "signOut": "Abmelden",
+    "local": {
+      "title": "Daten in diesem Browser",
+      "text": "Dieser Browser hat noch {n} Workspace(s) aus der Zeit, bevor Ovaro alles auf dem Server gespeichert hat.",
+      "upload": "Auf den Server hochladen",
+      "uploaded": "{n} Workspace(s) liegen jetzt auf dem Server.",
+      "delete": "Kopie in diesem Browser löschen",
+      "deleted": "Die Kopie in diesem Browser ist gelöscht."
+    },
+    "offlineShort": "Offline"
   }
 }

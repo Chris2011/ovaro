@@ -1,4 +1,4 @@
-import type { OvaroDb } from '@/shared/storage/db';
+import type { Backend } from '@/backend/backend';
 
 /**
  * Plugins that became part of another one (ADR-009, Ovaro 0.3.0): old id → the plugin that holds it now. An old
@@ -20,18 +20,18 @@ export const MERGED_INTO: Readonly<Record<string, string>> = {
 /** The old ids that `id` holds now. */
 export const mergedInto = (id: string): string[] => Object.keys(MERGED_INTO).filter((old) => MERGED_INTO[old] === id);
 
-/** Moves the plugin storage of `from` to `to` (a key `to` has already wins) – one time, the rows of `from` go. */
-export async function moveStorage(db: OvaroDb, from: string, to: string): Promise<void> {
-  const rows = await db.pluginData.where('pluginId').equals(from).toArray();
-  if (!rows.length) {
+/** Moves the plugin storage of `from` to `to` (a key `to` has already wins) – one time, the values of `from` go. */
+export async function moveStorage(backend: Backend, from: string, to: string): Promise<void> {
+  const old = await backend.pluginData.all(from);
+  const keys = Object.keys(old);
+  if (!keys.length) {
     return;
   }
-  await db.transaction('rw', db.pluginData, async () => {
-    for (const row of rows) {
-      if (!(await db.pluginData.get([to, row.key]))) {
-        await db.pluginData.put({ ...row, pluginId: to });
-      }
-      await db.pluginData.delete([from, row.key]);
+  const have = await backend.pluginData.all(to);
+  for (const key of keys) {
+    if (!(key in have)) {
+      await backend.pluginData.set(to, key, old[key]);
     }
-  });
+    await backend.pluginData.delete(from, key);
+  }
 }

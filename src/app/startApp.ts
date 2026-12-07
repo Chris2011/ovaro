@@ -1,6 +1,8 @@
 import { createPinia } from 'pinia';
 import { createApp, ref, type Component } from 'vue';
 import { createRouter, createWebHistory } from 'vue-router';
+import { registerAccountCommands } from '@/backend/accountCommands';
+import type { Backend } from '@/backend/backend';
 import { createCommandRunner } from '@/commands/commandRunner';
 import { installKeybindings } from '@/commands/keybindings';
 import { CommandRegistry } from '@/commands/registry';
@@ -15,7 +17,6 @@ import { registerSettingsCommands } from '@/settings/settingsCommands';
 import { startSettings } from '@/settings/startSettings';
 import { registerShellCommands } from '@/shell/shellCommands';
 import { i18n } from '@/shared/i18n/i18n';
-import { OvaroDb } from '@/shared/storage/db';
 import { startCompletionToast } from '@/task/completionToast';
 import { registerTaskPaneCommands } from '@/task/taskPaneCommands';
 import { startTours } from '@/tours/startTours';
@@ -31,8 +32,8 @@ export interface StartOptions {
   routes: Parameters<typeof createRouter>[0]['routes'];
   plugins: Plugin<PluginContext>[];
   mount?: string | Element;
-  /** IndexedDB name (tests use their own). */
-  dbName?: string;
+  /** Where the data lives: the Ovaro server, or memory (demo, tests). */
+  backend: Backend;
 }
 
 /**
@@ -44,10 +45,10 @@ export async function startApp(options: StartOptions): Promise<Services> {
   app.use(createPinia());
   app.use(i18n);
   const router = createRouter({ history: createWebHistory(import.meta.env.BASE_URL), routes: options.routes });
-  const db = new OvaroDb(options.dbName);
+  const { backend } = options;
 
-  const settings = await startSettings(db);
-  const session = await startWorkspace(db, { get: () => settings.lastWorkspaceId, set: (id) => (settings.lastWorkspaceId = id) });
+  const settings = await startSettings(backend);
+  const session = await startWorkspace(backend, { get: () => settings.lastWorkspaceId, set: (id) => (settings.lastWorkspaceId = id) });
   const { store, history } = session;
   const commands = new CommandRegistry((label, fn, silent) => history.transact(label, fn, silent));
   const paletteOpen = ref(false);
@@ -56,6 +57,7 @@ export async function startApp(options: StartOptions): Promise<Services> {
   const tours = startTours(router, settings);
 
   registerWorkspaceCommands(commands, session);
+  registerAccountCommands(commands, backend, session);
   registerTaskCommands(commands, store);
   registerProjectCommands(commands, store);
   provideWorkspaceService(store, history, (ws) => session.importWorkspace(ws));
@@ -69,7 +71,7 @@ export async function startApp(options: StartOptions): Promise<Services> {
   startFormats(commands, session, router);
 
   // Before app.use(router): plugins add routes that the first URL may need.
-  const plugins = await startPlugins({ plugins: options.plugins, commands, router, db, settings, getWorkspace: () => store.ws });
+  const plugins = await startPlugins({ plugins: options.plugins, commands, router, backend, settings, getWorkspace: () => store.ws });
 
   const services: Services = {
     app,
@@ -78,7 +80,7 @@ export async function startApp(options: StartOptions): Promise<Services> {
     history,
     session,
     plugins,
-    db,
+    backend,
     paletteOpen,
     paletteQuery,
     helpOpen,

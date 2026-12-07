@@ -10,7 +10,7 @@
     "openTokens": "Token-Seite in Asana öffnen",
     "token": "Persönlicher Zugriffstoken",
     "tokenPlaceholder": "Persönlichen Zugriffstoken einfügen",
-    "tokenNote": "Der Token wird nur in diesem Browser auf diesem Computer gespeichert und nur an Asana gesendet. Trennen vergisst ihn.",
+    "tokenNote": "Der Token liegt bei deinem Konto auf dem Ovaro-Server und wird nur an Asana gesendet. Trennen vergisst ihn.",
     "connect": "Verbinden",
     "connectedAs": "Verbunden als {name} ({email})",
     "workspace": "Asana-Workspace",

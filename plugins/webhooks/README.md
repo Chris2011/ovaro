@@ -33,8 +33,8 @@ came back. **Test** sends a `ping`.
 - A task made without a name ("Add task") is announced once it has one, so `task.created` carries its name.
 - Calls go out from the browser while Ovaro is open – not from a server, and not when Ovaro is closed.
 - Only `https://` addresses (plain `http://` only to this computer, for trying a receiver out).
-- The webhooks are kept on this device (plugin storage, per workspace) – team sync does not share their addresses or
-  secrets.
+- The webhooks are kept with your account on the Ovaro server (plugin storage, per workspace), not in the workspace
+  – teammates do not see their addresses or secrets.
 - Their commands are not offered to the AI assistant or the remote API: no instruction hidden in a task or a page can
   make the AI send the workspace somewhere.
 

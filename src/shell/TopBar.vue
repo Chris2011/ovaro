@@ -4,10 +4,11 @@ import { useServices } from '@/app/services';
 import { formatKeybinding } from '@/commands/keybindings';
 import { useSettings } from '@/settings/settingsStore';
 import { OvButton, OvIcon, OvIconButton, OvShortcut } from '@/shared/ui';
+import SyncState from '@/workspace/SyncState.vue';
 import UndoRedoButtons from '@/workspace/UndoRedoButtons.vue';
 import CreateMenu from './CreateMenu.vue';
 
-/** Top bar: Create menu, the search field that opens the command bar, undo/redo, AI, theme. */
+/** Top bar: Create menu, the search field that opens the command bar, undo/redo, AI, sync state, theme. */
 const { t } = useI18n();
 const { run, commands } = useServices();
 const settings = useSettings();
@@ -40,6 +41,7 @@ const searchKey = formatKeybinding('Mod+K');
     >
       <OvIcon name="ai" /><span class="hidden sm:inline">{{ t('topbar.ai') }}</span>
     </OvButton>
+    <SyncState />
     <OvIconButton size="sm" :label="t('theme.toggle')" @click="run('app.toggleTheme')"><OvIcon name="moon" /></OvIconButton>
   </header>
 </template>

@@ -1,7 +1,7 @@
 ---
 title: Vue components
-sources: [.claude/skills/vue-best-practices/SKILL.md, https://vuejs.org/style-guide/, src/shell/TopBar.vue, src/plugin-host/PluginCard.vue, src/settings/ModeSwitch.vue]
-updated: 2026-12-01
+sources: [.claude/skills/vue-best-practices/SKILL.md, https://vuejs.org/style-guide/, src/backend/backend.ts, src/shell/TopBar.vue, src/plugin-host/PluginCard.vue, src/settings/ModeSwitch.vue]
+updated: 2026-12-07
 ---
 
 # Vue components
@@ -35,18 +35,18 @@ Vue 3.5, `<script setup lang="ts">`, Composition API only. General rules: skill 
 
 Before writing a listener, timer, media query, observer or storage code by hand, use the matching helper from `@vueuse/core`.
 
-| Need                                     | Use                                                                                                                                                           | In this repository                                                             |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| DOM/window event                         | `useEventListener`                                                                                                                                            | `src/commands/keybindings.ts`                                                  |
-| Light/dark, OS preference                | `useColorMode`                                                                                                                                                | `src/settings/settingsStore.ts`                                                |
-| Timeout / interval                       | `useTimeoutFn` / `useIntervalFn`                                                                                                                              | `src/toast/toasts.ts`                                                          |
-| Click outside, Escape, position          | `onClickOutside`, `onKeyStroke`, `useAnchorRect` (measures only while open; `useElementBounding` on hundreds of closed pickers forces layout on every scroll) | `src/shared/ui/OvPopover.vue`                                                  |
-| Cleanup that may run outside a component | `tryOnScopeDispose`                                                                                                                                           | `src/plugin-host/usePluginList.ts`                                             |
-| Deep or debounced watch                  | `watchDeep`, `watchDebounced`                                                                                                                                 | `src/settings/settingsStore.ts`, autosave in `src/workspace/startWorkspace.ts` |
-| Size, visibility, media query            | `useElementSize`, `useIntersectionObserver`, `useMediaQuery`                                                                                                  | –                                                                              |
+| Need                                     | Use                                                                                                                                                           | In this repository                 |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| DOM/window event                         | `useEventListener`                                                                                                                                            | `src/commands/keybindings.ts`      |
+| Light/dark, OS preference                | `useColorMode`                                                                                                                                                | `src/settings/settingsStore.ts`    |
+| Timeout / interval                       | `useTimeoutFn` / `useIntervalFn`                                                                                                                              | `src/toast/toasts.ts`              |
+| Click outside, Escape, position          | `onClickOutside`, `onKeyStroke`, `useAnchorRect` (measures only while open; `useElementBounding` on hundreds of closed pickers forces layout on every scroll) | `src/shared/ui/OvPopover.vue`      |
+| Cleanup that may run outside a component | `tryOnScopeDispose`                                                                                                                                           | `src/plugin-host/usePluginList.ts` |
+| Deep or debounced watch                  | `watchDeep`, `watchDebounced`                                                                                                                                 | `src/settings/settingsStore.ts`    |
+| Size, visibility, media query            | `useElementSize`, `useIntersectionObserver`, `useMediaQuery`                                                                                                  | –                                  |
 
 - Vue itself first where it has the API: `useTemplateRef`, `useId`, `defineModel`.
-- No `localStorage` through `useStorage` for app state: settings, workspaces and plugin data go to IndexedDB. `useColorMode` runs with `storageKey: null`.
+- No `localStorage` through `useStorage` for app state: settings, workspaces and plugin data go to the Ovaro server through the backend (`src/backend/backend.ts`). `useColorMode` runs with `storageKey: null`.
 - Pure core code (`src/commands/history.ts`, `src/workspace/queries.ts`, the plugin host) stays free of Vue components so tests can use it directly.
 
 ## Templates

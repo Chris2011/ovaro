@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { installPlugins } from './installPlugins';
 
 /** Flows through plugins in the real UI: a rule that acts on its own, and board rows. */

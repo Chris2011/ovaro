@@ -1,27 +1,49 @@
-# docker compose up                  → Ovaro with the remote API on http://localhost:5173 (REST /api, Swagger UI /api/docs, MCP /mcp)
-# OVARO_PORT=5174 docker compose up  → another port on this computer (e.g. while `npm run dev` runs)
-# docker compose --profile static up static   → the production build on http://localhost:8080 (no remote API)
+# Ovaro with its database (ADR-010) – for a server (Coolify deploys this file) and for trying it on this computer.
+#
+#   cp .env.example .env    then fill in OVARO_PUBLIC_URL, POSTGRES_PASSWORD and the sign-in (docs/wiki/server.md)
+#   docker compose up -d    → Ovaro on http://localhost:8787 (behind a proxy with HTTPS on a server)
+#
+# The database keeps its data in the volume `ovaro-db`; back it up like any PostgreSQL (pg_dump).
 services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ovaro
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ovaro
+    volumes:
+      - ovaro-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ovaro -d ovaro']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   ovaro:
-    build:
-      context: .
-      target: dev
-    image: ovaro:dev
+    build: .
+    image: ovaro:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
     cap_drop: [ALL]
     security_opt: ['no-new-privileges:true']
+    environment:
+      DATABASE_URL: postgres://ovaro:${POSTGRES_PASSWORD}@db:5432/ovaro
+      OVARO_PUBLIC_URL: ${OVARO_PUBLIC_URL:-http://localhost:8787}
+      OVARO_SECRET: ${OVARO_SECRET:-}
+      OVARO_ALLOWED_EMAILS: ${OVARO_ALLOWED_EMAILS:-}
+      OVARO_GOOGLE_CLIENT_ID: ${OVARO_GOOGLE_CLIENT_ID:-}
+      OVARO_GOOGLE_CLIENT_SECRET: ${OVARO_GOOGLE_CLIENT_SECRET:-}
+      OVARO_OIDC_NAME: ${OVARO_OIDC_NAME:-}
+      OVARO_OIDC_ISSUER: ${OVARO_OIDC_ISSUER:-}
+      OVARO_OIDC_CLIENT_ID: ${OVARO_OIDC_CLIENT_ID:-}
+      OVARO_OIDC_CLIENT_SECRET: ${OVARO_OIDC_CLIENT_SECRET:-}
+      OVARO_RELAY_HOSTS: ${OVARO_RELAY_HOSTS:-}
     ports:
-      # only on this computer – the remote API can change the workspace
-      - '127.0.0.1:${OVARO_PORT:-5173}:5173'
-    extra_hosts:
-      # lets the AI assistant's proxy reach Ollama / LM Studio on this computer as http://host.docker.internal:11434
-      - 'host.docker.internal:host-gateway'
+      # on this computer only; on a server the proxy (Coolify, Traefik …) reaches the container directly
+      - '127.0.0.1:${OVARO_HTTP_PORT:-8787}:8787'
 
-  static:
-    profiles: [static]
-    build:
-      context: .
-      target: static
-    image: ovaro:static
-    security_opt: ['no-new-privileges:true']
-    ports:
-      - '127.0.0.1:${OVARO_STATIC_PORT:-8080}:80'
+volumes:
+  ovaro-db:

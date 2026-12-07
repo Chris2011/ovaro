@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../e2e/fixtures';
 import type { Workspace } from '@/workspace/types';
 import { installPlugins } from '../e2e/installPlugins';
 import { sampleWorkspace } from '@/demo/sampleWorkspace';
@@ -113,8 +113,6 @@ test('screenshots', async ({ page }) => {
   await shot(page, 'issue-sync');
   await go(page, '/asana-sync');
   await shot(page, 'asana-sync');
-  await go(page, '/team-sync');
-  await shot(page, 'team-sync');
   await go(page, '/data');
   await shot(page, 'data');
 

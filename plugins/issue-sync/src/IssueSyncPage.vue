@@ -42,8 +42,6 @@ const provider = shallowRef<ProviderId>('github');
 const url = shallowRef(DEFAULT_URL.github);
 const user = shallowRef('');
 const token = shallowRef('');
-/** Jira Cloud: a team-sync invite code, so calls go through the team's sync server. */
-const relay = shallowRef('');
 const providers = PROVIDERS.map((p) => ({ value: p, label: PROVIDER_LABEL[p] }));
 const pick = (p: ProviderId) => {
   provider.value = p;
@@ -56,12 +54,10 @@ async function connect() {
     url: url.value,
     user: user.value,
     token: token.value,
-    relay: provider.value === 'jira' ? relay.value : '',
   });
   if (id) {
     token.value = '';
     user.value = '';
-    relay.value = '';
     await showRepos(id);
   }
 }
@@ -108,15 +104,10 @@ const linked = computed(() =>
       conflicts: state.value.links.conflicts.filter((c) => state.value.links.tasks[c.taskId]?.projectId === id).length,
     })),
 );
-/** Instant updates: the project whose webhook panel is open and the invite code typed there. */
+/** Instant updates: the project whose webhook panel is open. */
 const hookOpen = shallowRef<Id>();
-const hookServer = shallowRef('');
 const { copy, copied } = useClipboard({ copiedDuring: 2000 });
-async function turnHookOn(projectId: Id) {
-  if (await run<string>('issue-sync.setHook', { projectId, on: true, server: hookServer.value })) {
-    hookServer.value = '';
-  }
-}
+const turnHookOn = (projectId: Id) => run<string>('issue-sync.setHook', { projectId, on: true });
 const conflicts = computed(() =>
   state.value.links.conflicts.map((c) => ({
     ...c,
@@ -205,16 +196,6 @@ const when = (iso?: string) => (iso ? new Date(iso).toLocaleString() : t('issue-
             <template v-else>
               <p>{{ t('issue-sync.hookIntro') }}</p>
               <div class="flex flex-wrap gap-2">
-                <OvInput
-                  v-if="!p.relayed"
-                  v-model="hookServer"
-                  size="sm"
-                  autocomplete="off"
-                  class="min-w-0 flex-1 basis-64"
-                  :aria-label="t('issue-sync.hookServer')"
-                  :placeholder="t('issue-sync.hookServer')"
-                  data-testid="issue-sync-hook-server"
-                />
                 <OvButton size="xs" data-testid="issue-sync-hook-on" @click="turnHookOn(p.id)">{{ t('issue-sync.hookOn') }}</OvButton>
               </div>
             </template>
@@ -298,16 +279,6 @@ const when = (iso?: string) => (iso ? new Date(iso).toLocaleString() : t('issue-
             :aria-label="t('issue-sync.token')"
             :placeholder="t('issue-sync.token')"
             data-testid="issue-sync-token"
-          />
-          <OvInput
-            v-if="provider === 'jira'"
-            v-model="relay"
-            type="password"
-            autocomplete="off"
-            class="min-w-0 flex-1 basis-48"
-            :aria-label="t('issue-sync.relay')"
-            :placeholder="t('issue-sync.relay')"
-            data-testid="issue-sync-relay"
           />
           <OvButton variant="primary" type="submit" :disabled="!token || (needsUser && !user)" data-testid="issue-sync-connect">{{
             t('issue-sync.connect')

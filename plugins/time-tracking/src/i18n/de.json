@@ -37,7 +37,7 @@
     "budgetOf": "Budgetstunden von {name}",
     "rateOf": "Stundensatz von {name}",
     "spentOf": "Aufgewendete Zeit für {name}",
-    "budgetHint": "Verbraucht zählt jeden Zeiteintrag an Aufgaben und Unteraufgaben des Projekts. Budgets und Sätze bleiben auf diesem Gerät.",
+    "budgetHint": "Verbraucht zählt jeden Zeiteintrag an Aufgaben und Unteraufgaben des Projekts. Budgets und Sätze liegen bei deinem Konto.",
     "commands": {
       "add": "Zeit erfassen",
       "update": "Zeiteintrag ändern",
