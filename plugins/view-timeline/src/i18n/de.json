@@ -1,7 +1,7 @@
 {
   "view-timeline": {
-    "name": "Zeitleiste",
-    "description": "Aufgaben als Balken auf einer Zeitachse, mit Meilensteinen und Abhängigkeiten – zum Planen ziehen.",
+    "name": "Zeitleiste und Gantt",
+    "description": "Zwei Projektansichten auf einer Zeitachse: eine Zeitleiste zum Planen per Ziehen und ein Gantt-Diagramm mit Aufgabentabelle, kritischem Pfad und Basisplänen.",
     "today": "Heute",
     "zoom": "Zoom",
     "zooms": {
@@ -24,6 +24,38 @@
     "linkHint": "Auf eine andere Aufgabe ziehen: Sie wartet dann auf diese",
     "empty": "Noch keine Aufgabe hat Termine – plane eine unter „Ohne Termin“ ein.",
     "keyboardHint": "Tipp: Balken fokussieren und Alt + ←/→ drücken zum Verschieben, Alt + Umschalt + ←/→ für die Dauer.",
+    "find": "Aufgabe finden"
+  },
+  "view-gantt": {
+    "today": "Heute",
+    "zoom": "Zoom",
+    "zooms": {
+      "days": "Tage",
+      "weeks": "Wochen",
+      "months": "Monate",
+      "quarters": "Quartale"
+    },
+    "criticalPath": "Kritischer Pfad",
+    "showBaseline": "Basisplan",
+    "baseline": "Basisplan",
+    "saveBaseline": "Basisplan speichern",
+    "baselineSaved": "Basisplan gespeichert – schalte „Basisplan“ ein, um zu vergleichen.",
+    "print": "Drucken",
+    "taskName": "Aufgabenname",
+    "assignee": "Zuständig",
+    "start": "Start",
+    "due": "Fällig",
+    "days": "Tage",
+    "progress": "Erledigt",
+    "untitled": "Aufgabe ohne Namen",
+    "expandSubtasks": "Unteraufgaben zeigen",
+    "collapseSubtasks": "Unteraufgaben ausblenden",
+    "barLabel": "{name} – öffnen; ziehen oder Alt + Pfeiltasten drücken zum Verschieben",
+    "linkHint": "Auf eine andere Aufgabe ziehen: Sie wartet dann auf diese",
+    "keyboardHint": "Tipp: Balken fokussieren und Alt + ←/→ drücken zum Verschieben, Alt + Umschalt + ←/→ für die Dauer. Warten Aufgaben darauf, entscheidest du, ob sie mitrücken.",
+    "commands": {
+      "saveBaseline": "Basisplan speichern"
+    },
     "find": "Aufgabe finden"
   }
 }

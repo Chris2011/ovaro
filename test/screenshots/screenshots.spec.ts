@@ -43,10 +43,7 @@ test('screenshots', async ({ page }) => {
   // the installable plugins the pictures show
   await installPlugins(page, [
     'view-timeline',
-    'view-gantt',
-    'view-workflow',
     'goals',
-    'portfolios',
     'reporting',
     'workload',
     'time-tracking',

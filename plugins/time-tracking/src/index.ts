@@ -1,6 +1,7 @@
 import { AppError, dates, newId, persisted, type Id, type Plugin, type TimeEntry, type Workspace } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import PomodoroTimer from './PomodoroTimer.vue';
 import TimeSection from './TimeSection.vue';
 import TimeTrackingPage from './TimeTrackingPage.vue';
 import pkg from '../package.json';
@@ -14,8 +15,8 @@ const DATE = { type: 'string', description: 'YYYY-MM-DD' } as const;
 
 /**
  * Time tracking (MASTERPLAN 7.15): estimate, timer and time entries on each task; weekly timesheets handed in for
- * approval (locked while submitted or approved; a rejected week opens again); budgets and hourly rates per project. The
- * timer and budgets live in plugin storage, the timesheets in the workspace.
+ * approval (locked while submitted or approved; a rejected week opens again); budgets and hourly rates per project; a
+ * Pomodoro timer in the corner. The timer and budgets live in plugin storage, the timesheets in the workspace.
  */
 export const timeTrackingPlugin: Plugin = {
   manifest: {
@@ -257,6 +258,7 @@ export const timeTrackingPlugin: Plugin = {
       to: '/time-tracking',
       order: 40,
     });
+    ctx.ui.registerCornerItem({ id: 'pomodoro', component: PomodoroTimer, props: { ctx }, order: 10 });
   },
 };
 

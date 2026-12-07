@@ -4,6 +4,7 @@ import GoalsPage from './GoalsPage.vue';
 import GoalsWidget from './GoalsWidget.vue';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import { activatePortfolios } from './portfolios';
 import { wouldCycle } from './progress';
 import pkg from '../package.json';
 
@@ -35,13 +36,14 @@ interface GoalParams {
 }
 
 /**
- * Goals (MASTERPLAN 7.15): company, team and personal goals in a hierarchy, a strategy map, metrics whose progress
- * comes from the goal itself, its sub-goals (weighted), its projects or their tasks, status updates and comments.
+ * Goals and portfolios (MASTERPLAN 7.15). Goals: company, team and personal goals in a hierarchy, a strategy map,
+ * metrics whose progress comes from the goal itself, its sub-goals (weighted), its projects or their tasks, status
+ * updates and comments. Portfolios: see `portfolios/`.
  */
 export const goalsPlugin: Plugin = {
   manifest: {
     id: 'goals',
-    name: 'goals.name',
+    name: 'goals.pluginName',
     description: 'goals.description',
     version: pkg.version,
     icon: pkg.ovaro.icon,
@@ -290,6 +292,7 @@ export const goalsPlugin: Plugin = {
     ctx.ui.registerRoute({ path: '/goals', component: GoalsPage, props: { ctx }, meta: { hub: 'strategy' } });
     ctx.ui.registerRoute({ path: '/goals/:id', component: GoalPage, props: { ctx }, meta: { hub: 'strategy' } });
     ctx.ui.registerNavItem({ id: 'goals', hub: 'strategy', label: 'goals.name', icon: 'target', to: '/goals', order: 10 });
+    activatePortfolios(ctx);
     ctx.ui.registerCreateItem({ id: 'goal', label: 'goals.goal', icon: 'target', command: 'goals.new', order: 40 });
     ctx.services
       .get('home')

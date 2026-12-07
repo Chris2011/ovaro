@@ -10,6 +10,7 @@ import * as ui from '@/shared/ui';
 import { toast } from '@/toast/toasts';
 import { API_VERSION, type PluginContext } from './context';
 import type { Plugin, PluginHost } from './host';
+import { MERGED_INTO, mergedInto, moveStorage } from './mergedPlugins';
 import { mismatch, packageUrls, parseManifest, unchanged, type Expected, type PackageManifest } from './pluginPackage';
 
 /** Where installed plugin code is kept: the host's own key space in `pluginData`. */
@@ -71,8 +72,15 @@ export async function evaluatePlugin(code: string): Promise<Plugin<PluginContext
 /** Installed plugins, loading at start, install from a URL or file, uninstall – and the commands for it. */
 export async function startExternalPlugins(db: OvaroDb, host: PluginHost<PluginContext>, commands: CommandRegistry): Promise<void> {
   exposeRuntime();
-  const rows = await db.pluginData.where('pluginId').equals(STORE).toArray();
-  for (const row of rows.filter((r) => r.key.startsWith(PREFIX))) {
+  const rows = (await db.pluginData.where('pluginId').equals(STORE).toArray()).filter((r) => r.key.startsWith(PREFIX));
+  const installed = new Set(rows.map((r) => r.key.slice(PREFIX.length)));
+  for (const row of rows) {
+    // an old package whose plugin is part of an installed one now (ADR-009): the installed one has it
+    const holder = MERGED_INTO[row.key.slice(PREFIX.length)];
+    if (holder && installed.has(holder)) {
+      await db.pluginData.delete([STORE, row.key]);
+      continue;
+    }
     try {
       host.register(await evaluatePlugin((row.value as StoredPlugin).code));
     } catch (error) {
@@ -91,6 +99,12 @@ export async function startExternalPlugins(db: OvaroDb, host: PluginHost<PluginC
       throw new AppError('plugin.duplicate', `Plugin "${id}" is already registered`, { id });
     }
     await host.unregister(id);
+    // the old packages this one holds now (ADR-009) go; their stored values move to it
+    for (const merged of mergedInto(id)) {
+      await host.unregister(merged);
+      await db.pluginData.delete([STORE, `${PREFIX}${merged}`]);
+      await moveStorage(db, merged, id);
+    }
     host.register(plugin);
     await db.pluginData.put({
       pluginId: STORE,

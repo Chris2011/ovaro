@@ -1,7 +1,7 @@
 {
   "forms": {
-    "name": "Formulare",
-    "description": "Anfrageformulare für Projekte mit verzweigten Fragen: Jede Einsendung wird zur Aufgabe.",
+    "name": "Formulare und Workflow",
+    "description": "Eingangsformulare für Projekte mit verzweigten Fragen – jede Einsendung wird eine Aufgabe – und der Workflow-Tab: wie Aufgaben ins Projekt kommen und welche Regeln in jedem Abschnitt wirken.",
     "nav": "Formulare",
     "menu": "Formulare",
     "open": "Formulare öffnen",
@@ -77,6 +77,36 @@
       "delete": "Formular löschen",
       "recordSubmission": "Formulareinsendung zählen",
       "submit": "Formular absenden"
+    }
+  },
+  "view-workflow": {
+    "intake": "Eingang",
+    "forms": "Formulare",
+    "addForm": "Formular hinzufügen",
+    "taskTemplates": "Aufgabenvorlagen",
+    "useTemplate": "Aufgabe aus dieser Vorlage erstellen",
+    "noTemplates": "Noch keine Aufgabenvorlagen.",
+    "otherProjects": "Aus anderen Projekten",
+    "multiHomed": "{n} Aufgabe ist auch in anderen Projekten | {n} Aufgaben sind auch in anderen Projekten",
+    "otherRules": "Weitere Regeln",
+    "marksComplete": "Hierher verschobene Aufgaben werden erledigt",
+    "openTasks": "{n} offen | {n} offen",
+    "whenMovedHere": "Wenn Aufgaben hierher verschoben werden",
+    "addRule": "Regel hinzufügen",
+    "actions": {
+      "move-to-section": "Verschieben",
+      "set-assignee": "Zuweisen",
+      "set-due": "Fälligkeit setzen",
+      "set-field": "Feld setzen",
+      "complete": "Erledigen",
+      "add-tag": "Taggen",
+      "add-to-project": "Zu Projekt hinzufügen",
+      "add-comment": "Kommentieren",
+      "add-followers": "Mitwirkende hinzufügen",
+      "add-subtasks": "Unteraufgaben hinzufügen",
+      "apply-task-template": "Vorlage anwenden",
+      "notify": "Benachrichtigen",
+      "ai": "KI"
     }
   }
 }

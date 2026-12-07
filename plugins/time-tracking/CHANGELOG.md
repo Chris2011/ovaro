@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0] – 2026-12-07
+
+### Changed
+
+- Holds the Pomodoro timer now (it was the plugin `pomodoro` up to 1.0.0): 25 minutes of focus, 5 of break, in the
+  corner. Installing it replaces the Pomodoro plugin.
+
 ## [1.1.0] – 2026-12-06
 
 ### Changed

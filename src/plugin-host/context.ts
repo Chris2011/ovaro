@@ -31,6 +31,7 @@ import { registerSettingsSection, type SettingsSection } from '@/settings/settin
 import { toast, toastShown, type Toast } from '@/toast/toasts';
 import { i18n, tr } from '@/shared/i18n/i18n';
 import type { PluginManifest } from './host';
+import { mergedInto } from './mergedPlugins';
 import { getService, provideService, type ProvideOptions, type ServiceId, type ServiceMap } from './serviceRegistry';
 
 /** Plugin API version. Raise it on breaking changes to PluginContext. */
@@ -180,7 +181,9 @@ export function createPluginContext(deps: ContextDeps, manifest: PluginManifest,
     },
     ui: {
       registerRoute: (route) => {
-        if (route.path !== `/${manifest.id}` && !route.path.startsWith(`/${manifest.id}/`)) {
+        // its own id, or the id of a plugin it holds now (ADR-009) – old links keep working
+        const owns = (id: string) => route.path === `/${id}` || route.path.startsWith(`/${id}/`);
+        if (!owns(manifest.id) && !mergedInto(manifest.id).some(owns)) {
           throw new Error(`Route "${route.path}" must start with /${manifest.id}`);
         }
         const remove = deps.router.addRoute({

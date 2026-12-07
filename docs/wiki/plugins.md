@@ -4,11 +4,12 @@ Almost everything in Ovaro is a plugin: the views, Home, the inbox, the AI, Ovi 
 and off, one by one. Each has its icon.
 
 Ovaro comes with what every team needs from the first day: Home, Inbox, the List, Board, Calendar, Overview, Files,
-Note and Messages of a project, status updates, rules, templates, team sync, the AI assistant, Ovi and import and
-export. The rest you install when you need it: the Timeline, Gantt and Workflow views, forms, pages, tables, goals,
-portfolios, reporting, workload, time tracking, the AI helpers, the connectors (Asana, repositories and tickets,
-webhooks), the calendar export and the Trello import. A plugin you remove keeps its data in the workspace; it shows
-again once the plugin is back.
+Note and Messages of a project, status updates, rules, templates, team sync, the AI assistant, help and Ovi, and
+import and export. The rest you install when you need it – what belongs together is one plugin: **Timeline and
+Gantt**, **Forms and workflow**, **Goals and portfolios**, **Time tracking** (with a Pomodoro timer), **More formats**
+(calendar export, Trello import), pages, tables, reporting, workload, the AI helpers and the connectors (Asana,
+repositories and tickets, webhooks). A plugin you remove keeps its data in the workspace; it shows again once the
+plugin is back.
 
 ![The Plugins page](../screenshots/plugins.png)
 

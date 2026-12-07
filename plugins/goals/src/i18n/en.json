@@ -1,12 +1,16 @@
 {
   "goals": {
     "name": "Goals",
-    "description": "Company, team and personal goals with metrics, sub-goals, a strategy map and status updates.",
+    "description": "Company, team and personal goals with metrics and a strategy map, and portfolios of projects with status, progress and a timeline.",
     "subtitle": "Where we are headed and how far we got.",
     "goal": "Goal",
     "create": "Create goal",
     "untitled": "New goal",
-    "tabs": { "company": "Company goals", "team": "Team goals", "mine": "My goals" },
+    "tabs": {
+      "company": "Company goals",
+      "team": "Team goals",
+      "mine": "My goals"
+    },
     "period": "Time period",
     "allPeriods": "All time periods",
     "view": "View",
@@ -40,9 +44,19 @@
     "postComment": "Comment",
     "metric": "Metric",
     "metricKind": "Kind of metric",
-    "kinds": { "percent": "Percent", "number": "Number", "currency": "Currency", "none": "No metric" },
+    "kinds": {
+      "percent": "Percent",
+      "number": "Number",
+      "currency": "Currency",
+      "none": "No metric"
+    },
     "source": "Progress source",
-    "sources": { "manual": "Updated manually", "subgoals": "From sub-goals", "projects": "From projects", "tasks": "From tasks" },
+    "sources": {
+      "manual": "Updated manually",
+      "subgoals": "From sub-goals",
+      "projects": "From projects",
+      "tasks": "From tasks"
+    },
     "sourceHint": {
       "manual": "Set the current value yourself.",
       "subgoals": "Weighted average of the sub-goals' progress.",
@@ -75,7 +89,8 @@
       "setStatus": "Update goal status",
       "link": "Link work to goal",
       "new": "New goal"
-    }
+    },
+    "pluginName": "Goals and portfolios"
   },
   "errors": {
     "goals": {
@@ -84,6 +99,81 @@
       "badParent": "That parent goal would create a loop.",
       "badStatus": "Unknown status.",
       "badLink": "Project or portfolio not found."
+    },
+    "portfolios": {
+      "notFound": "This portfolio does not exist.",
+      "emptyName": "A portfolio needs a name.",
+      "badItem": "Project or portfolio not found.",
+      "loop": "A portfolio cannot contain itself.",
+      "badStatus": "Unknown status."
+    }
+  },
+  "portfolios": {
+    "name": "Portfolios",
+    "subtitle": "Keep an eye on many projects at once.",
+    "portfolio": "Portfolio",
+    "create": "Create portfolio",
+    "untitled": "New portfolio",
+    "empty": "No portfolios yet",
+    "emptyText": "Group projects into a portfolio to follow their status and progress together.",
+    "nItems": "Projects and portfolios: {n}",
+    "progressOf": "Progress of {name}",
+    "notFound": "This portfolio does not exist (any more).",
+    "back": "Back to portfolios",
+    "portfolioName": "Portfolio name",
+    "delete": "Delete portfolio",
+    "confirmDelete": "Delete the portfolio \"{name}\"? Its projects stay.",
+    "views": "Portfolio views",
+    "tabs": {
+      "list": "List",
+      "timeline": "Timeline",
+      "workload": "Workload",
+      "dashboard": "Dashboard",
+      "progress": "Progress"
+    },
+    "workloadTitle": "Workload of this portfolio",
+    "workloadText": "See who works on its projects, and how much, day by day.",
+    "openWorkload": "Open workload",
+    "noReporting": "Dashboards are switched off",
+    "noReportingText": "Turn on the Reporting plugin to chart this portfolio.",
+    "addWork": "Add project or portfolio …",
+    "addField": "Add field …",
+    "removeField": "Remove the field {name}",
+    "cols": {
+      "name": "Name",
+      "status": "Status",
+      "progress": "Progress",
+      "owner": "Owner",
+      "dates": "Start – due",
+      "tasks": "Tasks",
+      "actions": "Actions"
+    },
+    "noItems": "Nothing here yet – add a project or a portfolio.",
+    "taskCounts": "{open} open · {done} done",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove {name} from the portfolio",
+    "noDates": "No dates yet",
+    "noDatesText": "Give the projects a start and due date to see them on the timeline.",
+    "milestone": "Milestone",
+    "statusUpdates": "Status updates",
+    "updateStatus": "Update status",
+    "status": "Status",
+    "statusTitle": "Title",
+    "statusText": "Summary",
+    "statusTextPlaceholder": "What happened, what is next? (Markdown)",
+    "post": "Post update",
+    "noStatusUpdates": "No status updates yet.",
+    "commands": {
+      "create": "Create portfolio",
+      "update": "Change portfolio",
+      "delete": "Delete portfolio",
+      "addItem": "Add to portfolio",
+      "removeItem": "Remove from portfolio",
+      "setStatus": "Update portfolio status",
+      "new": "New portfolio",
+      "setFieldValue": "Set a portfolio field",
+      "importValues": "Portfolio field values from an older version"
     }
   }
 }

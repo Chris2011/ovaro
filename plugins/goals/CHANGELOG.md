@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0] – 2026-12-07
+
+### Changed
+
+- Holds portfolios now (they were the plugin `portfolios` up to 1.1.0): **Goals and portfolios** in one plugin.
+  Installing it replaces the Portfolios plugin; your portfolios stay.
+
 ## [1.1.0] – 2026-12-06
 
 ### Changed

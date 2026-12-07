@@ -1,7 +1,7 @@
 {
   "time-tracking": {
     "name": "Zeiterfassung",
-    "description": "Schätzungen, Timer und Zeiteinträge an Aufgaben, Wochen-Stundenzettel sowie Budgets und Stundensätze je Projekt.",
+    "description": "Schätzungen, Timer und Zeiteinträge an Aufgaben, Wochen-Stundenzettel, Budgets und Stundensätze je Projekt und ein Pomodoro-Timer.",
     "subtitle": "Wohin die Zeit ging – und wie viel übrig ist.",
     "title": "Zeiterfassung",
     "start": "Timer starten",
@@ -69,5 +69,9 @@
       "approved": "Diese Woche ist freigegeben und bleibt so.",
       "notSubmitted": "Diese Woche ist nicht eingereicht."
     }
+  },
+  "pomodoro": {
+    "work": "Pause vorbei – zurück zum Fokus!",
+    "break": "Zeit für 5 Minuten Pause."
   }
 }

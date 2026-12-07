@@ -1,7 +1,7 @@
 {
   "forms": {
-    "name": "Forms",
-    "description": "Intake forms for projects with branching questions: every submission becomes a task.",
+    "name": "Forms and workflow",
+    "description": "Intake forms for projects with branching questions – every submission becomes a task – and the Workflow tab: how tasks enter a project and which rules act in each section.",
     "nav": "Forms",
     "menu": "Forms",
     "open": "Open forms",
@@ -77,6 +77,36 @@
       "delete": "Delete form",
       "recordSubmission": "Count form submission",
       "submit": "Submit form"
+    }
+  },
+  "view-workflow": {
+    "intake": "Intake",
+    "forms": "Forms",
+    "addForm": "Add form",
+    "taskTemplates": "Task templates",
+    "useTemplate": "Create a task from this template",
+    "noTemplates": "No task templates yet.",
+    "otherProjects": "From other projects",
+    "multiHomed": "{n} task also lives in other projects | {n} tasks also live in other projects",
+    "otherRules": "Other rules",
+    "marksComplete": "Tasks moved here are completed",
+    "openTasks": "{n} open | {n} open",
+    "whenMovedHere": "When tasks move here",
+    "addRule": "Add rule",
+    "actions": {
+      "move-to-section": "Move",
+      "set-assignee": "Assign",
+      "set-due": "Set due date",
+      "set-field": "Set field",
+      "complete": "Complete",
+      "add-tag": "Tag",
+      "add-to-project": "Add to project",
+      "add-comment": "Comment",
+      "add-followers": "Add collaborators",
+      "add-subtasks": "Add subtasks",
+      "apply-task-template": "Apply template",
+      "notify": "Notify",
+      "ai": "AI"
     }
   }
 }

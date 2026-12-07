@@ -1,0 +1,16 @@
+{
+  "name": "@ovaro-plugins/more-formats",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Download tasks as calendar events (.ics) for Google Calendar, Outlook or Apple Calendar, and import Trello boards as projects.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "ovaro": {
+    "id": "more-formats",
+    "name": "More formats",
+    "author": "Ovaro",
+    "apiVersion": 1,
+    "permissions": [],
+    "icon": "files"
+  }
+}

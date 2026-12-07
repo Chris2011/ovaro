@@ -1,7 +1,7 @@
 {
   "time-tracking": {
     "name": "Time tracking",
-    "description": "Estimates, a timer and time entries on tasks, weekly timesheets, and budgets and rates per project.",
+    "description": "Estimates, a timer and time entries on tasks, weekly timesheets, budgets and rates per project, and a Pomodoro timer.",
     "subtitle": "Where the time went – and how much is left.",
     "title": "Time tracking",
     "start": "Start timer",
@@ -69,5 +69,9 @@
       "approved": "This week is approved and stays as it is.",
       "notSubmitted": "This week is not handed in."
     }
+  },
+  "pomodoro": {
+    "work": "Break over – back to focus!",
+    "break": "Time for a 5-minute break."
   }
 }

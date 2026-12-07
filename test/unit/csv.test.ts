@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { attachToProject, buildFragment, guessMapping, parseDate, projectRows } from '@/plugins/builtin/format-csv/csv';
+import { attachToProject, buildFragment, guessMapping, parseDate, projectRows } from '@/plugins/builtin/import-export/csv/csv';
 import { detectDelimiter, parseCsv, toCsv } from '@/shared/csv';
 import { mergeFragment } from '@/formats/mergeFragment';
 import { createWorkspace } from '@/workspace/schema';

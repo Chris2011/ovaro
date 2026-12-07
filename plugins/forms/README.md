@@ -1,4 +1,8 @@
-# Forms
+# Forms and workflow
+
+Intake forms, and the Workflow tab that shows how tasks enter a project.
+
+## Forms
 
 ![Forms](../../docs/screenshots/forms.png)
 
@@ -8,3 +12,10 @@ Intake forms of a project: every submission becomes a task.
 - Commands: `form.create`, `form.update`, `form.delete`, `form.submit` (`{ id, answers }`), `form.recordSubmission`.
 - Answers go to the task name, the description ("**Question:** answer") or a custom field. Rules hear about submissions through `rules.trigger`.
 - Attachments: only the file names are kept for now.
+
+## Workflow
+
+![Workflow view](../../docs/screenshots/workflow.png)
+
+The project tab "Workflow": how tasks enter the project and which rules act when they move into each section.
+Rules open in the builder of the `rules` plugin (`rules.openBuilder`); without it, "Add rule" goes to `/rules`.

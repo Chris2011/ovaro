@@ -5,7 +5,7 @@ import { installPlugins } from './installPlugins';
  * Every page a plugin (or the core) adds, opened once: it shows its content and throws no error (plugins off by
  * default, like the remote API, are left out). The installable plugins with a page are installed first.
  */
-const INSTALLED = ['goals', 'portfolios', 'reporting', 'workload', 'time-tracking', 'forms', 'pages', 'tables', 'asana-sync', 'issue-sync'];
+const INSTALLED = ['goals', 'reporting', 'workload', 'time-tracking', 'forms', 'pages', 'tables', 'asana-sync', 'issue-sync'];
 const PAGES = [
   '/home',
   '/my-tasks',
@@ -104,14 +104,14 @@ test('a link of the plugin portal fills in the address; a catalog plugin install
   await page.goto('/plugins?install=https%3A%2F%2Fplugins.example.test%2Fhello.js');
   await expect(page.getByLabel('Plugin URL')).toHaveValue('https://plugins.example.test/hello.js');
   // first what it says about itself (its manifest.json); its code loads only after the yes
-  await page.getByTestId('catalog-pomodoro').click();
+  await page.getByTestId('catalog-more-formats').click();
   const consent = page.getByTestId('plugin-consent');
-  await expect(consent.getByRole('heading', { name: 'Install “Pomodoro timer”?' })).toBeVisible();
+  await expect(consent.getByRole('heading', { name: 'Install “More formats”?' })).toBeVisible();
   await expect(consent.getByTestId('plugin-permissions')).toHaveText('No special rights.');
-  const code = page.waitForRequest((r) => r.url().endsWith('/plugins/pomodoro/plugin.js'));
+  const code = page.waitForRequest((r) => r.url().endsWith('/plugins/more-formats/plugin.js'));
   await consent.getByTestId('plugin-consent-install').click();
   await code;
-  await expect(page.getByTestId('catalog-pomodoro')).toHaveText('Installed');
+  await expect(page.getByTestId('catalog-more-formats')).toHaveText('Installed');
 });
 
 test('a webhook gets a signed call when a task is completed', async ({ page }) => {

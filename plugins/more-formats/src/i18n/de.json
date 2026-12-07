@@ -1,0 +1,16 @@
+{
+  "more-formats": {
+    "name": "Weitere Formate",
+    "description": "Aufgaben als Kalendertermine (.ics) für Google Kalender, Outlook oder Apple Kalender herunterladen und Trello-Boards als Projekte importieren."
+  },
+  "format-ical": {
+    "format": "iCalendar (.ics)",
+    "exportProject": "In Kalender exportieren (.ics)",
+    "myTasks": "Meine Aufgaben in Kalender exportieren (.ics)",
+    "myTasksCalendar": "Meine Aufgaben"
+  },
+  "format-trello": {
+    "format": "Trello-Board (JSON)",
+    "import": "Trello-Board importieren"
+  }
+}

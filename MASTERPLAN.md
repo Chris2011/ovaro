@@ -1,6 +1,6 @@
 # Ovaro – Master plan
 
-> **Status:** 2026-12-06 · P0–P15 done; 0.2.0: lean core, installable plugins, plugin portal and demo on GitHub Pages
+> **Status:** 2026-12-07 · P0–P16 done; 0.3.0: fewer plugins – what belongs together is one plugin
 > (ADR-009).
 > Feature reference: [docs/research/asana-feature-inventory.md](docs/research/asana-feature-inventory.md) (what the market leader offers, verified 2026).
 
@@ -73,8 +73,10 @@ queries), `commands` (registry, history, keybindings), `palette` (command bar), 
 
 Since 0.2.0 (ADR-009) only what every team needs from the first day is built in; the rest are installable packages in
 `plugins/<id>/` (views Timeline, Gantt, Workflow; forms, pages, tables; goals, portfolios, reporting, workload, time
-tracking; AI helpers; Asana sync, issue sync, webhooks; calendar export, Trello import). The table keeps the phase
-where each was built.
+tracking; AI helpers; Asana sync, issue sync, webhooks; calendar export, Trello import). Since 0.3.0 what belongs
+together is one plugin (P16): Timeline and Gantt (`view-timeline`), Forms and workflow (`forms`), Goals and portfolios
+(`goals`), Time tracking with Pomodoro (`time-tracking`), More formats (`more-formats`); built in Import and export
+(`import-export`) and Help and Ovi (`guide`). The table keeps the phase where each was built.
 
 | Plugin                                                               | Phase   | What                                                             |
 | -------------------------------------------------------------------- | ------- | ---------------------------------------------------------------- |
@@ -305,6 +307,7 @@ domain events).
 | P13   | Sync server (multi-user, real time), patch undo, PWA, desktop                                              |
 | P14   | Connectors: GitHub, GitLab, Bitbucket, Jira (issues as tasks, two-way sync), relay, comments, webhooks     |
 | P15   | Lean core, installable plugins, plugin portal and demo on GitHub Pages (ADR-009)                           |
+| P16   | Fewer plugins: what belongs together is one plugin (ADR-009)                                               |
 
 ## 9. Risks
 
@@ -363,6 +366,14 @@ Legend: `[ ] open · [~] in progress · [x] done`
 - [x] System changes without undo steps (due-soon checks, first dashboard), plugin domain events for forms
 - [x] E2E specs per plugin (smoke test of every page, project setup, proofing, rules, board rows), Storybook stories for new task widgets
 
+### P16 ✅ Fewer plugins (ADR-009)
+
+- [x] Packages 19 → 14: Timeline + Gantt (one time axis), Time tracking + Pomodoro, Goals + Portfolios, Forms +
+      Workflow tab, calendar export + Trello import = More formats
+- [x] Built in 22 → 19: CSV + JSON + backup = Import and export, FAQ + Ovi = Help and Ovi
+- [x] Old ids map to their holder (`mergedPlugins.ts`): an installed old package goes when its holder is installed,
+      stored values move
+
 ### P15 ✅ Lean core, plugin portal, demo (ADR-009)
 
 - [x] Built in only what every team needs from the first day; 17 plugins become installable packages in `plugins/`
@@ -404,6 +415,16 @@ Legend: `[ ] open · [~] in progress · [x] done`
 - P13 ✅ sync server (ADR-007), desktop app (Tauri), patch undo (PWA ✅, proofing ✅, bundles ✅, timesheet approvals ✅, E2E per plugin ✅)
 
 ## Log
+
+- 2026-12-07 – **Fewer plugins** (P16, ADR-009 point 6): related plugins merged – `view-gantt` into `view-timeline`
+  (Gantt uses the Timeline's axis, `GanttAxis`/`axis.ts` gone), `pomodoro` into `time-tracking`, `portfolios` into
+  `goals` (subfolder `portfolios/`), `view-workflow` into `forms`, `format-ical` + `format-trello` → new package
+  `more-formats`; built in `format-csv`/`-json`/`-ovaro` → `import-export` (subfolders), `faq` into `guide`. Each part
+  keeps its i18n namespace, command ids and routes, so rules, the AI and links still work; slot ids that would clash
+  inside one plugin got a prefix (`csv-export`, `json-export`). `MERGED_INTO` maps old ids: at start an old installed
+  package whose holder is installed is dropped, installing a holder removes the old ones, plugin storage moves (the
+  portfolios' legacy `values`). Packages 1.2.0 (`more-formats` 1.0.0), `guide` 1.1.0, `import-export` 1.0.0, app 0.3.0.
+  Pomodoro does not book its rounds as time – the task timer does that already.
 
 - 2026-12-06 – **Lean core, plugin portal, demo** (P15, ADR-009): 17 plugins moved from `src/plugins/builtin/` to
   installable packages in `plugins/<id>/src/` (version 1.1.0 each, `export default`, manifest from `package.json`);

@@ -4,9 +4,30 @@ import { createGuide } from './guide';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 
+/** Questions about Ovaro itself; the other plugins bring their own. */
+const QUESTIONS = [
+  'data',
+  'workspaces',
+  'backup',
+  'import',
+  'shortcuts',
+  'subtasks',
+  'multihome',
+  'myTasks',
+  'teammates',
+  'undo',
+  'plugins',
+  'offline',
+] as const;
+
 let stop: (() => void) | undefined;
 
 /**
+ * Help: the FAQ and Ovi.
+ *
+ * The FAQ: a page with every question and answer from all plugins, grouped by plugin and searchable, each with its
+ * own link (`/faq#<id>`). Plugins add theirs with `ctx.help.registerFaq`; the help ("?") lists the page.
+ *
  * Ovi, Ovaro's guide (MASTERPLAN 7.18): a friendly round check-mark in the corner. Like the paper-clip assistants of
  * old office suites he notices things – overdue tasks, a project without a status update, tasks without an owner – and
  * offers to help, but never takes over: one small bubble, "Not now" and "Don't show again" always there, three levels
@@ -16,9 +37,9 @@ let stop: (() => void) | undefined;
 export const guidePlugin: Plugin = {
   manifest: {
     id: 'guide',
-    name: 'guide.name',
+    name: 'guide.pluginName',
     description: 'guide.description',
-    version: '1.0.1',
+    version: '1.1.0',
     icon: 'smile',
     apiVersion: API_VERSION,
     builtin: true,
@@ -26,6 +47,15 @@ export const guidePlugin: Plugin = {
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
+    ctx.glossary.registerTerm({ id: 'faq', title: 'faq.terms.faq.title', text: 'faq.terms.faq.text' });
+    for (const id of QUESTIONS) {
+      ctx.help.registerFaq({ id: `faq.${id}`, question: `faq.questions.${id}.question`, answer: `faq.questions.${id}.answer` });
+    }
+    ctx.ui.registerRoute({ path: '/faq', component: () => import('./FaqView.vue'), props: { ctx }, meta: { hub: 'more' } });
+    ctx.ui.registerNavItem({ id: 'faq', hub: 'more', label: 'faq.name', icon: 'help', to: '/faq', order: 30 });
+    // category "help": the help dialog ("?") lists it
+    ctx.commands.register({ id: 'faq.open', title: 'faq.open', category: 'help', run: () => ctx.ui.navigate('/faq') });
+
     const guide = createGuide(ctx);
     stop = () => guide.voice.dispose();
     for (const id of ['who', 'quiet', 'brief']) {

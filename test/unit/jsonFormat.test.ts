@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mergeFragment } from '@/formats/mergeFragment';
-import { apiJsonToFragment, ovaroJsonToFragment, projectToApiJson } from '@/plugins/builtin/format-json/json';
+import { apiJsonToFragment, ovaroJsonToFragment, projectToApiJson } from '@/plugins/builtin/import-export/json/json';
 import { createWorkspace } from '@/workspace/schema';
 
 describe('JSON format', () => {

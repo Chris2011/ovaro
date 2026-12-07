@@ -1,4 +1,8 @@
-# Goals
+# Goals and portfolios
+
+Goals with metrics and a strategy map, and portfolios that gather projects.
+
+## Goals
 
 ![Goals](../../docs/screenshots/goals.png)
 
@@ -12,3 +16,9 @@ Progress comes from one source:
 - **tasks** – the share of completed tasks (subtasks too) in those projects.
 
 Post status updates and comments on the goal page. Progress maths: `progress.ts` (tested in `test/unit/goals.test.ts`).
+
+## Portfolios
+
+![Portfolios](../../docs/screenshots/portfolios.png)
+
+Projects and nested portfolios in one place. Open **Work › Portfolios**. The List tab shows status (newest status update), progress, owner, dates, open and done tasks and the portfolio's fields; Timeline draws each project from start to due date with its milestones; Workload opens the workload page filtered to the portfolio; Dashboard comes from the Reporting plugin; Progress holds the portfolio's status updates.

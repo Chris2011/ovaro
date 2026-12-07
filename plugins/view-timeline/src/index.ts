@@ -1,12 +1,14 @@
 import { type Plugin } from '@/plugin-api';
+import { activateGantt } from './gantt';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import TimelineView from './TimelineView.vue';
 import pkg from '../package.json';
 
 /**
- * The Timeline view (MASTERPLAN 7.10): bars from start to due on a zoomable time axis, grouped by section, with
- * milestones, dependency arrows drawn by dragging, conflict highlight and unscheduled tasks.
+ * Timeline and Gantt (MASTERPLAN 7.10), two project views on one time axis. The Timeline: bars from start to due,
+ * grouped by section, with milestones, dependency arrows drawn by dragging, conflict highlight and unscheduled tasks.
+ * The Gantt view: see `gantt/`.
  */
 export const viewTimelinePlugin: Plugin = {
   manifest: {
@@ -29,6 +31,7 @@ export const viewTimelinePlugin: Plugin = {
       props: { ctx },
       order: 50,
     });
+    activateGantt(ctx);
   },
 };
 

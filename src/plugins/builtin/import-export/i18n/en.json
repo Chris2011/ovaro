@@ -1,0 +1,54 @@
+{
+  "import-export": {
+    "name": "Import and export",
+    "description": "Projects as CSV or JSON in and out, and a backup of the whole workspace as a .ovaro file."
+  },
+  "format-csv": {
+    "format": "CSV (spreadsheet)",
+    "exportProject": "Export CSV",
+    "import": "Import CSV",
+    "imported": "Imported {n} tasks",
+    "noFile": "No file chosen",
+    "noFileText": "Choose a CSV file exported from a spreadsheet or another tool.",
+    "chooseFile": "Choose a CSV file",
+    "target": "Import into",
+    "newProject": "New project",
+    "existingProject": "Existing project",
+    "projectName": "Project name",
+    "chooseProject": "Choose a project",
+    "columns": "Columns",
+    "column": "Column",
+    "example": "Example",
+    "importAs": "Import as",
+    "newField": "New custom field",
+    "preview": "Preview: first {n} of {total} rows",
+    "needName": "Map one column to Task name.",
+    "run": "Import {n} rows",
+    "cancel": "Cancel",
+    "targets": {
+      "name": "Task name",
+      "description": "Description",
+      "assignee": "Assignee (email or name)",
+      "start": "Start date",
+      "due": "Due date",
+      "section": "Section / column",
+      "tags": "Tags",
+      "completed": "Completed",
+      "parent": "Parent task (name)",
+      "dependencies": "Blocked by (names)",
+      "field": "Custom field",
+      "ignore": "Don't import"
+    }
+  },
+  "format-json": {
+    "format": "JSON (tasks)",
+    "exportProject": "Export JSON"
+  },
+  "format-ovaro": {
+    "format": "Ovaro backup",
+    "title": "Backup & restore",
+    "hint": "A backup holds the whole workspace. Restoring opens it as a new workspace – nothing is overwritten.",
+    "download": "Download backup",
+    "restore": "Restore from backup"
+  }
+}

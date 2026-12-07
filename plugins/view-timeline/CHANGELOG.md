@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0] – 2026-12-07
+
+### Changed
+
+- Holds the Gantt view now (it was the plugin `view-gantt` up to 1.1.0): **Timeline and Gantt** in one plugin, with one
+  time axis for both. Installing it replaces the Gantt view plugin; nothing else changes.
+
 ## [1.1.0] – 2026-12-06
 
 ### Changed

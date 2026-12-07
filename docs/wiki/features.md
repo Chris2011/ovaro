@@ -16,26 +16,26 @@ from the [plugin portal](https://chris2011.github.io/ovaro/). Everything else co
   tasks too.
 - **[Inbox](../../src/plugins/builtin/inbox/README.md)** – notifications about assignments, comments, @mentions,
   approvals, status updates, messages and due dates.
-- **[Portfolios](../../plugins/portfolios/README.md)** (plugin) – projects (and portfolios) side by side with
+- **[Portfolios](../../plugins/goals/README.md#portfolios)** (plugin, with goals) – projects (and portfolios) side by side with
   status, progress, owner and fields of their own.
 
 ![A task open in its pane](../screenshots/task.png)
 
 ### The views of a project
 
-| View                                                          | What it shows                                                   |
-| ------------------------------------------------------------- | --------------------------------------------------------------- |
-| [List](../../src/plugins/builtin/view-list/README.md)         | sections and tasks; group, sort, filter, inline and bulk edit   |
-| [Board](../../src/plugins/builtin/view-board/README.md)       | cards in columns – drag them; rows (swimlanes) by a field       |
-| [Timeline](../../plugins/view-timeline/README.md) (plugin)    | bars from start to due date; drag to plan                       |
-| [Gantt](../../plugins/view-gantt/README.md) (plugin)          | dependencies, critical path, baselines, auto-shift              |
-| [Calendar](../../src/plugins/builtin/view-calendar/README.md) | the tasks of a month or week                                    |
-| [Overview](../../src/plugins/builtin/view-overview/README.md) | description, roles, key resources, milestones, status and goals |
-| [Workflow](../../plugins/view-workflow/README.md) (plugin)    | how work enters and moves: sources, sections, rules, forms      |
-| [Dashboard](../../plugins/reporting/README.md) (plugin)       | charts over the project's tasks                                 |
-| [Messages](../../src/plugins/builtin/messages/README.md)      | conversations that belong to no single task                     |
-| [Files](../../src/plugins/builtin/view-files/README.md)       | every attachment of the project's tasks                         |
-| [Note](../../src/plugins/builtin/view-note/README.md)         | one shared Markdown note                                        |
+| View                                                                | What it shows                                                   |
+| ------------------------------------------------------------------- | --------------------------------------------------------------- |
+| [List](../../src/plugins/builtin/view-list/README.md)               | sections and tasks; group, sort, filter, inline and bulk edit   |
+| [Board](../../src/plugins/builtin/view-board/README.md)             | cards in columns – drag them; rows (swimlanes) by a field       |
+| [Timeline](../../plugins/view-timeline/README.md#timeline) (plugin) | bars from start to due date; drag to plan                       |
+| [Gantt](../../plugins/view-timeline/README.md#gantt) (plugin)       | dependencies, critical path, baselines, auto-shift              |
+| [Calendar](../../src/plugins/builtin/view-calendar/README.md)       | the tasks of a month or week                                    |
+| [Overview](../../src/plugins/builtin/view-overview/README.md)       | description, roles, key resources, milestones, status and goals |
+| [Workflow](../../plugins/forms/README.md#workflow) (plugin)         | how work enters and moves: sources, sections, rules, forms      |
+| [Dashboard](../../plugins/reporting/README.md) (plugin)             | charts over the project's tasks                                 |
+| [Messages](../../src/plugins/builtin/messages/README.md)            | conversations that belong to no single task                     |
+| [Files](../../src/plugins/builtin/view-files/README.md)             | every attachment of the project's tasks                         |
+| [Note](../../src/plugins/builtin/view-note/README.md)               | one shared Markdown note                                        |
 
 ![Board](../screenshots/board.png)
 
@@ -77,7 +77,7 @@ from the [plugin portal](https://chris2011.github.io/ovaro/). Everything else co
 - **Teams and profiles** – everyone in the workspace with their tasks and projects.
 - **[Plugins](plugins.md)** – almost everything in Ovaro is a plugin you can switch on and off.
 - **Help** – a short tour the first time you open a page, how-to guides, a searchable
-  **[FAQ](../../src/plugins/builtin/faq/README.md)** and all [keyboard shortcuts](keyboard.md) (<kbd>?</kbd>).
+  **[FAQ](../../src/plugins/builtin/guide/README.md#faq)** and all [keyboard shortcuts](keyboard.md) (<kbd>?</kbd>).
 - **Light and dark**, **English and German** ([languages](../../src/plugins/builtin/languages/README.md)).
 
 ![Dark mode](../screenshots/dark.png)

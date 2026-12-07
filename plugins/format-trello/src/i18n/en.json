@@ -1,8 +1,0 @@
-{
-  "format-trello": {
-    "name": "Trello import",
-    "description": "Import a Trello board (JSON export) as a project: lists, cards, labels, checklists and members.",
-    "format": "Trello board (JSON)",
-    "import": "Import Trello board"
-  }
-}

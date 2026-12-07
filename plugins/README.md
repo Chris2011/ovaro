@@ -12,7 +12,7 @@ There are two kinds of plugins:
 | What       | what every team needs from the first day (ADR-009)       | everything else: more views, goals, connectors …            |
 | Ships      | with Ovaro, switched on and off under **More › Plugins** | installed by each user from **More › Plugins › Install**    |
 | Built      | with the app                                             | on its own (`npm run plugins:build`), released on its own   |
-| Start from | `src/plugins/builtin/example/` and CONTRIBUTING.md       | `plugins/pomodoro/` (small) or `plugins/goals/` (a big one) |
+| Start from | `src/plugins/builtin/example/` and CONTRIBUTING.md       | `plugins/confetti/` (small) or `plugins/goals/` (a big one) |
 
 Both use the same API. The rest of this guide is about installable plugins; for a built-in one see
 [CONTRIBUTING.md › Writing a plugin](../CONTRIBUTING.md#writing-a-plugin).
@@ -20,7 +20,7 @@ Both use the same API. The rest of this guide is about installable plugins; for 
 ## Quick start
 
 ```bash
-cp -r plugins/pomodoro plugins/my-plugin      # then rename it in package.json (below)
+cp -r plugins/confetti plugins/my-plugin      # then rename it in package.json (below)
 npm run plugins:build                         # builds every package into public/plugins/<id>/
 npm run dev                                   # builds them too, then starts Ovaro
 ```

@@ -1,0 +1,16 @@
+{
+  "more-formats": {
+    "name": "More formats",
+    "description": "Download tasks as calendar events (.ics) for Google Calendar, Outlook or Apple Calendar, and import Trello boards as projects."
+  },
+  "format-ical": {
+    "format": "iCalendar (.ics)",
+    "exportProject": "Export to calendar (.ics)",
+    "myTasks": "Export my tasks to calendar (.ics)",
+    "myTasksCalendar": "My tasks"
+  },
+  "format-trello": {
+    "format": "Trello board (JSON)",
+    "import": "Import Trello board"
+  }
+}

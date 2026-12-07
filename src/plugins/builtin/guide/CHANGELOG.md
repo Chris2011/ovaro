@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0] – Unreleased
+
+### Changed
+
+- Holds the FAQ now (it was the plugin `faq` up to 1.0.1): **Help and Ovi** in one plugin. The FAQ page and its
+  questions work as before.
+
 ## [1.0.1] – 2026-12-06 · Ovaro 0.2.0
 
 ### Changed

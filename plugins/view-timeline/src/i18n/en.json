@@ -1,7 +1,7 @@
 {
   "view-timeline": {
-    "name": "Timeline view",
-    "description": "Tasks as bars on a time axis, with milestones and dependencies – drag to plan.",
+    "name": "Timeline and Gantt",
+    "description": "Two project views on a time axis: a timeline to plan by dragging, and a Gantt chart with a task table, critical path and baselines.",
     "today": "Today",
     "zoom": "Zoom",
     "zooms": {
@@ -24,6 +24,38 @@
     "linkHint": "Drag onto another task: that task waits for this one",
     "empty": "No task has dates yet – schedule one from Unscheduled.",
     "keyboardHint": "Tip: focus a bar and press Alt + ←/→ to move it, Alt + Shift + ←/→ to change its length.",
+    "find": "Find task"
+  },
+  "view-gantt": {
+    "today": "Today",
+    "zoom": "Zoom",
+    "zooms": {
+      "days": "Days",
+      "weeks": "Weeks",
+      "months": "Months",
+      "quarters": "Quarters"
+    },
+    "criticalPath": "Critical path",
+    "showBaseline": "Baseline",
+    "baseline": "Baseline",
+    "saveBaseline": "Save baseline",
+    "baselineSaved": "Baseline saved – turn on “Baseline” to compare.",
+    "print": "Print",
+    "taskName": "Task name",
+    "assignee": "Assignee",
+    "start": "Start",
+    "due": "Due",
+    "days": "Days",
+    "progress": "Done",
+    "untitled": "Untitled task",
+    "expandSubtasks": "Show subtasks",
+    "collapseSubtasks": "Hide subtasks",
+    "barLabel": "{name} – open; drag or press Alt + arrow keys to move",
+    "linkHint": "Drag onto another task: that task waits for this one",
+    "keyboardHint": "Tip: focus a bar and press Alt + ←/→ to move it, Alt + Shift + ←/→ to change its length. When tasks wait for it, you choose whether they move along.",
+    "commands": {
+      "saveBaseline": "Save baseline"
+    },
     "find": "Find task"
   }
 }

@@ -5,6 +5,7 @@ import FormsPage from './FormsPage.vue';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import { buildSubmission, missingRequired, type Answers } from './submission';
+import WorkflowView from './WorkflowView.vue';
 import pkg from '../package.json';
 
 const FORM_PARAMS = {
@@ -20,8 +21,10 @@ const FORM_PARAMS = {
 } as const;
 
 /**
- * Forms (MASTERPLAN 7.14): intake forms of a project with branching questions; each submission becomes a task
- * (answers map to name, description or custom fields). Builder at `/forms/<id>/edit`, the form itself at `/forms/<id>`.
+ * Forms and workflow (MASTERPLAN 7.14): intake forms of a project with branching questions; each submission becomes a
+ * task (answers map to name, description or custom fields). Builder at `/forms/<id>/edit`, the form itself at
+ * `/forms/<id>`. The project's Workflow tab shows intake (forms, task templates, other projects), then the sections
+ * with the rules that fire when tasks move there; rules open in the builder of the `rules` plugin.
  */
 export const formsPlugin: Plugin = {
   manifest: {
@@ -170,6 +173,14 @@ export const formsPlugin: Plugin = {
     ctx.ui.registerRoute({ path: '/forms/:id', component: FormFill, props: { ctx }, meta: { hub: 'workflow', bare: true } });
     ctx.ui.registerNavItem({ id: 'forms', hub: 'workflow', label: 'forms.nav', icon: 'form', to: '/forms', order: 20 });
     ctx.ui.registerProjectMenuItem({ id: 'forms', label: 'forms.menu', icon: 'form', command: 'forms.openProject' });
+    ctx.ui.registerProjectView({
+      kind: 'workflow',
+      label: 'views.workflow',
+      icon: 'workflow',
+      component: WorkflowView,
+      props: { ctx },
+      order: 65,
+    });
   },
 };
 

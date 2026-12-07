@@ -2,13 +2,10 @@ import type { Plugin } from '@/plugin-api';
 import { aiAssistantPlugin } from './builtin/ai-assistant';
 import { teamSyncPlugin } from './builtin/team-sync';
 import { examplePlugin } from './builtin/example';
-import { faqPlugin } from './builtin/faq';
 import { guidePlugin } from './builtin/guide';
 import { homePlugin } from './builtin/home';
 import { languagesPlugin } from './builtin/languages';
-import { formatCsvPlugin } from './builtin/format-csv';
-import { formatJsonPlugin } from './builtin/format-json';
-import { formatOvaroPlugin } from './builtin/format-ovaro';
+import { importExportPlugin } from './builtin/import-export';
 import { rulesPlugin } from './builtin/rules';
 import { templatesPlugin } from './builtin/templates';
 import { inboxPlugin } from './builtin/inbox';
@@ -40,12 +37,9 @@ export const builtinPlugins: Plugin[] = [
   viewNotePlugin,
   rulesPlugin,
   templatesPlugin,
-  formatOvaroPlugin,
-  formatCsvPlugin,
-  formatJsonPlugin,
+  importExportPlugin,
   teamSyncPlugin,
   aiAssistantPlugin,
-  faqPlugin,
   guidePlugin,
   ...(import.meta.env.MODE === 'production' ? [] : [examplePlugin]),
   // the remote API needs the dev server (its bridge): development only

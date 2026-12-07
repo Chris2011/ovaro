@@ -31,6 +31,13 @@ that lists only those packages.
 5. **A demo under `demo/`** (`vite build --mode demo`) shows Ovaro with a made-up team: the built-in plugins without
    the AI assistant, team sync and the remote API, plus the showcase packages built in; no plugin installation, no
    service worker, its own database. Left out is what needs a server, a model, a key or trust in foreign code.
+6. **What belongs together is one plugin** (Ovaro 0.3.0): two features are one plugin when they share data or code or
+   a team nearly always wants both – Timeline and Gantt, time tracking with the Pomodoro timer, goals and portfolios,
+   forms and the Workflow tab, the calendar export and the Trello import (More formats); built in, CSV, JSON and backup
+   (Import and export) and the FAQ with Ovi (Help and Ovi). They stay apart when they ask for different rights (each
+   connector) or serve different people (pages and tables). `src/plugin-host/mergedPlugins.ts` maps an old id to the
+   plugin that holds it now: an old package keeps working until its holder is installed, then it goes and its stored
+   values move.
 
 ## Consequences
 

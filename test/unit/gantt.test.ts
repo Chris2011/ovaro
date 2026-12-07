@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { criticalPath, duration, moveDates, type Scheduled } from '../../plugins/view-gantt/src/gantt';
+import { criticalPath, duration, moveDates, type Scheduled } from '../../plugins/view-timeline/src/gantt/gantt';
 import { shiftPlan } from '@/workspace/schedule';
 
 const task = (id: string, startOn: string | undefined, dueOn: string | undefined, dependencyIds: string[] = []): Scheduled => ({

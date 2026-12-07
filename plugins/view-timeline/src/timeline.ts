@@ -1,6 +1,6 @@
 import { dates } from '@/plugin-api';
 
-/** Pure geometry of the timeline: zoom scales, the time axis, bar dates after a drag, arrow paths. */
+/** Pure geometry of Timeline and Gantt: zoom scales, the time axis, bar dates after a drag, arrow paths. */
 
 export type Zoom = 'days' | 'weeks' | 'months' | 'quarters';
 export type Unit = 'day' | 'week' | 'month' | 'quarter' | 'year';

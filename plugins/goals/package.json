@@ -1,13 +1,13 @@
 {
   "name": "@ovaro-plugins/goals",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
-  "description": "Company, team and personal goals with metrics, sub-goals, a strategy map and status updates.",
+  "description": "Company, team and personal goals with metrics and a strategy map, and portfolios of projects with status, progress and a timeline.",
   "license": "Apache-2.0",
   "type": "module",
   "ovaro": {
     "id": "goals",
-    "name": "Goals",
+    "name": "Goals and portfolios",
     "author": "Ovaro",
     "apiVersion": 1,
     "permissions": [],

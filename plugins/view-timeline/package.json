@@ -1,13 +1,13 @@
 {
   "name": "@ovaro-plugins/view-timeline",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
-  "description": "Tasks as bars on a time axis, with milestones and dependencies – drag to plan.",
+  "description": "Two project views on a time axis: a timeline to plan by dragging, and a Gantt chart with a task table, critical path and baselines.",
   "license": "Apache-2.0",
   "type": "module",
   "ovaro": {
     "id": "view-timeline",
-    "name": "Timeline view",
+    "name": "Timeline and Gantt",
     "author": "Ovaro",
     "apiVersion": 1,
     "permissions": [],

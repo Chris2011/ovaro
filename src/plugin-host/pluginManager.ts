@@ -8,6 +8,7 @@ import { toast } from '@/toast/toasts';
 import { API_VERSION, createPluginContext, type PluginContext } from './context';
 import { PluginHost, type Plugin } from './host';
 import { startExternalPlugins } from './externalPlugins';
+import { MERGED_INTO, moveStorage } from './mergedPlugins';
 import { registerPluginCommands } from './pluginCommands';
 import { createPluginStorage } from './pluginStorage';
 
@@ -48,6 +49,12 @@ export async function startPlugins({ plugins: list, commands, router, db, settin
   registerPluginCommands(commands, router, plugins);
   // installed plugins (from a URL or file) after the core ones, so ids of core plugins win
   await startExternalPlugins(db, plugins, commands).catch((error: unknown) => console.error('[ovaro] installed plugins', error));
+  // stored values of plugins that are part of another one now (ADR-009) move to it before it starts
+  for (const [merged, holder] of Object.entries(MERGED_INTO)) {
+    if (plugins.get(holder) && !plugins.get(merged)) {
+      await moveStorage(db, merged, holder).catch((error: unknown) => console.error('[ovaro] plugin storage', merged, error));
+    }
+  }
   await plugins.activateAll();
   return plugins;
 }

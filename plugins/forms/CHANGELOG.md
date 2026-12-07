@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0] – 2026-12-07
+
+### Changed
+
+- Holds the Workflow tab now (it was the plugin `view-workflow` up to 1.1.0): **Forms and workflow** in one plugin.
+  Installing it replaces the Workflow view plugin.
+
 ## [1.1.0] – 2026-12-06
 
 ### Changed
