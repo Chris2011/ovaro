@@ -433,6 +433,9 @@ Legend: `[ ] open · [~] in progress · [x] done`
 
 ## Log
 
+- 2026-12-08 – **Local without sign-in:** `npm run dev` is the demo locally (`vite --mode demo`: memory backend, sample
+  workspace, all plugins; in dev also the AI assistant and the remote API), `npm run dev:server` the app against the
+  Ovaro server with sign-in. Production is unchanged: server and sign-in always.
 - 2026-12-07 – **Server first** (P17, ADR-010): the data moved from IndexedDB to the Ovaro server with PostgreSQL
   (`server/db.ts`: users, identities, sessions, workspaces with root JSON, `records` one row per record, `changes`,
   `user_settings`, `plugin_data`). The sync server's patch protocol is the core's: `src/workspace/serverSync.ts` sends

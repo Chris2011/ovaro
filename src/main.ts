@@ -8,7 +8,8 @@ import { startSignIn } from '@/backend/startSignIn';
 import { showAppSkeleton } from '@/shell/appSkeleton';
 import { builtinPlugins } from './plugins';
 
-// the demo on the web (`vite build --mode demo`): its own plugins and data, no service worker
+// the demo (`vite build --mode demo` on the web, `npm run dev` locally): its own plugins and data in memory, no
+// server, no sign-in, no service worker
 const DEMO = import.meta.env.MODE === 'demo';
 
 const hideSkeleton = showAppSkeleton();

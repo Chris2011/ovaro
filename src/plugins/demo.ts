@@ -13,9 +13,9 @@ import { builtinPlugins } from './index';
  * The plugins of the demo on the web (`vite build --mode demo`, ADR-009): the built-in ones without those that need
  * a server, a model or a key (AI assistant, remote API), and the installable ones that show what Ovaro can
  * do – built in here, so nobody installs anything. Left out: the ones that talk to other services (Asana, GitHub,
- * webhooks, AI helpers).
+ * webhooks, AI helpers). Locally (`npm run dev`) the dev server has the AI proxy and the remote API, so they stay.
  */
-const LEFT_OUT = new Set(['ai-assistant', 'remote-api', 'example']);
+const LEFT_OUT = new Set(import.meta.env.DEV ? [] : ['ai-assistant', 'remote-api', 'example']);
 
 const SHOWCASE: Plugin[] = [
   viewTimelinePlugin,

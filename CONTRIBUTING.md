@@ -10,19 +10,30 @@ current Chrome (for the browser tests).
 
 ```bash
 npm install
+npm run dev              # Ovaro on http://localhost:5290 – no server, no sign-in
+```
+
+`npm run dev` is the demo, locally: the sample workspace in memory, every plugin built in, the AI proxy and the remote
+API on. Nothing is stored – a reload starts again. Good for working on the UI and for showing Ovaro to people.
+
+To work like production – with the Ovaro server, PostgreSQL and the sign-in:
+
+```bash
 npm run db               # PostgreSQL in Docker on localhost:5432, with the databases ovaro and ovaro_test
 cp .env.example .env     # its development values work as they are
 npm run server           # the Ovaro server on port 8787 (reads .env)
-npm run dev              # in a second terminal: the app (Vite) on port 5290
+npm run dev:server       # in a second terminal: the app (Vite) on port 5290
 ```
 
 Then open <http://localhost:5290> and sign in with any e-mail address (the development sign-in, `OVARO_DEV_LOGIN=1`
-in `.env`). The dev server passes `/api`, `/auth` and `/hooks` on to the Ovaro server; `OVARO_SERVER_URL` points it
-elsewhere. `npm install` also activates the git hooks (see below).
+in `.env`; Google or another provider only when its values are set). The dev server passes `/api`, `/auth` and
+`/hooks` on to the Ovaro server; `OVARO_SERVER_URL` points it elsewhere. `npm install` also activates the git hooks
+(see below).
 
 | Command                                         | Purpose                                                                                                         |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                                   | Development server (with the remote API and the AI proxy); needs `npm run server`                               |
+| `npm run dev`                                   | Local demo: sample workspace in memory, no server, no sign-in (with the remote API and the AI proxy)            |
+| `npm run dev:server`                            | Development server against the Ovaro server, with sign-in (like production); needs `npm run server`             |
 | `npm run server`                                | The Ovaro server on port 8787 – API, sign-in, data; reads `.env` (see Ovaro server)                             |
 | `npm run db`                                    | PostgreSQL for development and tests in Docker (`compose.dev.yaml`, localhost:5432)                             |
 | `npm run build`                                 | Type check + production build in `dist/`                                                                        |

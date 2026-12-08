@@ -15,6 +15,19 @@
       "port": 5290
     },
     {
+      "name": "ovaro-signed-in",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:server",
+        "--",
+        "--port",
+        "5290",
+        "--strictPort"
+      ],
+      "port": 5290
+    },
+    {
       "name": "ovaro-server",
       "runtimeExecutable": "npm",
       "runtimeArgs": [
