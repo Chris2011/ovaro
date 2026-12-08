@@ -724,6 +724,7 @@
     "hideTab": "Hide “{tab}”",
     "syncedWith": "Synced with {app} – open it there",
     "importedFrom": "Imported from {app} (sync is off) – open it there",
+    "syncNote": "Synced with {app}: what you change here also changes the original in {app}, and changes there come here.",
     "customize": "Customize",
     "customizeTitle": "Customize “{name}”",
     "fields": "Fields",

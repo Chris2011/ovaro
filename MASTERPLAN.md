@@ -433,6 +433,8 @@ Legend: `[ ] open · [~] in progress · [x] done`
 
 ## Log
 
+- 2026-12-08 – **Synced projects say so:** `ProjectHeader` shows `project.syncNote` under the name while
+  `project.source` is set and not paused (the chip's tooltip alone was easy to miss). App 0.5.1.
 - 2026-12-08 – **Asana backups open again:** the file of asana-sync's "Download all projects" (`format:
   ovaro-asana-backup`) was read by the JSON format and called damaged. Formats can now know a file by its content
   (`DataFormat.sniff`, wins over the extension and over the chosen button); asana-sync 1.2.0 registers

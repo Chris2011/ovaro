@@ -165,5 +165,13 @@ async function remove() {
         </div>
       </OvPopover>
     </div>
+    <!-- a synced project is shared with the other app: say so every time, not only in a tooltip -->
+    <p
+      v-if="project.source && !project.source.paused"
+      class="flex basis-full items-center gap-1.5 text-xs text-info"
+      data-testid="project-sync-note"
+    >
+      <OvIcon name="repeat" :size="12" />{{ t('project.syncNote', { app: project.source.label }) }}
+    </p>
   </header>
 </template>
