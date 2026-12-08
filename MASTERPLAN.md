@@ -433,6 +433,15 @@ Legend: `[ ] open · [~] in progress · [x] done`
 
 ## Log
 
+- 2026-12-08 – **Asana backups open again:** the file of asana-sync's "Download all projects" (`format:
+  ovaro-asana-backup`) was read by the JSON format and called damaged. Formats can now know a file by its content
+  (`DataFormat.sniff`, wins over the extension and over the chosen button); asana-sync 1.2.0 registers
+  `asana-backup`, which runs each project through `applyPull` on a copy of the workspace and imports what the copy
+  gained as a fragment (projects with `source.paused`, so not grouped as synced). Without the plugin the JSON format
+  throws `format.needsPlugin`. Checked with a real backup: 41 projects, 3374 tasks, 1212 comments in 1.8 s.
+- 2026-12-08 – **Plugins page with tabs:** Installed / Available (`OvTabs`; `?tab=available` or `?install=` opens the
+  second). Locally (dev build in demo mode) the catalog installs too. The demo note's Plugins button pointed at the
+  app itself locally (portal URL = one folder up from `/`); in dev it now opens Plugins › Available.
 - 2026-12-08 – **Local without sign-in:** `npm run dev` is the demo locally (`vite --mode demo`: memory backend, sample
   workspace, all plugins; in dev also the AI assistant and the remote API), `npm run dev:server` the app against the
   Ovaro server with sign-in. Production is unchanged: server and sign-in always.

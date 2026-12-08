@@ -27,7 +27,7 @@ export interface FormatsService {
   register(format: DataFormat): Disposable;
   /** Every registered format (reactive). */
   list(): readonly DataFormat[];
-  formatFor(name: string, type?: string): DataFormat | undefined;
+  formatFor(name: string, type?: string, file?: DataFile): DataFormat | undefined;
   /** For a file picker's `accept`. */
   accept(): string;
   /** Reads a file; throws `format.unknown` or `format.broken`. */

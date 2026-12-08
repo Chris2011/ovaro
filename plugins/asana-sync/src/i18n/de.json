@@ -58,6 +58,7 @@
       }
     },
     "backup": "Alle Projekte herunterladen (Backup)",
+    "backupFormat": "Asana-Backup (.json)",
     "backupHint": "Speichert jedes Projekt dieses Asana-Workspaces – Abschnitte, Aufgaben, Unteraufgaben, Kommentare, eigene Felder mit ihren Werten (soweit dein Asana-Tarif sie in der API freigibt) und alle Tags – als eine JSON-Datei auf deinem Computer. In Asana ändert sich nichts. Große Workspaces dauern ein paar Minuten (Asana begrenzt die Anfragen pro Minute).",
     "backupProgress": "Backup: Projekt {done} von {total} – {name}",
     "backupDone": "Backup gespeichert: {projects} Projekte mit {tasks} Aufgaben in „{name}“ (dein Download-Ordner).",

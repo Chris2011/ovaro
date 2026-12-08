@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0] – Unreleased
+
+### Added
+
+- **Open a backup again.** A backup ("Download all projects") opens under **More › Import & export** – with any
+  of the import buttons or as JSON: every project in it comes in as a new project, with its sections, tasks, subtasks,
+  comments, fields, tags and people. The projects are copies; they say they came from Asana but do not sync.
+
 ## [1.1.1] – 2026-12-07
 
 ### Changed

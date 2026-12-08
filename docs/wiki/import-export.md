@@ -10,6 +10,7 @@
 | [JSON](../../src/plugins/builtin/import-export/README.md#json)                 | task lists of other work-management tools as a new project      | a project                      |
 | [CSV](../../src/plugins/builtin/import-export/README.md#csv)                   | spreadsheets, with a column mapping                             | a project as a spreadsheet     |
 | [Trello](../../plugins/more-formats/README.md#trello-import) (plugin)          | a board export as a project                                     | –                              |
+| [Asana backup](../../plugins/asana-sync/README.md) (plugin)                    | every project of the backup as a new project                    | in the plugin (all projects)   |
 | [Calendar](../../plugins/more-formats/README.md#calendar-export-ics) (plugin)  | –                                                               | tasks with a due date (`.ics`) |
 
 A project can also be exported on its own (its **…** menu) and brought into another workspace: new things come in,

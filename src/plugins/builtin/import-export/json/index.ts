@@ -1,4 +1,4 @@
-import { type PluginContext } from '@/plugin-api';
+import { AppError, type PluginContext } from '@/plugin-api';
 import { apiJsonToFragment, ovaroJsonToFragment, projectToApiJson, type ApiTask, type Fragment } from './json';
 
 /**
@@ -15,7 +15,11 @@ export function activateJson(ctx: PluginContext): void {
     mimeTypes: ['application/json'],
     scopes: ['project'],
     read: async (file, ws) => {
-      const data = JSON.parse(formats.text(file)) as { data?: unknown } & Fragment;
+      const data = JSON.parse(formats.text(file)) as { data?: unknown; format?: unknown } & Fragment;
+      // a file of another kind (e.g. an Asana backup of the Asana sync plugin): its plugin reads it, not this one
+      if (typeof data.format === 'string') {
+        throw new AppError('format.needsPlugin', `"${file.name}" is a ${data.format} file`, { name: file.name, format: data.format });
+      }
       if (Array.isArray(data.data)) {
         const { fragment, projectId } = apiJsonToFragment(data.data as ApiTask[], ws, file.name.replace(/\.[^.]+$/, ''));
         return { kind: 'fragment', fragment, projectId };

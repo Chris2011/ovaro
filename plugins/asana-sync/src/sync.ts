@@ -93,6 +93,49 @@ export const emptyConnection = (): Connection => ({ token: '', workspaces: [], w
 
 const MY_TASKS = ['myTasks.recentlyAssigned', 'myTasks.doToday', 'myTasks.doNextWeek', 'myTasks.doLater'];
 
+/** A person with My tasks, made inside the pull's mutation (the core's user.create cannot run inside it). */
+export const addUser =
+  (w: Workspace) =>
+  (u: { name: string; email: string }): Id => {
+    const id = newId();
+    // shortcut: duplicates the core's user.create + addMyTasks; move to a core helper if a second plugin needs it
+    const colors = ['purple', 'green', 'orange', 'blue', 'magenta', 'aqua', 'indigo', 'yellow-orange'] as const;
+    w.users[id] = {
+      id,
+      name: u.name,
+      email: u.email,
+      color: colors[Object.keys(w.users).length % colors.length]!,
+      capacity: 40,
+      role: 'member',
+    };
+    const pid = newId();
+    const sectionIds = MY_TASKS.map((name) => {
+      const sid = newId();
+      w.sections[sid] = { id: sid, projectId: pid, name, taskIds: [] };
+      return sid;
+    });
+    w.projects[pid] = {
+      id: pid,
+      kind: 'my-tasks',
+      name: 'myTasks.title',
+      color: 'blue',
+      icon: 'list',
+      ownerId: id,
+      memberIds: [id],
+      privacy: 'private',
+      description: '',
+      sectionIds,
+      customFieldIds: [],
+      views: ['list', 'board', 'calendar', 'files'],
+      viewConfigs: {},
+      archived: false,
+      resources: [],
+      baselines: [],
+      createdAt: new Date().toISOString(),
+    };
+    return id;
+  };
+
 /**
  * Pull, push and sync of one project, on top of the plugin's commands. Links live per Ovaro workspace in the plugin
  * storage (`links:<workspace id>`); the workspace changes of a pull are one undoable command (`asana-sync.applyPull`).
@@ -113,49 +156,6 @@ export function createSync(ctx: PluginContext) {
     }
     return createApi(c.token);
   };
-
-  /** A person with My tasks, made inside the pull's mutation (the core's user.create cannot run inside it). */
-  const addUser =
-    (w: Workspace) =>
-    (u: { name: string; email: string }): Id => {
-      const id = newId();
-      // shortcut: duplicates the core's user.create + addMyTasks; move to a core helper if a second plugin needs it
-      const colors = ['purple', 'green', 'orange', 'blue', 'magenta', 'aqua', 'indigo', 'yellow-orange'] as const;
-      w.users[id] = {
-        id,
-        name: u.name,
-        email: u.email,
-        color: colors[Object.keys(w.users).length % colors.length]!,
-        capacity: 40,
-        role: 'member',
-      };
-      const pid = newId();
-      const sectionIds = MY_TASKS.map((name) => {
-        const sid = newId();
-        w.sections[sid] = { id: sid, projectId: pid, name, taskIds: [] };
-        return sid;
-      });
-      w.projects[pid] = {
-        id: pid,
-        kind: 'my-tasks',
-        name: 'myTasks.title',
-        color: 'blue',
-        icon: 'list',
-        ownerId: id,
-        memberIds: [id],
-        privacy: 'private',
-        description: '',
-        sectionIds,
-        customFieldIds: [],
-        views: ['list', 'board', 'calendar', 'files'],
-        viewConfigs: {},
-        archived: false,
-        resources: [],
-        baselines: [],
-        createdAt: new Date().toISOString(),
-      };
-      return id;
-    };
 
   ctx.commands.register({
     id: 'asana-sync.applyPull',

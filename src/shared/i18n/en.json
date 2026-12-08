@@ -260,7 +260,8 @@
     },
     "format": {
       "unknown": "Ovaro cannot open “{name}” – no switched-on plugin knows this kind of file.",
-      "broken": "“{name}” could not be read – the file seems damaged ({detail})."
+      "broken": "“{name}” could not be read – the file seems damaged ({detail}).",
+      "needsPlugin": "“{name}” is a file of another kind ({format}). Install the plugin that opens it under More › Plugins › Available, then open the file again."
     },
     "tasks": {
       "notFound": "Task not found."
@@ -351,6 +352,10 @@
       "error": "Error"
     },
     "empty": "No plugins installed.",
+    "tabs": {
+      "installed": "Installed",
+      "available": "Available"
+    },
     "community": "Community plugin",
     "packageEnable": "Turn all on",
     "packageDisable": "Turn all off",

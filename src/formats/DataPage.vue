@@ -47,6 +47,12 @@ async function compare(onlyProject?: string) {
   if (!file) {
     return;
   }
+  // a file another format knows by its content (an Asana backup) goes to that format
+  const data = { name: file.name, type: file.type, data: await file.arrayBuffer() };
+  if (formats.some((f) => f.read && f.sniff?.(data))) {
+    await run('data.import', { file });
+    return;
+  }
   try {
     const { incoming, projectIds } = readOvaroFile(JSON.parse(await file.text()));
     // a project file compares its project; a workspace file all projects, or only the chosen one

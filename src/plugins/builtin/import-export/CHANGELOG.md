@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.1] – Unreleased
+
+### Changed
+
+- A JSON file of another kind (e.g. an Asana backup) is no longer called damaged: Ovaro says which kind it is and that
+  a plugin under **More › Plugins › Available** opens it. A format that knows a file by its content reads it, whichever
+  import button was used.
+
 ## [1.0.0] – 2026-12-07 · Ovaro 0.3.0
 
 ### Added

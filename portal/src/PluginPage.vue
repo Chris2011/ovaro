@@ -26,7 +26,7 @@ const html = computed(() => renderMarkdown(plugin.readme));
       <code class="address">{{ pluginAddress(plugin) }}</code>
     </p>
     <p class="hint">
-      In Ovaro: <em>More › Plugins › Install</em>, paste the address, <em>Install</em>. Plugins run with the app’s rights – install only
+      In Ovaro: <em>More › Plugins › Available</em>, paste the address, <em>Install</em>. Plugins run with the app’s rights – install only
       what you trust.
     </p>
     <p v-if="plugin.permissions">

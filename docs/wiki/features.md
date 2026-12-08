@@ -1,6 +1,6 @@
 # Features
 
-"(plugin)" marks the plugins you install when you need them – from the list under **More › Plugins › Install** or
+"(plugin)" marks the plugins you install when you need them – from the list under **More › Plugins › Available** or
 from the [plugin portal](https://chris2011.github.io/ovaro/). Everything else comes with Ovaro. [Plugins](plugins.md)
 
 ![A project in the List view](../screenshots/hero.png)

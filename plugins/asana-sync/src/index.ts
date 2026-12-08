@@ -4,6 +4,7 @@ import { AppError, type Plugin, type Workspace } from '@/plugin-api';
 import { createApi } from './api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import { isBackup, readBackup, type AsanaBackup } from './restore';
 import { addReport, createSync, emptyReport, type SyncReport } from './sync';
 import pkg from '../package.json';
 
@@ -41,6 +42,16 @@ export const asanaSyncPlugin: Plugin = {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
     const sync = createSync(ctx);
+    // a backup ("Download all projects") opens again under Import: its projects come in as new ones
+    const formats = ctx.services.get('formats');
+    formats.register({
+      id: 'asana-backup',
+      name: 'asana-sync.backupFormat',
+      extensions: ['json'],
+      scopes: [],
+      sniff: isBackup,
+      read: async (file, ws) => readBackup(JSON.parse(formats.text(file)) as AsanaBackup, ws),
+    });
     const run = async (projectId: string | undefined, job: () => Promise<SyncReport>) => {
       status.value = { busy: true, projectId };
       try {

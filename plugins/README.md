@@ -10,7 +10,7 @@ There are two kinds of plugins:
 | ---------- | -------------------------------------------------------- | ----------------------------------------------------------- |
 | Where      | `src/plugins/builtin/<id>/`                              | `plugins/<id>/` here – or any folder on the web             |
 | What       | what every team needs from the first day (ADR-009)       | everything else: more views, goals, connectors …            |
-| Ships      | with Ovaro, switched on and off under **More › Plugins** | installed by each user from **More › Plugins › Install**    |
+| Ships      | with Ovaro, switched on and off under **More › Plugins** | installed by each user from **More › Plugins › Available**  |
 | Built      | with the app                                             | on its own (`npm run plugins:build`), released on its own   |
 | Start from | `src/plugins/builtin/example/` and CONTRIBUTING.md       | `plugins/confetti/` (small) or `plugins/goals/` (a big one) |
 
@@ -25,7 +25,7 @@ npm run plugins:build                         # builds every package into public
 npm run dev                                   # builds them too, then starts Ovaro
 ```
 
-Open Ovaro, **More › Plugins › Install**: your plugin is in the list. Click **Install**, look at what Ovaro shows
+Open Ovaro, **More › Plugins › Available**: your plugin is in the list. Click **Install**, look at what Ovaro shows
 about it, and install it. After a change, run `npm run plugins:build` again, uninstall it and install it again.
 
 ## The package

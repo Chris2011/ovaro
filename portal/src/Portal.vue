@@ -50,7 +50,7 @@ useEventListener(window, 'hashchange', () => {
     <h1>Plugins for Ovaro</h1>
     <p class="lead">
       Add what your team needs to Ovaro: more views, goals and reports, pages and tables, connections to other tools. To install one, copy
-      its address and paste it in Ovaro under <em>More › Plugins › Install</em> – Ovaro shows what it asks for before anything runs.
+      its address and paste it in Ovaro under <em>More › Plugins › Available</em> – Ovaro shows what it asks for before anything runs.
     </p>
     <div class="tools">
       <input v-model="search" type="search" placeholder="Search plugins …" aria-label="Search plugins" />

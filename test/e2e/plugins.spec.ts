@@ -147,3 +147,42 @@ test('a webhook gets a signed call when a task is completed', async ({ page }) =
   await expect.poll(() => calls.find((c) => c.event === 'task.completed')?.body.task?.name).toBe('Call the printer');
   expect(calls.find((c) => c.event === 'task.completed')!.signature).toMatch(/^sha256=[0-9a-f]{64}$/);
 });
+
+test('an Asana backup opens again: without its plugin Ovaro says which one it needs, with it the projects come in', async ({ page }) => {
+  const backup = {
+    app: 'asana',
+    format: 'ovaro-asana-backup',
+    version: 2,
+    user: { gid: 'ME', name: 'Me', email: 'me@example.org' },
+    projects: [
+      {
+        project: { gid: 'P1', name: 'Restored from Asana' },
+        sections: [{ gid: 'S1', name: 'To do' }],
+        tasks: [
+          { gid: 'T1', name: 'Backup task', completed: false, memberships: [{ project: { gid: 'P1' }, section: { gid: 'S1' } }] },
+          { gid: 'T2', name: 'Backup subtask', completed: false, parent: { gid: 'T1' }, memberships: [] },
+        ],
+        stories: {},
+      },
+    ],
+  };
+  const file = {
+    name: 'asana-backup-Team-2026-12-08.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(backup, null, 2)),
+  };
+  const open = async () => {
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'JSON (tasks)', exact: true }).click();
+    await (await chooser).setFiles(file);
+  };
+  await page.goto('/data');
+  await open();
+  await expect(page.getByTestId('toast').filter({ hasText: 'More › Plugins › Available' })).toBeVisible();
+
+  await installPlugins(page, ['asana-sync']);
+  await page.goto('/data');
+  await open();
+  await expect(page.getByTestId('project-name')).toHaveValue('Restored from Asana');
+  await expect(page.getByTestId('list-row').getByRole('textbox')).toHaveValue('Backup task');
+});

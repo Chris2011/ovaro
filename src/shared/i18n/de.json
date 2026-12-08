@@ -260,7 +260,8 @@
     },
     "format": {
       "unknown": "Ovaro kann „{name}“ nicht öffnen – kein eingeschaltetes Plugin kennt diese Dateiart.",
-      "broken": "„{name}“ konnte nicht gelesen werden – die Datei scheint beschädigt ({detail})."
+      "broken": "„{name}“ konnte nicht gelesen werden – die Datei scheint beschädigt ({detail}).",
+      "needsPlugin": "„{name}“ ist eine Datei anderer Art ({format}). Installiere das Plugin, das sie öffnet, unter Mehr › Plugins › Verfügbar und öffne die Datei dann noch einmal."
     },
     "tasks": {
       "notFound": "Aufgabe nicht gefunden."
@@ -352,6 +353,10 @@
       "error": "Fehler"
     },
     "empty": "Keine Plugins installiert.",
+    "tabs": {
+      "installed": "Installiert",
+      "available": "Verfügbar"
+    },
     "packageEnable": "Alle einschalten",
     "packageDisable": "Alle ausschalten",
     "packages": {

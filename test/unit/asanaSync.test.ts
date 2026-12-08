@@ -11,7 +11,10 @@ import {
   toColor,
   touchedHere,
 } from '../../plugins/asana-sync/src/plan';
+import { BACKUP_FORMAT, isBackup, readBackup } from '../../plugins/asana-sync/src/restore';
 import { emptyLinks, type AsanaTask, type RemoteProject } from '../../plugins/asana-sync/src/types';
+import { formatFor, registerFormat } from '@/formats/formats';
+import { mergeFragment } from '@/formats/mergeFragment';
 import { createWorkspace } from '@/workspace/schema';
 
 let seq = 0;
@@ -427,5 +430,72 @@ describe('Asana sync', () => {
     expect(toColor('dark-blue')).toBe('blue');
     expect(toColor('light-warm-gray')).toBe('cool-gray');
     expect(toColor(null)).toBe('none');
+  });
+});
+
+describe('Asana backup', () => {
+  const file = (data: unknown) => ({
+    name: 'asana-backup-Team-2026-12-02.json',
+    type: '',
+    data: new TextEncoder().encode(JSON.stringify(data, null, 2)).buffer,
+  });
+  const backup = () => {
+    const { me, ...project } = sample();
+    const second = {
+      ...project,
+      project: { gid: 'P2', name: 'Second' },
+      tasks: [task('T9', 'Other', { memberships: [{ project: { gid: 'P2' }, section: { gid: 'S1' } }] })],
+      stories: {},
+    };
+    return { app: 'asana', format: BACKUP_FORMAT, version: 2, user: me, projects: [project, second] };
+  };
+
+  it('knows its file by the content and reads every project as new ones, with subtasks, comments and people', () => {
+    expect(isBackup(file(backup()))).toBe(true);
+    expect(isBackup(file({ data: [] }))).toBe(false);
+    const ws = createWorkspace('Test');
+    const before = JSON.stringify(ws);
+    const result = readBackup(backup(), ws);
+    expect(JSON.stringify(ws)).toBe(before);
+    if (result.kind !== 'fragment') {
+      throw new Error('fragment expected');
+    }
+    mergeFragment(ws, result.fragment);
+    const names = Object.values(ws.projects)
+      .filter((p) => p.kind !== 'my-tasks')
+      .map((p) => p.name);
+    expect(names).toEqual(expect.arrayContaining(['ToDos', 'Second']));
+    const tasks = Object.values(ws.tasks);
+    expect(tasks.map((t) => t.name)).toEqual(expect.arrayContaining(['ToDo App', 'Login', 'Sub-sub', 'Other']));
+    const app = tasks.find((t) => t.name === 'ToDo App')!;
+    expect(app.assigneeId).toBe(ws.meId);
+    expect(app.subtaskIds).toHaveLength(2);
+    expect(Object.values(ws.stories).some((s) => s.target.id === app.id && s.text === 'First comment')).toBe(true);
+    expect(Object.values(ws.users).some((u) => u.email === 'mara@x.de')).toBe(true);
+    expect(result.projectId).toBe(Object.values(ws.projects).find((p) => p.name === 'ToDos')!.id);
+    // a copy, not a synced project
+    expect(ws.projects[result.projectId!]!.source).toMatchObject({ app: 'asana', paused: true });
+  });
+
+  it('is read by its own format, not by the JSON format that shares the extension', async () => {
+    const json = registerFormat({
+      id: 'json',
+      name: 'JSON',
+      extensions: ['json'],
+      scopes: [],
+      read: async () => ({ kind: 'fragment', fragment: {} }),
+    });
+    const own = registerFormat({
+      id: 'asana-backup',
+      name: 'Asana',
+      extensions: ['json'],
+      scopes: [],
+      sniff: isBackup,
+      read: async () => ({ kind: 'fragment', fragment: {} }),
+    });
+    expect(formatFor('a.json', '', file(backup()))?.id).toBe('asana-backup');
+    expect(formatFor('a.json', '', file({ data: [] }))?.id).toBe('json');
+    json.dispose();
+    own.dispose();
   });
 });
