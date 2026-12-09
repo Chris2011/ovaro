@@ -2,6 +2,7 @@ import { Dexie } from 'dexie';
 import type { CommandRegistry } from '@/commands/registry';
 import { toast } from '@/toast/toasts';
 import { migrateWorkspace } from '@/workspace/schema';
+import type { Workspace } from '@/workspace/types';
 import type { Backend } from './backend';
 
 /** The database where Ovaro kept everything in the browser before 0.4.0 (ADR-010). */
@@ -21,6 +22,14 @@ async function localWorkspaces(): Promise<unknown[]> {
   } finally {
     db.close();
   }
+}
+
+/** The workspaces this browser still holds, migrated to the current schema (the local demo shows them, ADR-010). */
+export async function keptWorkspaces(): Promise<Workspace[]> {
+  return (await localWorkspaces()).flatMap((raw) => {
+    const ws = migrateWorkspace(raw);
+    return ws.ok ? [ws.value] : [];
+  });
 }
 
 /**

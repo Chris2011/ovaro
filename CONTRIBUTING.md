@@ -14,7 +14,9 @@ npm run dev              # Ovaro on http://localhost:5290 – no server, no sign
 ```
 
 `npm run dev` is the demo, locally: the sample workspace in memory, every plugin built in, the AI proxy and the remote
-API on. Nothing is stored – a reload starts again. Good for working on the UI and for showing Ovaro to people.
+API on. Nothing is stored – a reload starts again. Good for working on the UI and for showing Ovaro to people. A
+browser that still holds workspaces from before the server (the old database `ovaro`) shows those instead of the
+sample – only locally, never in the demo on the web.
 
 To work like production – with the Ovaro server, PostgreSQL and the sign-in:
 

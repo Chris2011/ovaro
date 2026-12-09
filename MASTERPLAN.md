@@ -433,6 +433,9 @@ Legend: `[ ] open · [~] in progress · [x] done`
 
 ## Log
 
+- 2026-12-09 – **Local demo shows kept workspaces:** `demoBackend` loads `keptWorkspaces()` (the pre-server
+  IndexedDB `ovaro`, migrated) instead of `sampleWorkspace()` when `import.meta.env.DEV` – the Asana import of
+  2026-12-02 lived there and vanished from `npm run dev` with 0.4.1. Never in the web demo. App 0.6.1.
 - 2026-12-09 – **Split view:** `ProjectPage` opens a second project beside it with `?split=<id>&splitView=<view>`
   (`ProjectSplitPane`, the header's "Split view" button; side by side from `lg`, stacked below). The List puts the
   dragged task or section in the drag data (`application/x-ovaro-task` / `-section`), so the other pane's List takes

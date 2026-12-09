@@ -4,10 +4,17 @@ import { registerCornerItem } from '@/shell/cornerItems';
 import DemoBadge from './DemoBadge.vue';
 import { sampleWorkspace } from './sampleWorkspace';
 
-/** The demo build (`vite build --mode demo`) has no server: its data lives in memory and goes with the page. */
+/**
+ * The demo build (`vite build --mode demo`) has no server: its data lives in memory and goes with the page. Locally
+ * (`npm run dev`) the workspaces this browser kept from before the server come back instead of the sample – never on
+ * the web.
+ */
 export async function demoBackend() {
   const backend = createMemoryBackend({ id: 'demo', email: 'mia@example.org', name: 'Mia Kraus' });
-  await backend.workspaces.create(sampleWorkspace());
+  const kept = import.meta.env.DEV ? await import('@/backend/localData').then((m) => m.keptWorkspaces()).catch(() => []) : [];
+  for (const ws of kept.length ? kept : [sampleWorkspace()]) {
+    await backend.workspaces.create(ws);
+  }
   return backend;
 }
 
