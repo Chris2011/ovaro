@@ -433,6 +433,12 @@ Legend: `[ ] open · [~] in progress · [x] done`
 
 ## Log
 
+- 2026-12-09 – **Asana page:** `OvButton` has `loading` (spinner, blocked); the page keeps its own running jobs instead
+  of blocking every button on `status.busy` (syncs queue in `exclusive`, `setAuto` too now). Connection as a card.
+- 2026-12-09 – **Connected or not:** `ctx.ui.registerProjectSource({ apps, to, connected })` (`projectSource.ts`); asana-sync
+  and issue-sync use it, `ProjectHeader` shows connected / not connected / plugin missing. `project.source` alone says
+  nothing about the connection. `keptLinks()`: the `links:<workspace>` rows of the pre-server database come along (local
+  demo, `data.uploadLocal`), tokens do not. Sidebar filter no longer shrinks. App 0.7.0, both plugins 1.3.0.
 - 2026-12-09 – **Local demo shows kept workspaces:** `demoBackend` loads `keptWorkspaces()` (the pre-server
   IndexedDB `ovaro`, migrated) instead of `sampleWorkspace()` when `import.meta.env.DEV` – the Asana import of
   2026-12-02 lived there and vanished from `npm run dev` with 0.4.1. Never in the web demo. App 0.6.1.

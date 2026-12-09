@@ -11,7 +11,11 @@ import { sampleWorkspace } from './sampleWorkspace';
  */
 export async function demoBackend() {
   const backend = createMemoryBackend({ id: 'demo', email: 'mia@example.org', name: 'Mia Kraus' });
-  const kept = import.meta.env.DEV ? await import('@/backend/localData').then((m) => m.keptWorkspaces()).catch(() => []) : [];
+  const local = import.meta.env.DEV ? await import('@/backend/localData') : undefined;
+  const kept = (await local?.keptWorkspaces().catch(() => [])) ?? [];
+  for (const row of (await local?.keptLinks().catch(() => [])) ?? []) {
+    await backend.pluginData.set(row.pluginId, row.key, row.value);
+  }
   for (const ws of kept.length ? kept : [sampleWorkspace()]) {
     await backend.workspaces.create(ws);
   }

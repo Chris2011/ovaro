@@ -80,6 +80,16 @@ export const issueSyncPlugin: Plugin = {
       order: 95,
       when: (project) => !!project.source && PROVIDERS.includes(project.source.app as ProviderId),
     });
+    // an Ovaro before 0.7.0 does not have it yet
+    ctx.ui.registerProjectSource?.({
+      id: 'source',
+      apps: PROVIDERS,
+      to: '/issue-sync',
+      connected: (project) => {
+        const link = state.value.links.projects[project.id];
+        return !!link && state.value.connections.some((c) => c.id === link.connectionId);
+      },
+    });
     ctx.ui.registerProjectMenuItem({ id: 'sync', label: 'issue-sync.commands.sync', icon: 'repeat', command: 'issue-sync.syncFromMenu' });
 
     // live projects: every 5 minutes and a moment after changes to tasks (changes close together go as one)

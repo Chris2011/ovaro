@@ -6,12 +6,14 @@ import { computed } from 'vue';
  * With `to` it renders a router link, with `href` a plain link – same look.
  * `variant="bare"` keeps only the element (button or link) without the `btn` look, for clickable
  * things that look different (card, menu row, text link). For icon-only buttons use OvIconButton.
+ * `loading` shows a spinner before the label and blocks the button (not the link) while its own job runs.
  */
 const {
   variant = 'default',
   size = 'md',
   block = false,
   square = false,
+  loading = false,
   to,
   href,
 } = defineProps<{
@@ -20,6 +22,7 @@ const {
   block?: boolean;
   /** Same width as height, e.g. for a single icon. */
   square?: boolean;
+  loading?: boolean;
   to?: string;
   href?: string;
 }>();
@@ -42,5 +45,7 @@ const classes = computed(() => [VARIANTS[variant], SIZES[size], { 'btn-block': b
 <template>
   <RouterLink v-if="to" :to="to" :class="classes"><slot /></RouterLink>
   <a v-else-if="href" :href="href" :class="classes"><slot /></a>
-  <button v-else type="button" :class="classes"><slot /></button>
+  <button v-else type="button" :class="classes" :disabled="loading || undefined" :aria-busy="loading || undefined">
+    <span v-if="loading" class="loading loading-xs loading-spinner text-primary" aria-hidden="true" /><slot />
+  </button>
 </template>

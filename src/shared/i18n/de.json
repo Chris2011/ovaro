@@ -726,6 +726,11 @@
     "syncedWith": "Mit {app} synchronisiert – dort öffnen",
     "importedFrom": "Aus {app} importiert (Sync ist aus) – dort öffnen",
     "syncNote": "Mit {app} synchronisiert: Was du hier änderst, ändert auch das Original in {app} – und Änderungen dort kommen hierher.",
+    "syncStatus": "Sync-Status",
+    "syncOff": "Nicht mit {app} verbunden: Was du hier änderst, kommt dort erst an, wenn du dich wieder verbindest.",
+    "syncConnect": "Verbinden",
+    "syncUnknown": "Unklar, ob der Sync mit {app} läuft: Das Plugin dafür fehlt, ist aus oder veraltet.",
+    "syncPlugins": "Zu den Plugins",
     "split": {
       "open": "Geteilte Ansicht: ein zweites Projekt daneben öffnen",
       "close": "Geteilte Ansicht schließen",

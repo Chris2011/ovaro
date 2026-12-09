@@ -30,6 +30,7 @@ updated: 2026-12-02
 | `ctx.ui.registerTaskSection({ id, component, order })`                                               | a block in the task pane; component gets `task`                                       | –                                        |
 | `ctx.ui.registerCreateItem({ id, label, icon, command })`                                            | an entry of the top bar's Create menu                                                 | –                                        |
 | `ctx.ui.registerProjectMenuItem({ id, label, icon, command })`                                       | the project's "…" menu; command gets `{ id, projectId }`                              | –                                        |
+| `ctx.ui.registerProjectSource({ id, apps, to, connected })` | a sync plugin: is a project with this `source.app` connected right now? (note under its name) | `plugins/asana-sync/src/index.ts` |
 | `ctx.ui.registerSettingsSection`, `ctx.ui.registerCornerItem`                                        | settings page; bottom-right corner (Ovi)                                              | `src/plugins/builtin/guide/index.ts`     |
 
 - Settings sections and corner items take a component wrapped in `defineAsyncComponent(() => import(…))`; a bare `() => import()` works only for routes.

@@ -1,5 +1,5 @@
 import { useIntervalFn } from '@vueuse/core';
-import { shallowRef } from 'vue';
+import { shallowRef, watch } from 'vue';
 import { AppError, type Plugin, type Workspace } from '@/plugin-api';
 import { createApi } from './api';
 import de from './i18n/de.json';
@@ -42,6 +42,22 @@ export const asanaSyncPlugin: Plugin = {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
     const sync = createSync(ctx);
+    // the projects connected with Asana right now: a token, and a link to the project there
+    const connected = shallowRef(new Set<string>());
+    const refresh = async () => {
+      const [c, links] = await Promise.all([sync.connection(), sync.loadLinks()]);
+      connected.value = new Set(c.token ? Object.keys(links.projects) : []);
+    };
+    const stopWatch = watch([() => (ctx.workspace.get() as Workspace).id, () => status.value.busy], () => void refresh(), {
+      immediate: true,
+    });
+    // an Ovaro before 0.7.0 does not have it yet
+    ctx.ui.registerProjectSource?.({
+      id: 'source',
+      apps: ['asana'],
+      to: '/asana-sync',
+      connected: (project) => connected.value.has(project.id),
+    });
     // a backup ("Download all projects") opens again under Import: its projects come in as new ones
     const formats = ctx.services.get('formats');
     formats.register({
@@ -87,6 +103,7 @@ export const asanaSyncPlugin: Plugin = {
           workspaceGid:
             old.workspaceGid && me.workspaces.some((w) => w.gid === old.workspaceGid) ? old.workspaceGid : me.workspaces[0]?.gid,
         });
+        await refresh();
         return { name: me.name, workspaces: me.workspaces.map((w) => w.name) };
       },
     });
@@ -99,6 +116,7 @@ export const asanaSyncPlugin: Plugin = {
       run: async () => {
         const c = await sync.connection();
         await sync.saveConnection({ ...c, token: '', user: undefined });
+        await refresh();
       },
     });
     ctx.commands.register({
@@ -173,9 +191,7 @@ export const asanaSyncPlugin: Plugin = {
     });
     /** On: syncs by itself and sends changes at once. Off: stays as it is, nothing goes in or out by itself. */
     const setAuto = async (projectId: string, on: boolean) => {
-      const links = await sync.loadLinks();
-      links.auto[projectId] = on;
-      await sync.saveLinks(links);
+      await sync.setAuto(projectId, on);
       await ctx.commands.execute('asana-sync.markPaused', { projectId, paused: !on });
     };
     ctx.commands.register({
@@ -407,6 +423,7 @@ export const asanaSyncPlugin: Plugin = {
     // links from before names were kept: today's names count as synced, so a rename from now on is noticed
     void sync.rememberAllNames().catch(() => undefined);
     stop = () => {
+      stopWatch();
       timer.pause();
       sub.dispose();
       clearTimeout(pending);

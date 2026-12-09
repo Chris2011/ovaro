@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.3.0] – 2026-12-09
+
+### Added
+
+- Tells Ovaro (0.7.0 and later) whether a project is connected with Asana right now; the project says so under its
+  name, with a button to connect.
+
+### Changed
+
+- The connection is shown as a card: who is connected, the workspace and the options, each with its explanation.
+
+### Fixed
+
+- **Sync now** shows a spinner on that project only and leaves the other buttons usable: more projects can be started
+  and run one after the other. The list no longer disappears for a moment after a sync.
+
 ## [1.2.0] – 2026-12-08
 
 ### Added

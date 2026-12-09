@@ -3,6 +3,13 @@
 The plugin `issue-sync`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.3.0] – 2026-12-09
+
+### Added
+
+- Tells Ovaro (0.7.0 and later) whether a project is connected with the repository or Jira right now; the project says so under its
+  name, with a button to connect.
+
 ## [1.2.0] – 2026-12-07
 
 ### Changed

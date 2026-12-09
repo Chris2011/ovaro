@@ -9,6 +9,7 @@ import type { Project } from '@/workspace/types';
 import { useWorkspaceStore } from '@/workspace/workspaceStore';
 import ProjectCustomize from './ProjectCustomize.vue';
 import { projectMenuItems } from './projectMenu';
+import { projectSources } from './projectSource';
 import ProjectShare from './ProjectShare.vue';
 
 /**
@@ -30,6 +31,20 @@ const starred = computed(() => store.ws.favorites.includes(`project:${project.id
 const status = computed(() => (project.statusId ? store.ws.statusUpdates[project.statusId] : undefined));
 const members = computed(() => project.memberIds.map((id) => store.ws.users[id]).filter((u) => !!u));
 const STATUS_COLOR: Record<string, string> = { on_track: 'green', at_risk: 'yellow', off_track: 'red', on_hold: 'blue', complete: 'blue' };
+/** The sync of a project from another app: connected, not connected, or no plugin here that could say. */
+const sync = computed(() => {
+  const app = project.source?.paused ? undefined : project.source?.app;
+  if (!app) {
+    return undefined;
+  }
+  const source = projectSources.find((s) => s.apps.includes(app));
+  if (!source) {
+    return { text: 'project.syncUnknown', link: 'project.syncPlugins', to: '/plugins?tab=available', on: false };
+  }
+  return source.connected(project)
+    ? { text: 'project.syncNote', link: 'project.syncStatus', to: source.to, on: true }
+    : { text: 'project.syncOff', link: 'project.syncConnect', to: source.to, on: false };
+});
 const extra = computed(() => projectMenuItems.filter((i) => commands.has(i.command)));
 
 async function menu(command: string, params: Record<string, unknown> = {}) {
@@ -176,13 +191,16 @@ async function remove() {
         </div>
       </OvPopover>
     </div>
-    <!-- a synced project is shared with the other app: say so every time, not only in a tooltip -->
+    <!-- a synced project is shared with the other app: say so every time, and whether the connection is there -->
     <p
-      v-if="project.source && !project.source.paused"
-      class="flex basis-full items-center gap-1.5 text-xs text-info"
+      v-if="project.source && sync"
+      class="flex basis-full flex-wrap items-center gap-x-1.5 text-xs"
+      :class="sync.on ? 'text-info' : 'text-warning'"
       data-testid="project-sync-note"
+      :data-connected="sync.on"
     >
-      <OvIcon name="repeat" :size="12" />{{ t('project.syncNote', { app: project.source.label }) }}
+      <OvIcon :name="sync.on ? 'repeat' : 'bell'" :size="12" />{{ t(sync.text, { app: project.source.label }) }}
+      <OvButton variant="bare" :to="sync.to" class="underline" data-testid="project-sync-link">{{ t(sync.link) }}</OvButton>
     </p>
   </header>
 </template>

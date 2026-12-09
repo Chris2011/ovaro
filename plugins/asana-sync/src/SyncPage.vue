@@ -2,7 +2,7 @@
 import { computed, onMounted, shallowRef, type ShallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { PluginContext, Workspace } from '@/plugin-api';
-import { OvButton, OvColorDot, OvEmpty, OvIcon, OvInput, OvSelect, OvSkeletonRows, OvToggle } from '@/shared/ui';
+import { OvAvatar, OvButton, OvColorDot, OvEmpty, OvIcon, OvInput, OvSelect, OvSkeletonRows, OvToggle } from '@/shared/ui';
 import { toColor } from './plan';
 import SyncChanges from './SyncChanges.vue';
 import SyncConflicts from './SyncConflicts.vue';
@@ -75,6 +75,25 @@ async function load() {
 }
 onMounted(load);
 
+/** The jobs started here that still run (a project's gid, `publish:<id>`, `all` …): each shows on its own button. */
+const jobs = shallowRef(new Set<string>());
+async function job(key: string, work: () => Promise<unknown>) {
+  if (jobs.value.has(key)) {
+    return;
+  }
+  jobs.value = new Set(jobs.value).add(key);
+  try {
+    await work();
+  } finally {
+    const rest = new Set(jobs.value);
+    rest.delete(key);
+    jobs.value = rest;
+  }
+}
+/** This project syncs now: started here, or by itself. */
+const syncing = (row: RemoteRow) =>
+  jobs.value.has(row.gid) || (status.value.busy && !!row.projectId && status.value.projectId === row.projectId);
+
 async function connect() {
   error.value = undefined;
   const r = await ctx.commands.execute('asana-sync.connect', { token: token.value });
@@ -101,7 +120,8 @@ async function mirror(row: RemoteRow) {
     ? await ctx.commands.execute('asana-sync.sync', { projectId: row.projectId })
     : await ctx.commands.execute('asana-sync.pull', { gid: row.gid, auto: keepSyncing.value });
   await load();
-  if (r.ok && !row.projectId && typeof r.value === 'string') {
+  // opens the new project – unless other projects are still on their way
+  if (r.ok && !row.projectId && typeof r.value === 'string' && jobs.value.size === 1) {
     await ctx.ui.navigate(`/projects/${r.value}`);
   }
 }
@@ -158,6 +178,7 @@ const workspaceOptions = computed(() => (connection.value?.workspaces ?? []).map
 const when = (iso?: string) =>
   iso ? new Date(iso).toLocaleString(locale.value, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '–';
 const report = computed(() => status.value.report);
+const busyName = computed(() => ws.value.projects[status.value.projectId ?? '']?.name);
 </script>
 
 <template>
@@ -197,35 +218,61 @@ const report = computed(() => status.value.report);
     </section>
 
     <template v-else-if="connection">
-      <div class="mb-6 flex flex-wrap items-center gap-3 rounded-box bg-base-200 p-4 text-sm">
-        <OvIcon name="check-circle" class="text-success" />
-        <span>{{ t('asana-sync.connectedAs', { name: connection.user?.name ?? '', email: connection.user?.email ?? '' }) }}</span>
-        <label class="flex items-center gap-2">
-          {{ t('asana-sync.workspace') }}
-          <OvSelect
-            :model-value="connection.workspaceGid ?? ''"
-            size="sm"
-            :options="workspaceOptions"
-            :label="t('asana-sync.workspace')"
-            @update:model-value="setWorkspace"
-          />
-        </label>
-        <OvToggle :model-value="connection.withComments" :label="t('asana-sync.withComments')" @update:model-value="setComments" />
-        <OvToggle
-          :model-value="connection.livePush"
-          :label="t('asana-sync.livePush')"
-          :data-tip="t('asana-sync.livePushHint')"
-          data-testid="asana-live-push"
-          @update:model-value="setLivePush"
-        />
-        <OvButton size="xs" variant="ghost" class="ml-auto" @click="ctx.commands.execute('asana-sync.disconnect').then(load)">{{
-          t('asana-sync.disconnect')
-        }}</OvButton>
-      </div>
+      <section
+        class="mb-6 rounded-box border border-base-300 bg-base-200"
+        :aria-label="t('asana-sync.connection')"
+        data-testid="asana-connection"
+      >
+        <div class="flex items-center gap-3 p-4">
+          <OvAvatar :name="connection.user?.name" color="purple" size="md" />
+          <div class="min-w-0 flex-1">
+            <p class="flex flex-wrap items-center gap-x-2">
+              <span class="truncate font-semibold">{{ connection.user?.name }}</span>
+              <span class="flex items-center gap-1 text-xs text-success"
+                ><OvIcon name="check-circle" :size="13" />{{ t('asana-sync.connected') }}</span
+              >
+            </p>
+            <p class="truncate text-xs opacity-60">{{ connection.user?.email }}</p>
+          </div>
+          <OvButton size="sm" @click="ctx.commands.execute('asana-sync.disconnect').then(load)">{{ t('asana-sync.disconnect') }}</OvButton>
+        </div>
+        <div class="divide-y divide-base-300 border-t border-base-300 px-4">
+          <div class="flex items-center justify-between gap-3 py-3 text-sm">
+            {{ t('asana-sync.workspace') }}
+            <OvSelect
+              :model-value="connection.workspaceGid ?? ''"
+              size="sm"
+              :options="workspaceOptions"
+              :label="t('asana-sync.workspace')"
+              @update:model-value="setWorkspace"
+            />
+          </div>
+          <div class="py-3">
+            <OvToggle
+              class="w-full flex-row-reverse justify-between"
+              :model-value="connection.withComments"
+              :label="t('asana-sync.withComments')"
+              @update:model-value="setComments"
+            />
+            <p class="mt-0.5 pr-14 text-xs opacity-60">{{ t('asana-sync.withCommentsHint') }}</p>
+          </div>
+          <div class="py-3">
+            <OvToggle
+              class="w-full flex-row-reverse justify-between"
+              :model-value="connection.livePush"
+              :label="t('asana-sync.livePush')"
+              data-testid="asana-live-push"
+              @update:model-value="setLivePush"
+            />
+            <p class="mt-0.5 pr-14 text-xs opacity-60">{{ t('asana-sync.livePushHint') }}</p>
+          </div>
+        </div>
+      </section>
 
       <SyncConflicts :ctx="ctx" :busy="status.value.busy" />
       <div v-if="status.value.busy" role="status" class="mb-4 rounded-box border border-primary/40 bg-primary/5 p-3 text-sm">
-        {{ status.value.step || t('asana-sync.busy', { n: status.value.progress ?? 0 }) }}
+        <strong v-if="busyName" class="font-semibold">{{ busyName }}: </strong
+        >{{ status.value.step || t('asana-sync.busy', { n: status.value.progress ?? 0 }) }}
       </div>
       <p
         v-else-if="status.value.step"
@@ -263,34 +310,45 @@ const report = computed(() => status.value.report);
         <OvButton
           size="sm"
           class="ml-auto"
-          :disabled="status.value.busy"
+          :loading="jobs.has('backup')"
           data-testid="asana-backup"
-          @click="ctx.commands.execute('asana-sync.backup')"
+          @click="job('backup', () => ctx.commands.execute('asana-sync.backup'))"
         >
-          <OvIcon name="download" />{{ t('asana-sync.backup') }}
+          <OvIcon v-if="!jobs.has('backup')" name="download" />{{ t('asana-sync.backup') }}
         </OvButton>
       </div>
       <p class="mb-3 text-xs opacity-60">{{ t('asana-sync.backupHint') }}</p>
       <div class="mb-4 flex flex-wrap items-center gap-3 rounded-box border border-base-300 p-3">
         <p class="min-w-0 flex-1 basis-72 text-xs opacity-70">{{ t('asana-sync.syncAllHint') }}</p>
         <OvToggle v-model="keepSyncing" :label="t('asana-sync.keepSyncing')" data-testid="asana-keep-syncing" />
-        <OvButton size="sm" variant="primary" :disabled="status.value.busy || !remote.length" data-testid="asana-sync-all" @click="syncAll"
-          ><OvIcon name="repeat" />{{ t('asana-sync.syncAll') }}</OvButton
+        <OvButton
+          size="sm"
+          variant="primary"
+          :loading="jobs.has('all')"
+          :disabled="jobs.has('all') || !remote.length"
+          data-testid="asana-sync-all"
+          @click="job('all', syncAll)"
+          ><OvIcon v-if="!jobs.has('all')" name="repeat" />{{ t('asana-sync.syncAll') }}</OvButton
         >
       </div>
       <div class="mb-4 flex flex-wrap items-center gap-2 rounded-box border border-base-300 p-3">
         <p class="min-w-0 flex-1 basis-72 text-xs opacity-70">{{ t('asana-sync.csvHint') }}</p>
-        <OvButton size="sm" :disabled="status.value.busy" data-testid="asana-csv-fields" @click="importCsv"
+        <OvButton size="sm" data-testid="asana-csv-fields" @click="importCsv"
           ><OvIcon name="upload" />{{ t('asana-sync.csvFields') }}</OvButton
         >
       </div>
       <div class="mb-4 flex flex-wrap items-center gap-2 rounded-box border border-base-300 p-3">
         <p class="min-w-0 flex-1 basis-72 text-xs opacity-70">{{ t('asana-sync.favoritesHint') }}</p>
-        <OvButton size="sm" :disabled="status.value.busy" data-testid="asana-favorites" @click="importFavorites"
-          ><OvIcon name="star" />{{ t('asana-sync.favorites') }}</OvButton
+        <OvButton size="sm" :loading="jobs.has('favorites')" data-testid="asana-favorites" @click="job('favorites', importFavorites)"
+          ><OvIcon v-if="!jobs.has('favorites')" name="star" />{{ t('asana-sync.favorites') }}</OvButton
         >
       </div>
-      <OvSkeletonRows v-if="loading" :rows="4" :label="t('asana-sync.loading')" class="rounded-box border border-base-300" />
+      <OvSkeletonRows
+        v-if="loading && !remote.length"
+        :rows="4"
+        :label="t('asana-sync.loading')"
+        class="rounded-box border border-base-300"
+      />
       <ul v-else class="divide-y divide-base-300 rounded-box border border-base-300">
         <li v-for="row in remote" :key="row.gid" class="flex flex-wrap items-center gap-3 px-4 py-2.5" :data-testid="`remote-${row.gid}`">
           <OvColorDot :color="toColor(row.color)" />
@@ -310,11 +368,11 @@ const report = computed(() => status.value.report);
           <OvButton
             size="sm"
             :variant="row.projectId ? 'default' : 'primary'"
-            :disabled="status.value.busy"
+            :loading="syncing(row)"
             :data-testid="`mirror-${row.gid}`"
-            @click="mirror(row)"
+            @click="job(row.gid, () => mirror(row))"
           >
-            <OvIcon name="repeat" />{{ row.projectId ? t('asana-sync.syncNow') : t('asana-sync.mirror') }}
+            <OvIcon v-if="!syncing(row)" name="repeat" />{{ row.projectId ? t('asana-sync.syncNow') : t('asana-sync.mirror') }}
           </OvButton>
         </li>
         <li v-if="!remote.length && !loading" class="px-4 py-6 text-center text-sm opacity-60">{{ t('asana-sync.noProjects') }}</li>
@@ -326,8 +384,12 @@ const report = computed(() => status.value.report);
         <li v-for="p in localOnly" :key="p.id" class="flex items-center gap-3 px-4 py-2.5">
           <OvColorDot :color="p.color" />
           <span class="flex-1 truncate">{{ p.name }}</span>
-          <OvButton size="sm" variant="ghost" :disabled="status.value.busy" @click="publish(p.id, p.name)"
-            ><OvIcon name="upload" />{{ t('asana-sync.publish') }}</OvButton
+          <OvButton
+            size="sm"
+            variant="ghost"
+            :loading="jobs.has(`publish:${p.id}`)"
+            @click="job(`publish:${p.id}`, () => publish(p.id, p.name))"
+            ><OvIcon v-if="!jobs.has(`publish:${p.id}`)" name="upload" />{{ t('asana-sync.publish') }}</OvButton
           >
         </li>
       </ul>

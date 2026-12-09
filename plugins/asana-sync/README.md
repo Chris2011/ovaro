@@ -6,6 +6,9 @@ More → Asana sync. Paste a personal access token from Asana, choose the worksp
 Afterwards “Sync now” (or Automatic) sends what changed in Ovaro to Asana and brings changes from Asana here. Ovaro
 projects can be created in Asana too. The token is kept with your account on the Ovaro server, never in the workspace.
 
+A project says under its name whether it is connected with Asana. “Not connected” → **Connect** leads here: paste the
+token again; the projects keep their links, so nothing comes in twice.
+
 Nothing is overwritten blindly: each value is compared with what both sides had at the last sync. Changed on one
 side only, that side wins; changed on both sides, the page shows a conflict with both values and you pick one.
 Deleting here deletes in Asana only when the task was not changed there since.

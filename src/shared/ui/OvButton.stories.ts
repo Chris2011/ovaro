@@ -26,6 +26,8 @@ export const Outline: Story = { args: { variant: 'outline' } };
 export const Bare: Story = { args: { variant: 'bare' } };
 /** With `to` it renders a router link that looks the same. */
 export const Link: Story = { args: { to: '/settings' } };
+/** Its own job runs: spinner, not clickable. */
+export const Loading: Story = { args: { loading: true } };
 export const Sizes: Story = {
   render: () => ({
     components: { OvButton },

@@ -139,16 +139,17 @@ const toggle = (key: keyof typeof open.value) => (open.value = { ...open.value, 
     </nav>
 
     <template v-if="activeHub === 'work'">
-      <OvInput
-        v-if="activeProjects.length + allFavorites.length >= FILTER_FROM"
-        v-model="query"
-        type="search"
-        size="sm"
-        class="mx-1 mt-4 w-auto"
-        :placeholder="t('nav.filterProjects')"
-        :aria-label="t('nav.filterProjects')"
-        data-testid="sidebar-project-filter"
-      />
+      <!-- in a box of its own: as a flex item of the sidebar the field itself would shrink when the list is long -->
+      <div v-if="activeProjects.length + allFavorites.length >= FILTER_FROM" class="mt-4 px-1">
+        <OvInput
+          v-model="query"
+          type="search"
+          size="sm"
+          :placeholder="t('nav.filterProjects')"
+          :aria-label="t('nav.filterProjects')"
+          data-testid="sidebar-project-filter"
+        />
+      </div>
       <p v-if="query && !favorites.length && !projectsByTeam.length" class="mt-2 px-2 text-xs opacity-60">{{ t('projects.none') }}</p>
       <section v-if="favorites.length" class="mt-4">
         <OvButton

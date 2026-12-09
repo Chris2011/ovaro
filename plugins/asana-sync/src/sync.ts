@@ -972,6 +972,13 @@ export function createSync(ctx: PluginContext) {
     conflicts,
     resolve,
     api,
+    /** Whether a project syncs by itself; in line with the syncs, which keep the links in memory while they run. */
+    setAuto: (projectId: Id, on: boolean): Promise<void> =>
+      exclusive(async () => {
+        const links = await loadLinks();
+        links.auto[projectId] = on;
+        await saveLinks(links);
+      }),
     /** Mirrors an Asana project into Ovaro (first time) or brings its changes over (merged, see merge.ts). */
     pullProject: (projectGid: Gid, onProgress?: (n: number) => void): Promise<SyncReport> =>
       exclusive(async () => {
