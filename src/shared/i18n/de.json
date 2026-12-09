@@ -54,6 +54,8 @@
     "defaultViewHint": "Gilt, wenn du ein Projekt anklickst; die Tabs kannst du jederzeit wechseln.",
     "completeShortcut": "Strg+Enter erledigt die offene Aufgabe",
     "completeShortcutHint": "Aus: Strg+Enter sendet nur, was du schreibst (Kommentar, schnelle Aufgabe).",
+    "confirmDelete": "Vor dem Löschen einer Aufgabe nachfragen",
+    "confirmDeleteHint": "Zurückholen kannst du eine gelöschte Aufgabe in jedem Fall 30 Sekunden lang.",
     "subtaskDepthHint": "Wie tief Unteraufgaben gehen dürfen (Unteraufgaben von Unteraufgaben …). Weniger Ebenen löschen nichts: Tiefere Unteraufgaben rücken auf die tiefste erlaubte Ebene hoch.",
     "subtaskDepthMoved": "{n} Unteraufgaben sind eine oder mehrere Ebenen hochgerückt."
   },
@@ -64,6 +66,7 @@
     "hint": "↑↓ wählen · Enter öffnet · Umschalt+Enter bleibt offen · Esc schließt",
     "groups": {
       "recent": "Zuletzt",
+      "here": "In diesem Projekt",
       "commands": "Befehle",
       "tasks": "Aufgaben",
       "projects": "Projekte",
@@ -90,6 +93,8 @@
     "setDefaultView": "Ansicht beim Öffnen von Projekten setzen",
     "setSidebarSort": "Favoriten und Projekte sortieren",
     "setCompleteShortcut": "Strg+Enter erledigt die offene Aufgabe",
+    "taskRestore": "Aufgabe wiederherstellen",
+    "setConfirmDelete": "Vor dem Löschen einer Aufgabe nachfragen",
     "openPlugins": "Plugins öffnen",
     "pluginsSetEnabled": "Plugin ein- oder ausschalten",
     "pluginsSetPackageEnabled": "Paket ein- oder ausschalten",
@@ -104,6 +109,7 @@
     "goPeople": "Zu Personen",
     "goPlugins": "Zu Plugins",
     "toggleSidebar": "Seitenleiste ein- oder ausblenden",
+    "toggleProjectGroup": "Projektgruppe auf- oder zuklappen",
     "openHub": "Bereich öffnen",
     "createMenu": "Erstellen-Menü öffnen",
     "quickAdd": "Schnell Aufgabe anlegen",
@@ -216,6 +222,8 @@
     "back": "Zurück zu Home"
   },
   "toast": {
+    "taskDeleted": "„{name}“ gelöscht.",
+    "tasksDeleted": "{n} Aufgaben gelöscht.",
     "close": "Meldung schließen",
     "taskCompleted": "„{name}“ erledigt.",
     "tasksCompleted": "{n} Aufgaben erledigt.",
@@ -289,6 +297,7 @@
       "notFound": "Team nicht gefunden."
     },
     "task": {
+      "gone": "Diese Aufgabe ist endgültig gelöscht. Zurückholen ging 30 Sekunden lang.",
       "badTarget": "Aufgaben lassen sich nur in einen Abschnitt eines Projekts verschieben.",
       "cycle": "Eine Aufgabe kann nicht ihre eigene Unteraufgabe sein.",
       "dependencyCycle": "Diese Aufgaben würden aufeinander warten.",
@@ -353,6 +362,10 @@
       "disabled": "Ausgeschaltet",
       "error": "Fehler"
     },
+    "open": "Öffnen",
+    "search": "Plugins suchen",
+    "searchAvailable": "Unter „Verfügbar“ suchen",
+    "noMatch": "Kein Plugin passt zu „{search}“.",
     "empty": "Keine Plugins installiert.",
     "tabs": {
       "installed": "Installiert",
@@ -577,6 +590,13 @@
     "hiddenDone": "{n} erledigte ausgeblendet – klicken zum Anzeigen"
   },
   "task": {
+    "deleteDialog": "Aufgabe löschen",
+    "deleteTitle": "„{name}“ löschen?",
+    "deleteTitleMany": "{n} Aufgaben löschen?",
+    "deleteSubtasks": "Ihre Unteraufgabe wird mitgelöscht. | Ihre {n} Unteraufgaben werden mitgelöscht.",
+    "deleteText": "30 Sekunden lang kannst du das rückgängig machen, danach ist es endgültig weg.",
+    "deleteDontAsk": "Nicht wieder nachfragen",
+    "deleteCancel": "Abbrechen",
     "name": "Aufgabenname",
     "namePlaceholder": "Aufgabennamen schreiben",
     "untitled": "Unbenannte Aufgabe",
@@ -723,6 +743,8 @@
     "addTab": "Tab hinzufügen",
     "allTabsShown": "Alle Ansichten sind sichtbar.",
     "hideTab": "„{tab}“ ausblenden",
+    "fromApp": "Aus {app}",
+    "syncedApp": "Mit {app} synchronisiert",
     "syncedWith": "Mit {app} synchronisiert – dort öffnen",
     "importedFrom": "Aus {app} importiert (Sync ist aus) – dort öffnen",
     "syncNote": "Mit {app} synchronisiert: Was du hier änderst, ändert auch das Original in {app} – und Änderungen dort kommen hierher.",

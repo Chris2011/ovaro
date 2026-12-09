@@ -87,3 +87,32 @@ export function applyPatches(target: object, patches: readonly Patch[], side: 'b
     }
   }
 }
+
+/**
+ * Brings back what the patches removed – records, and entries of lists – on top of whatever changed since: unlike
+ * writing the values before, later changes to the same lists stay. What is there already, or has lost its place, is left.
+ */
+export function restoreRemoved(target: object, patches: readonly Patch[]): void {
+  const copy = <V>(value: V): V => JSON.parse(JSON.stringify(value)) as V;
+  for (const { path, before, after } of patches) {
+    const parent = path.slice(0, -1).reduce<unknown>((node, key) => (isObject(node) ? node[key] : undefined), target);
+    const key = path.at(-1);
+    if (!isObject(parent) || key === undefined || before === undefined) {
+      continue;
+    }
+    const now = parent[key];
+    if (after === undefined) {
+      if (now === undefined) {
+        parent[key] = copy(before);
+      }
+    } else if (Array.isArray(before) && Array.isArray(after) && Array.isArray(now)) {
+      for (const [i, value] of before.entries()) {
+        if (!after.includes(value) && !now.includes(value)) {
+          // behind the nearest entry that was in front of it
+          const inFront = before.slice(0, i).filter((v) => now.includes(v));
+          now.splice(inFront.length ? now.indexOf(inFront.at(-1)) + 1 : 0, 0, value);
+        }
+      }
+    }
+  }
+}

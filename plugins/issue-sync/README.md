@@ -2,7 +2,7 @@
 
 ![Repositories and tickets](../../docs/screenshots/issue-sync.png)
 
-**Work › Repos and tickets** connects GitHub (also Enterprise), GitLab (also self-hosted), Bitbucket and Jira. A
+**More › GitHub, GitLab & co.** connects GitHub (also Enterprise), GitLab (also self-hosted), Bitbucket and Jira. A
 repository (or Jira project) becomes an Ovaro project, its issues its tasks: name, description, done, labels as tags,
 assignees as people, milestones (Jira: fix versions) as sections, and comments both ways.
 
@@ -13,6 +13,8 @@ assignees as people, milestones (Jira: fix versions) as sections, and comments b
   you change a task.
 - **Instant updates** – a webhook address on the Ovaro server per project (`<Ovaro address>/hooks/<key>`): the
   service signals a change, the project syncs at once.
+- **Links to issues** – `#gh`, `#gl`, `#bb` or `#jira` in a description or comment lists the imported issues of that
+  service, grouped by project (the open one first); picking one inserts a link to the issue (`linkIssues.ts`).
 - **Repository tab** – the open pull requests (merge requests) and discussions, with a link; they stay where they are.
 - **Jira Cloud** goes through the Ovaro server's relay (`/api/relay`) by itself; other hosts only when they are in
   `OVARO_RELAY_HOSTS`.

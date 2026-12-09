@@ -1,4 +1,4 @@
-import { AppError, newId, parseCsv, type Id, type PluginContext, type Task, type Workspace } from '@/plugin-api';
+import { AppError, isRestorable, newId, parseCsv, type Id, type PluginContext, type Task, type Workspace } from '@/plugin-api';
 import { createApi, readProject, type AsanaApi } from './api';
 import { applyCsvFields, type CsvFieldsOptions, type CsvFieldsResult } from './csvFields';
 import {
@@ -775,12 +775,16 @@ export function createSync(ctx: PluginContext) {
 
   /**
    * Tasks deleted here are deleted in Asana – but only when nobody changed them there since the last sync (checked
-   * for the task and its subtasks). Otherwise the deletion waits for the user as a conflict.
+   * for the task and its subtasks). Otherwise the deletion waits for the user as a conflict. A task that can still be
+   * brought back (30 seconds) waits too: in Asana a deletion cannot be taken back with its comments.
    */
   async function pushDeletions(links: Links, report: SyncReport): Promise<void> {
     const w = ws();
     const idOf = invert(links.tasks);
-    const gone = Object.keys(links.tasks).filter((id) => !w.tasks[id] && !openKeys(links, id).has('deleted') && !heldByPause(w, links, id));
+    const gone = Object.keys(links.tasks).filter(
+      // an Ovaro before 0.8.0 does not know `isRestorable`
+      (id) => !w.tasks[id] && !isRestorable?.(id) && !openKeys(links, id).has('deleted') && !heldByPause(w, links, id),
+    );
     if (!gone.length) {
       return;
     }

@@ -23,9 +23,25 @@ export const useSettings = defineStore('settings', () => {
   const defaultView = shallowRef('list');
   /** Ctrl+Enter (⌘+Enter) completes the open task – off by default, so it never fires by accident. */
   const completeShortcut = shallowRef(false);
+  /** Project groups folded in the sidebar (team id, `none`, `source:<app>`). */
+  const collapsedGroups = ref<string[]>([]);
+  /** Ask before a task is deleted. */
+  const confirmDelete = shallowRef(true);
   /** Order of favourites and projects in the sidebar. */
   const sidebarSort = shallowRef<SidebarSort>('name');
-  return { theme, mode, disabledPlugins, seenTours, lastWorkspaceId, sidebarCollapsed, defaultView, completeShortcut, sidebarSort };
+  return {
+    theme,
+    mode,
+    disabledPlugins,
+    seenTours,
+    lastWorkspaceId,
+    sidebarCollapsed,
+    defaultView,
+    completeShortcut,
+    confirmDelete,
+    collapsedGroups,
+    sidebarSort,
+  };
 });
 
 type SettingsStore = ReturnType<typeof useSettings>;
@@ -44,6 +60,8 @@ const PERSISTED = [
   'sidebarCollapsed',
   'defaultView',
   'completeShortcut',
+  'confirmDelete',
+  'collapsedGroups',
   'sidebarSort',
 ] as const;
 

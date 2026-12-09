@@ -77,12 +77,29 @@ test('a repository becomes a project; its webhook signal on the Ovaro server syn
   await page.goto('/issue-sync');
   await page.getByLabel('Token', { exact: true }).fill('test-token');
   await page.getByRole('button', { name: 'Connect' }).click();
-  await page.getByRole('button', { name: 'Import' }).first().click();
+  await page.getByRole('button', { name: 'Bring to Ovaro' }).first().click();
+  await expect(page.getByText('acme/app').first()).toBeVisible();
+  await page.getByRole('link', { name: 'Open', exact: true }).click();
   await expect(page).toHaveURL(/\/projects\//);
   await expect(page.getByRole('textbox', { name: 'Task name' }).first()).toHaveValue('Fix login');
 
+  // "#gh" in a comment offers the issues of GitHub, grouped by project; picking one links it
+  await page.getByTestId('list-row').first().hover();
+  await page
+    .getByTestId('list-row')
+    .first()
+    .getByRole('button', { name: /Details/ })
+    .click();
+  const comment = page.getByTestId('comment-input').getByRole('textbox');
+  await comment.pressSequentially('see #gh');
+  await expect(page.getByRole('option', { name: 'Fix login' })).toBeVisible();
+  await comment.press('Enter');
+  await expect(comment).toHaveValue('see [acme/app#1 Fix login](https://github.com/acme/app/issues/1) ');
+  await page.getByTestId('pane-close').click();
+
   // in the app, not a reload: the workspace is saved a moment later
-  await page.getByRole('link', { name: 'Repos and tickets' }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('link', { name: 'GitHub, GitLab & co.' }).click();
   await page.getByRole('button', { name: 'Instant updates' }).click();
   await page.getByRole('button', { name: 'Turn on' }).click();
   const hookUrl = page.getByTestId('issue-sync-hook-url');

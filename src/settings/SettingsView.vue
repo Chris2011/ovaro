@@ -5,6 +5,7 @@ import ModeSetting from './ModeSetting.vue';
 import ThemeSetting from './ThemeSetting.vue';
 import DefaultViewSetting from '@/projects/DefaultViewSetting.vue';
 import CompleteShortcutSetting from '@/task/CompleteShortcutSetting.vue';
+import ConfirmDeleteSetting from '@/task/ConfirmDeleteSetting.vue';
 import SubtaskDepthSetting from '@/workspace/SubtaskDepthSetting.vue';
 import { byOrder } from '@/shared/contributions';
 import { settingsSections } from './settingsSections';
@@ -24,6 +25,7 @@ const sections = computed(() => byOrder(settingsSections));
       <ThemeSetting />
       <DefaultViewSetting />
       <CompleteShortcutSetting />
+      <ConfirmDeleteSetting />
       <SubtaskDepthSetting />
       <component :is="section.component" v-for="section in sections" :key="section.id" v-bind="section.props" />
     </OvCard>

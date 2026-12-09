@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.3.1] – 2026-12-10
+
+### Changed
+
+- A deleted task is deleted in Asana only after the 30 seconds in which you can bring it back (Ovaro 0.8.0 and later).
+
+### Fixed
+
+- Nothing moves any more when you click **Sync now** or **Bring to Ovaro**: messages float over the page, conflicts
+  found meanwhile are offered there, and a project brought over no longer opens by itself.
+
 ## [1.3.0] – 2026-12-09
 
 ### Added

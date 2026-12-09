@@ -13,7 +13,7 @@ const label = (c: Change) => c.label ?? t(`asana-sync.keys.${c.key}`);
 </script>
 
 <template>
-  <details v-if="changes.length" class="mb-4 rounded-box border border-base-300 p-3 text-sm" data-testid="asana-changes">
+  <details v-if="changes.length" class="rounded-box border border-base-300 p-3 text-sm" data-testid="asana-changes">
     <summary class="cursor-pointer font-medium">{{ t('asana-sync.changesTitle') }} ({{ changes.length }})</summary>
     <ul class="mt-2 flex flex-col gap-1">
       <li v-for="(c, i) in shown" :key="i" class="flex flex-wrap items-baseline gap-x-2">

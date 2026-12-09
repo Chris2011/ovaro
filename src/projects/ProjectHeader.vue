@@ -194,13 +194,16 @@ async function remove() {
     <!-- a synced project is shared with the other app: say so every time, and whether the connection is there -->
     <p
       v-if="project.source && sync"
-      class="flex basis-full flex-wrap items-center gap-x-1.5 text-xs"
+      class="flex basis-full items-start gap-1.5 text-xs"
       :class="sync.on ? 'text-info' : 'text-warning'"
       data-testid="project-sync-note"
       :data-connected="sync.on"
     >
-      <OvIcon :name="sync.on ? 'repeat' : 'bell'" :size="12" />{{ t(sync.text, { app: project.source.label }) }}
-      <OvButton variant="bare" :to="sync.to" class="underline" data-testid="project-sync-link">{{ t(sync.link) }}</OvButton>
+      <OvIcon :name="sync.on ? 'repeat' : 'bell'" :size="12" class="mt-0.5 shrink-0" />
+      <span>
+        {{ t(sync.text, { app: project.source.label }) }}
+        <OvButton variant="bare" :to="sync.to" class="underline" data-testid="project-sync-link">{{ t(sync.link) }}</OvButton>
+      </span>
     </p>
   </header>
 </template>

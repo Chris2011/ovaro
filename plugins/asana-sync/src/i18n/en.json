@@ -94,7 +94,8 @@
     "changesIn": "From Asana",
     "changesOut": "To Asana",
     "changesMore": "… and {n} more",
-    "conflictsInReport": "{n} conflicts wait for you (see above).",
+    "conflictsWaiting": "{n} conflicts with Asana wait for you – show",
+    "closeMessage": "Close message",
     "keys": {
       "name": "Name",
       "notes": "Description",

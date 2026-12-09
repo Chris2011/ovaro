@@ -3,6 +3,7 @@ import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useServices } from '@/app/services';
 import { tr } from '@/shared/i18n/i18n';
+import ProjectDot from '@/projects/ProjectDot.vue';
 import { useSettings } from '@/settings/settingsStore';
 import { OvButton, OvColorDot, OvIcon, OvIconButton, OvInput, OvMenu, OvMenuItem, OvPopover } from '@/shared/ui';
 import { useWorkspaceStore } from '@/workspace/workspaceStore';
@@ -59,7 +60,8 @@ const allFavorites = computed(() =>
       const color = 'color' in entity ? entity.color : undefined;
       const to = kind === 'project' ? `/projects/${id}` : `/${kind}s/${id}`;
       const createdAt = 'createdAt' in entity ? entity.createdAt : undefined;
-      return { ref, name, color, to, createdAt, icon: ICON_OF[kind] ?? 'circle' };
+      const project = kind === 'project' ? ws.projects[id] : undefined;
+      return { ref, name, color, project, to, createdAt, icon: ICON_OF[kind] ?? 'circle' };
     })
     .filter((f) => !!f),
 );
@@ -104,6 +106,9 @@ const projectsByTeam = computed(() => {
     (g) => g.projects.length,
   );
 });
+
+/** A group's projects are shown – always while filtering, so nothing found stays hidden. */
+const groupOpen = (id: string) => !!query.value.trim() || !settings.collapsedGroups.includes(id);
 
 const starred = (id: string) => store.ws.favorites.includes(`project:${id}`);
 const toggle = (key: keyof typeof open.value) => (open.value = { ...open.value, [key]: !open.value[key] });
@@ -169,7 +174,8 @@ const toggle = (key: keyof typeof open.value) => (open.value = { ...open.value, 
             class="flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-base-300/60"
             active-class="bg-base-300 font-medium"
           >
-            <OvColorDot v-if="fav.color" :color="fav.color" />
+            <ProjectDot v-if="fav.project" :project="fav.project" />
+            <OvColorDot v-else-if="fav.color" :color="fav.color" />
             <OvIcon v-else :name="fav.icon" :size="15" />
             <span class="truncate">{{ fav.name }}</span>
           </OvButton>
@@ -212,36 +218,41 @@ const toggle = (key: keyof typeof open.value) => (open.value = { ...open.value, 
         </div>
         <div v-if="open.projects" class="flex flex-col gap-2">
           <div v-for="group in projectsByTeam" :key="group.id">
-            <p class="px-2 pt-1 text-xs opacity-50">{{ group.name }}</p>
-            <div v-for="p in group.projects" :key="p.id" class="group/project flex items-center rounded-md hover:bg-base-300/60">
-              <OvButton
-                variant="bare"
-                :to="`/projects/${p.id}`"
-                class="flex min-w-0 flex-1 items-center gap-2.5 rounded-md py-1.5 pl-2 text-sm"
-                active-class="bg-base-300 font-medium"
-              >
-                <OvColorDot :color="p.color" />
-                <span class="flex-1 truncate">{{ p.name }}</span>
-                <OvIcon
-                  v-if="p.source"
-                  name="repeat"
-                  :size="12"
-                  class="opacity-50"
-                  :label="t('project.syncedWith', { app: p.source.label })"
-                />
-              </OvButton>
-              <OvButton
-                variant="bare"
-                class="mx-1 shrink-0 rounded p-0.5 transition-[opacity,scale] hover:bg-base-300 active:scale-90"
-                :class="starred(p.id) ? 'text-warning' : 'opacity-50 hover:opacity-100'"
-                :aria-label="starred(p.id) ? t('project.unstar') : t('project.star')"
-                :aria-pressed="starred(p.id)"
-                data-testid="sidebar-star"
-                @click="run('favorite.toggle', { ref: `project:${p.id}` })"
-              >
-                <OvIcon name="star" :size="14" :filled="starred(p.id)" />
-              </OvButton>
-            </div>
+            <OvButton
+              variant="bare"
+              class="flex w-full items-center gap-1 rounded-md px-2 py-1 text-xs opacity-60 hover:bg-base-300/60 hover:opacity-100"
+              :aria-expanded="groupOpen(group.id)"
+              :data-testid="`sidebar-group-${group.id}`"
+              @click="run('nav.toggleProjectGroup', { id: group.id })"
+            >
+              <OvIcon :name="groupOpen(group.id) ? 'down' : 'next'" :size="12" />
+              <span class="min-w-0 truncate">{{ group.name }}</span>
+              <span class="ml-auto pl-1 tabular-nums">{{ group.projects.length }}</span>
+            </OvButton>
+            <template v-if="groupOpen(group.id)">
+              <div v-for="p in group.projects" :key="p.id" class="group/project flex items-center rounded-md hover:bg-base-300/60">
+                <OvButton
+                  variant="bare"
+                  :to="`/projects/${p.id}`"
+                  class="flex min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-1.5 text-sm"
+                  active-class="bg-base-300 font-medium"
+                >
+                  <ProjectDot :project="p" />
+                  <span class="min-w-0 flex-1 truncate">{{ p.name }}</span>
+                </OvButton>
+                <OvButton
+                  variant="bare"
+                  class="mx-1 shrink-0 rounded p-0.5 transition-[opacity,scale] hover:bg-base-300 active:scale-90"
+                  :class="starred(p.id) ? 'text-warning' : 'opacity-50 hover:opacity-100'"
+                  :aria-label="starred(p.id) ? t('project.unstar') : t('project.star')"
+                  :aria-pressed="starred(p.id)"
+                  data-testid="sidebar-star"
+                  @click="run('favorite.toggle', { ref: `project:${p.id}` })"
+                >
+                  <OvIcon name="star" :size="14" :filled="starred(p.id)" />
+                </OvButton>
+              </div>
+            </template>
           </div>
         </div>
       </section>

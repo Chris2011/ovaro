@@ -4,6 +4,8 @@ import { createMemoryBackend } from '@/backend/memoryBackend';
 import { CommandRegistry } from '@/commands/registry';
 import { addDays, today } from '@/shared/dates';
 import { registerProjectCommands } from '@/workspace/projectCommands';
+import { paletteItems } from '@/palette/paletteItems';
+import { matchesSearch } from '@/plugin-host/pluginSearch';
 import { groupTasks, myTasksProject, projectTasks, searchWorkspace, sectionOf } from '@/workspace/queries';
 import { createWorkspace, migrateWorkspace } from '@/workspace/schema';
 import { createDemoWorkspace } from '../fixtures/demoWorkspace';
@@ -125,6 +127,31 @@ describe('workspace commands', () => {
     expect(bad.ok).toBe(false);
     const groups = groupTasks(s.store.ws, s.store.ws.projects[pid]!, { groupBy: `field:${fid}` });
     expect(groups.map((g) => g.label)).toEqual(['High']);
+  });
+});
+
+describe('search inside a project', () => {
+  it('finds the tasks and subtasks of the open project first, then everything else', async () => {
+    const { store, run, commands } = setup();
+    const here = await run<string>('project.create', { name: 'Here' });
+    const there = await run<string>('project.create', { name: 'There' });
+    await run('task.create', { name: 'Report', projectId: there });
+    const parent = await run<string>('task.create', { name: 'Yearly report', projectId: here });
+    await run('task.create', { name: 'Draft the report', parentId: parent });
+    const titles = (projectId?: string) => searchWorkspace(store.ws, 'report', 30, projectId).map((h) => h.title);
+    expect(titles()[0]).toBe('Report');
+    expect(titles(here)).toEqual(['Yearly report', 'Draft the report', 'Report']);
+    expect(searchWorkspace(store.ws, 'report', 2, here).every((h) => h.here)).toBe(true);
+    const groups = paletteItems(store.ws, commands, 'report', here).map((i) => i.group);
+    expect(groups.slice(0, 3)).toEqual(['here', 'here', 'tasks']);
+  });
+});
+
+describe('plugin search', () => {
+  it('needs every word somewhere in the texts; nothing typed finds all', () => {
+    expect(matchesSearch('', 'Asana sync')).toBe(true);
+    expect(matchesSearch(' SYNC  projects ', 'Asana sync', 'Keeps projects in step')).toBe(true);
+    expect(matchesSearch('sync jira', 'Asana sync', undefined)).toBe(false);
   });
 });
 

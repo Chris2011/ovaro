@@ -46,6 +46,8 @@ export { shiftPlan, type Dated, type Scheduled } from '@/workspace/schedule';
 export { default as AssigneePicker } from '@/task/AssigneePicker.vue';
 export { default as DueLabel } from '@/task/DueLabel.vue';
 export { default as DuePicker } from '@/task/DuePicker.vue';
+export { isRestorable } from '@/task/deleteTasks';
+export type { LinkOption } from '@/task/linkSources';
 export { default as ProjectPicker } from '@/task/ProjectPicker.vue';
 export { default as ShiftDialog } from '@/task/ShiftDialog.vue';
 export { default as FieldEditor } from '@/task/FieldEditor.vue';

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRoute } from 'vue-router';
 import { useServices } from '@/app/services';
 import { OvDialog, OvIcon, OvInput, OvShortcut, OvButton } from '@/shared/ui';
 import { useWorkspaceStore } from '@/workspace/workspaceStore';
@@ -8,11 +9,12 @@ import { paletteItems, type PaletteItem } from './paletteItems';
 
 /**
  * The command bar (Mod+K): one field for everything – open tasks, projects, people, goals, pages; run any command;
- * create a task from the text. Prefixes `>` `@` `#` `/` narrow it; Shift+Enter keeps it open (run several in a row).
+ * create a task from the text. Inside a project its tasks are found first. Prefixes `>` `@` `#` `/` narrow it; Shift+Enter keeps it open (run several in a row).
  */
 const { t } = useI18n();
 const { commands, paletteOpen: open, paletteQuery, run } = useServices();
 const store = useWorkspaceStore();
+const route = useRoute();
 const query = shallowRef('');
 const selected = shallowRef(0);
 // Commands live outside Vue: re-read `when` conditions each time the bar opens.
@@ -28,7 +30,7 @@ watch(query, () => (selected.value = 0));
 
 const items = computed(() => {
   void version.value;
-  return paletteItems(store.ws, commands, query.value);
+  return paletteItems(store.ws, commands, query.value, route.name === 'project' ? String(route.params.id) : undefined);
 });
 /** Rows with their group heading in front of the first row of each group. */
 const rows = computed(() =>

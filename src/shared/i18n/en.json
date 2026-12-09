@@ -54,6 +54,8 @@
     "defaultViewHint": "Used when you click a project; you can switch tabs any time.",
     "completeShortcut": "Ctrl+Enter completes the open task",
     "completeShortcutHint": "Off: Ctrl+Enter only sends what you write (a comment, a quick task).",
+    "confirmDelete": "Ask before deleting a task",
+    "confirmDeleteHint": "Either way you can bring a deleted task back for 30 seconds.",
     "subtaskDepthHint": "How deep subtasks may go (subtasks of subtasks …). Lowering it deletes nothing: deeper subtasks move up to the deepest allowed level.",
     "subtaskDepthMoved": "{n} subtasks moved up one or more levels."
   },
@@ -64,6 +66,7 @@
     "hint": "↑↓ select · Enter opens · Shift+Enter keeps open · Esc closes",
     "groups": {
       "recent": "Recent",
+      "here": "In this project",
       "commands": "Commands",
       "tasks": "Tasks",
       "projects": "Projects",
@@ -90,6 +93,8 @@
     "setDefaultView": "Set the view projects open in",
     "setSidebarSort": "Sort favorites and projects",
     "setCompleteShortcut": "Ctrl+Enter completes the open task",
+    "taskRestore": "Restore task",
+    "setConfirmDelete": "Ask before deleting a task",
     "openPlugins": "Open plugins",
     "pluginsSetEnabled": "Turn plugin on or off",
     "pluginsSetPackageEnabled": "Turn package on or off",
@@ -104,6 +109,7 @@
     "goPeople": "Go to People",
     "goPlugins": "Go to Plugins",
     "toggleSidebar": "Show or hide the sidebar",
+    "toggleProjectGroup": "Fold or unfold a project group",
     "openHub": "Open hub",
     "createMenu": "Open the Create menu",
     "quickAdd": "Quick add task",
@@ -216,6 +222,8 @@
     "back": "Back to Home"
   },
   "toast": {
+    "taskDeleted": "“{name}” deleted.",
+    "tasksDeleted": "{n} tasks deleted.",
     "close": "Close message",
     "taskCompleted": "“{name}” completed.",
     "tasksCompleted": "{n} tasks completed.",
@@ -289,6 +297,7 @@
       "notFound": "Team not found."
     },
     "task": {
+      "gone": "This task is gone for good. It could be brought back for 30 seconds.",
       "badTarget": "Tasks can only be moved into a section of a project.",
       "cycle": "A task cannot be its own subtask.",
       "dependencyCycle": "These tasks would wait for each other.",
@@ -352,6 +361,10 @@
       "disabled": "Turned off",
       "error": "Error"
     },
+    "open": "Open",
+    "search": "Search plugins",
+    "searchAvailable": "Search the available ones",
+    "noMatch": "No plugin matches “{search}”.",
     "empty": "No plugins installed.",
     "tabs": {
       "installed": "Installed",
@@ -577,6 +590,13 @@
     "hiddenDone": "{n} completed hidden – click to show"
   },
   "task": {
+    "deleteDialog": "Delete task",
+    "deleteTitle": "Delete “{name}”?",
+    "deleteTitleMany": "Delete {n} tasks?",
+    "deleteSubtasks": "Its subtask is deleted too. | Its {n} subtasks are deleted too.",
+    "deleteText": "You can undo this for 30 seconds. After that it is gone for good.",
+    "deleteDontAsk": "Don't ask again",
+    "deleteCancel": "Cancel",
     "name": "Task name",
     "namePlaceholder": "Write a task name",
     "untitled": "Untitled task",
@@ -723,6 +743,8 @@
     "addTab": "Add tab",
     "allTabsShown": "All views are shown.",
     "hideTab": "Hide “{tab}”",
+    "fromApp": "From {app}",
+    "syncedApp": "Synced with {app}",
     "syncedWith": "Synced with {app} – open it there",
     "importedFrom": "Imported from {app} (sync is off) – open it there",
     "syncNote": "Synced with {app}: what you change here also changes the original in {app}, and changes there come here.",

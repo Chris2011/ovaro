@@ -433,6 +433,18 @@ Legend: `[ ] open · [~] in progress · [x] done`
 
 ## Log
 
+- 2026-12-10 – **Deleting tasks:** `task.askDelete` (UI: pane, Tab+Delete, bulk) asks (`DeleteTaskDialog`, setting
+  `confirmDelete`), deletes with `task.bulkDelete` and offers `task.restore` for 30 s – `restoreRemoved` puts back what
+  the patches removed on top of later changes; then `history.forget`. `isRestorable` makes asana-sync wait. New
+  `OvCheckbox`. **GitHub page** rebuilt like the Asana page (`RepoRow`), reconnecting adopts links. **Sidebar:** groups
+  fold (`collapsedGroups`), `ProjectDot` shows the app's initials (no logos: own brand only).
+- 2026-12-09 – **Issue links:** `ctx.ui.registerLinkSource({ prefix, find, empty })` (`linkSources.ts`): `#<prefix>` in
+  `MentionTextarea` lists a plugin's links in groups; issue-sync offers `#gh`, `#gl`, `#bb`, `#jira` (`linkIssues.ts`,
+  imported issues; a plain link to the issue, so it survives the sync). Its page moved to the More hub. `task.close`
+  no longer needs the task to exist (Escape is `task.escape`). App 0.8.0, issue-sync 1.4.0.
+- 2026-12-09 – **Search:** `PluginsView` filters both tabs (`matchesSearch`); `searchWorkspace(…, projectId)` puts the
+  open project's tasks (with subtasks) first, the command bar shows them as group `here`. Asana page: messages float
+  (a sticky box without height), so no button moves. App 0.8.0, asana-sync 1.3.1.
 - 2026-12-09 – **Asana page:** `OvButton` has `loading` (spinner, blocked); the page keeps its own running jobs instead
   of blocking every button on `status.busy` (syncs queue in `exclusive`, `setAuto` too now). Connection as a card.
 - 2026-12-09 – **Connected or not:** `ctx.ui.registerProjectSource({ apps, to, connected })` (`projectSource.ts`); asana-sync

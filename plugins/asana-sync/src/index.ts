@@ -400,7 +400,13 @@ export const asanaSyncPlugin: Plugin = {
         ctx.ui.toast({ kind: 'error', text: 'asana-sync.livePushFailed', params: { error: message } });
       }
     };
+    // a deleted task can be brought back for 30 seconds: its deletion goes to Asana after that
+    let deletion: ReturnType<typeof setTimeout> | undefined;
     const sub = ctx.workspace.on((event) => {
+      if (event.type === 'task.deleted') {
+        clearTimeout(deletion);
+        deletion = setTimeout(() => void livePush(), 31_000);
+      }
       // deleted tasks and sections need no list: the push finds every linked thing that is gone here
       if (event.type !== 'task.deleted' && 'taskId' in event && event.taskId) {
         projectsOf(event.taskId).forEach((id) => dirty.add(id));
@@ -428,6 +434,7 @@ export const asanaSyncPlugin: Plugin = {
       sub.dispose();
       clearTimeout(pending);
       clearTimeout(livePending);
+      clearTimeout(deletion);
     };
   },
   deactivate() {

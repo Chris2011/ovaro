@@ -120,6 +120,20 @@ export class History<T extends object> {
   /** A fresh copy of a value from an entry, so the entry itself is never changed. */
   private readonly copy = <V>(value: V): V => this.clone(value as unknown as T) as unknown as V;
 
+  /** The latest step Undo would take back, e.g. to `forget` it later. */
+  get lastStep(): object | undefined {
+    return this.undoStack.at(-1);
+  }
+
+  /** Makes a step final: Undo no longer reaches it – nor what came before it, which may build on what it removed. */
+  forget(step: object): void {
+    const i = this.undoStack.indexOf(step as Entry);
+    if (i >= 0) {
+      this.undoStack.splice(0, i + 1);
+      this.changed.emit();
+    }
+  }
+
   clear(): void {
     this.undoStack = [];
     this.redoStack = [];

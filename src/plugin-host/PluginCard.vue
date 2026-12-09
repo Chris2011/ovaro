@@ -6,6 +6,7 @@ import type { PluginInfo, PluginState } from './host';
 import { pluginIcon } from './pluginPackage';
 import { OvBadge, OvButton, OvCard, OvIcon } from '@/shared/ui';
 import { useServices } from '@/app/services';
+import { navItems } from '@/shell/slots';
 
 const { plugin, showDetails = false } = defineProps<{ plugin: PluginInfo; showDetails?: boolean }>();
 const emit = defineEmits<{ toggle: [id: string, enabled: boolean] }>();
@@ -20,6 +21,8 @@ const STATE_TONE: Record<PluginState, 'success' | 'neutral' | 'error'> = {
 };
 
 const active = computed(() => plugin.state === 'active');
+/** Where the plugin's own page is, if it has one. */
+const page = computed(() => navItems.find((i) => i.pluginId === plugin.manifest.id)?.to);
 </script>
 
 <template>
@@ -40,6 +43,9 @@ const active = computed(() => plugin.state === 'active');
         </p>
         <p v-if="plugin.error" class="mt-1 text-sm text-error">{{ errorText(plugin.error) }}</p>
       </div>
+      <OvButton v-if="page" variant="ghost" size="sm" :to="page" :data-testid="`plugin-open-${plugin.manifest.id}`">{{
+        t('plugins.open')
+      }}</OvButton>
       <OvButton v-if="!plugin.manifest.builtin" variant="ghost" size="sm" @click="run('plugins.uninstall', { id: plugin.manifest.id })">{{
         t('plugins.install.uninstall')
       }}</OvButton>

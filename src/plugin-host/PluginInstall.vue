@@ -1,19 +1,22 @@
 <script setup lang="ts">
 import { useFileDialog } from '@vueuse/core';
-import { onMounted, shallowRef } from 'vue';
+import { computed, onMounted, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { useServices } from '@/app/services';
+import { navItems } from '@/shell/slots';
 import { OvButton, OvIcon, OvInput } from '@/shared/ui';
 import { loadCatalog, type CatalogEntry } from './externalPlugins';
 import PluginConsent from './PluginConsent.vue';
 import { pluginIcon, type PackageManifest } from './pluginPackage';
+import { matchesSearch } from './pluginSearch';
 import { usePluginList } from './usePluginList';
 
 /**
  * Install plugins that do not ship with Ovaro: from the catalog (`public/plugins/catalog.json`), from the URL of a
  * plugin's ES module, or from a .js file. Plugins run with the app's rights – only install what you trust.
  */
+const { search = '' } = defineProps<{ search?: string }>();
 const { t } = useI18n();
 const { run } = useServices();
 const { plugins } = usePluginList();
@@ -21,11 +24,15 @@ const { plugins } = usePluginList();
 const linked = useRoute().query.install;
 const url = shallowRef(typeof linked === 'string' ? linked : '');
 const catalog = shallowRef<CatalogEntry[]>([]);
+const found = computed(() => catalog.value.filter((e) => matchesSearch(search, e.name, e.description, e.id)));
 const installed = (id: string) => plugins.value.some((p) => p.manifest.id === id);
 
 onMounted(async () => {
   catalog.value = await loadCatalog(`${import.meta.env.BASE_URL}plugins/catalog.json`).catch(() => []);
 });
+
+/** Where an installed plugin's own page is, if it has one. */
+const pageOf = (id: string) => navItems.find((i) => i.pluginId === id)?.to;
 
 /** The plugin waiting for the user's yes: from an address (with what its manifest.json says) or a file. */
 const pending = shallowRef<{ source: string; declared?: PackageManifest; file?: File }>();
@@ -72,8 +79,9 @@ async function install() {
     <p class="mb-3 flex items-start gap-1.5 text-sm text-warning">
       <OvIcon name="shield" class="mt-0.5" />{{ t('plugins.install.warning') }}
     </p>
-    <ul v-if="catalog.length" class="mb-4 grid gap-2 sm:grid-cols-2">
-      <li v-for="entry in catalog" :key="entry.id" class="flex items-start gap-3 rounded-box bg-base-200 p-3">
+    <p v-if="catalog.length && !found.length" class="mb-4 opacity-70">{{ t('plugins.noMatch', { search }) }}</p>
+    <ul v-if="found.length" class="mb-4 grid gap-2 sm:grid-cols-2">
+      <li v-for="entry in found" :key="entry.id" class="flex items-start gap-3 rounded-box bg-base-200 p-3">
         <OvIcon :name="pluginIcon(entry.icon)" :size="20" class="mt-0.5 text-primary" />
         <div class="min-w-0 flex-1">
           <p class="font-medium">
@@ -81,6 +89,9 @@ async function install() {
           </p>
           <p class="text-xs opacity-70">{{ entry.description }}</p>
         </div>
+        <OvButton v-if="pageOf(entry.id)" size="xs" :to="pageOf(entry.id)" :data-testid="`catalog-open-${entry.id}`">{{
+          t('plugins.open')
+        }}</OvButton>
         <OvButton
           size="xs"
           :variant="installed(entry.id) ? 'ghost' : 'primary'"

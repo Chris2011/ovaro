@@ -23,7 +23,7 @@ export const toasts = reactive<Toast[]>([]);
 export const toastShown = new Emitter<Toast>();
 let toastId = 0;
 
-/** At most this many toasts at once; a new one pushes out the oldest. */
+/** At most this many toasts at once; a new one pushes out the oldest, one without a button first. */
 export const MAX_TOASTS = 3;
 
 export function toast(t: Omit<Toast, 'id' | 'endsAt'> & { timeoutMs?: number }): void {
@@ -40,7 +40,13 @@ export function toast(t: Omit<Toast, 'id' | 'endsAt'> & { timeoutMs?: number }):
   toasts.push(entry);
   toastShown.emit(entry);
   if (toasts.length > MAX_TOASTS) {
-    toasts.splice(0, toasts.length - MAX_TOASTS);
+    toasts.splice(
+      Math.max(
+        0,
+        toasts.slice(0, -1).findIndex((x) => !x.action),
+      ),
+      1,
+    );
   }
   useTimeoutFn(() => dismissToast(entry.id), timeout);
 }

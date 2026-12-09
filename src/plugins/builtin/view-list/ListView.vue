@@ -209,10 +209,10 @@ async function moveTo(projectId: string) {
   }
 }
 async function bulkDelete() {
-  for (const id of selected.value) {
-    await run('task.delete', { id });
+  const r = await run('task.askDelete', { ids: [...selected.value] });
+  if (r.ok && r.value) {
+    selected.value = new Set();
   }
-  selected.value = new Set();
 }
 
 // Drag and drop (manual order, grouped by section only): between rows moves a task there, onto the middle of a row

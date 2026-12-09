@@ -8,6 +8,7 @@ export { default as OvBadge } from './OvBadge.vue';
 export { default as OvButton } from './OvButton.vue';
 export { default as OvCard } from './OvCard.vue';
 export { default as OvCardButton } from './OvCardButton.vue';
+export { default as OvCheckbox } from './OvCheckbox.vue';
 export { default as OvCheckCard } from './OvCheckCard.vue';
 export { default as OvChoiceCard } from './OvChoiceCard.vue';
 export { default as OvDialog } from './OvDialog.vue';

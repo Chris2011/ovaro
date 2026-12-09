@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { shallowRef, watch } from 'vue';
+import { computed, onMounted, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { PluginContext } from '@/plugin-api';
 import { OvBadge, OvButton, OvIcon } from '@/shared/ui';
@@ -7,9 +7,9 @@ import type { Conflict } from './types';
 
 /**
  * Open conflicts of the sync: what changed in Ovaro and in Asana differently since the last sync. Both values side
- * by side with when each changed; the user picks the side that stays. Reloads whenever a sync finishes (`busy`).
+ * by side with when each changed; the user picks the side that stays. Loaded when the page opens and on `load()`.
  */
-const { ctx, busy } = defineProps<{ ctx: PluginContext; busy: boolean }>();
+const { ctx } = defineProps<{ ctx: PluginContext }>();
 const { t, locale } = useI18n();
 const list = shallowRef<(Conflict & { id: string })[]>([]);
 
@@ -17,11 +17,8 @@ async function load() {
   const r = await ctx.commands.execute<(Conflict & { id: string })[]>('asana-sync.conflicts');
   list.value = r.ok ? r.value : [];
 }
-watch(
-  () => busy,
-  (now) => !now && void load(),
-  { immediate: true },
-);
+onMounted(load);
+defineExpose({ load, count: computed(() => list.value.length) });
 
 const resolve = (c: Conflict & { id: string }, keep: 'ovaro' | 'asana') =>
   ctx.commands.execute('asana-sync.resolve', { id: c.id, key: c.key, keep }).then(load);

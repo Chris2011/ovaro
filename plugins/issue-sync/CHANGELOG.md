@@ -3,6 +3,25 @@
 The plugin `issue-sync`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.4.0] – 2026-12-10
+
+### Added
+
+- **Link an issue while you write** (Ovaro 0.8.0 and later): in a description or comment type `#gh` (GitHub), `#gl`
+  (GitLab), `#bb` (Bitbucket) or `#jira`. Your imported issues show grouped by project, the open project first; more
+  words filter them. The link leads to the issue itself, so it works on the service too.
+
+### Changed
+
+- The page is called **GitHub, GitLab & co.** and is under **More** now, next to Asana sync – and works like it: every
+  account lists its repositories at once, **Bring to Ovaro** becomes **Sync now** at the same place, only the button you
+  click shows a spinner, and nothing moves meanwhile.
+- An account connected again takes over its projects, so they go on syncing instead of coming in twice.
+
+### Fixed
+
+- The names of linked projects were cut off after a letter or two.
+
 ## [1.3.0] – 2026-12-09
 
 ### Added

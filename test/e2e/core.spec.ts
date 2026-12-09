@@ -153,6 +153,60 @@ test.describe('Ovaro core', () => {
     await expect(page.getByRole('row', { name: /Call the printer/ })).toBeVisible();
   });
 
+  test('deleting the open task closes its pane without an error', async ({ page }) => {
+    await page.goto('/home');
+    await page.getByTestId('sidebar-new-project').click();
+    await page.getByTestId('new-project-name').fill('Deleting');
+    await page.getByTestId('new-project-create').click();
+    await page.getByTestId('view-add-task').click();
+    const name = page.getByTestId('list-row').first().getByRole('textbox');
+    await name.fill('Delete me');
+    await name.blur();
+    await page.getByTestId('list-row').first().hover();
+    await page
+      .getByTestId('list-row')
+      .first()
+      .getByRole('button', { name: /Details/ })
+      .click();
+    await page.getByTestId('task-more').click();
+    // it asks first: no, then yes
+    await page.getByTestId('task-delete').click();
+    await page.getByTestId('delete-cancel').click();
+    await expect(page.getByTestId('list-row')).toHaveCount(1);
+    await page.getByTestId('task-more').click();
+    await page.getByTestId('task-delete').click();
+    await page.getByTestId('delete-confirm').click();
+    await expect(page.getByTestId('list-row')).toHaveCount(0);
+    await expect(page).not.toHaveURL(/task=/);
+    await expect(page.getByText("That's not possible right now.")).toBeHidden();
+
+    // the message counts down 30 seconds and brings it back
+    const message = page.getByTestId('toast').filter({ hasText: 'Delete me' });
+    await expect(message.getByTestId('toast-seconds')).toHaveText(/2\d|30/);
+    await message.getByTestId('toast-action').click();
+    await expect(page.getByTestId('list-row').first().getByRole('textbox')).toHaveValue('Delete me');
+
+    // "Don't ask again": the next time it is deleted at once
+    const remove = async () => {
+      await page.getByTestId('list-row').first().hover();
+      await page
+        .getByTestId('list-row')
+        .first()
+        .getByRole('button', { name: /Details/ })
+        .click();
+      await page.getByTestId('task-more').click();
+      await page.getByTestId('task-delete').click();
+    };
+    await remove();
+    await page.getByTestId('delete-dont-ask').click();
+    await page.getByTestId('delete-confirm').click();
+    await page.getByTestId('toast-action').click();
+    await expect(page.getByTestId('list-row')).toHaveCount(1);
+    await remove();
+    await expect(page.getByTestId('list-row')).toHaveCount(0);
+    await expect(page.getByTestId('delete-dialog')).toBeHidden();
+  });
+
   test('Ovi opens his menu', async ({ page }) => {
     await page.goto('/home');
     await page.getByTestId('ovi-button').click();

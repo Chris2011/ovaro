@@ -88,8 +88,7 @@ function printTask() {
 }
 async function remove() {
   more.value = false;
-  await run('task.delete', { id: task.id });
-  await run('task.close');
+  await run('task.askDelete', { ids: [task.id] });
 }
 
 // Tab+A, Tab+D … from taskPaneCommands: focus that field.

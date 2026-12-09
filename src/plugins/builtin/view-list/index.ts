@@ -12,7 +12,7 @@ export const viewListPlugin: Plugin = {
     id: 'view-list',
     name: 'view-list.name',
     description: 'view-list.description',
-    version: '1.1.0',
+    version: '1.1.1',
     icon: 'list',
     apiVersion: API_VERSION,
     builtin: true,

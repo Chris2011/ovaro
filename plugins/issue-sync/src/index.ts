@@ -17,6 +17,7 @@ import de from './i18n/de.json';
 import en from './i18n/en.json';
 import { createHookListener, hookUrl, newHookKey } from './hooks';
 import IssueSyncPage from './IssueSyncPage.vue';
+import { issueOptions, LINK_PREFIX } from './linkIssues';
 import { PROVIDER_LABEL, providerFor, valuesOf } from './providers';
 import RepoActivity from './RepoActivity.vue';
 import { PROVIDERS, type Connection, type Issue, type IssueValues, type Provider, type ProviderId, type Repo } from './types';
@@ -69,8 +70,31 @@ export const issueSyncPlugin: Plugin = {
       { immediate: true },
     );
 
-    ctx.ui.registerRoute({ path: '/issue-sync', component: IssueSyncPage, props: { ctx, state }, meta: { hub: 'work' } });
-    ctx.ui.registerNavItem({ id: 'page', hub: 'work', label: 'issue-sync.nav', icon: 'repeat', to: '/issue-sync', order: 60 });
+    ctx.ui.registerRoute({ path: '/issue-sync', component: IssueSyncPage, props: { ctx, state }, meta: { hub: 'more' } });
+    ctx.ui.registerNavItem({ id: 'page', hub: 'more', label: 'issue-sync.nav', icon: 'repeat', to: '/issue-sync', order: 16 });
+    ctx.commands.register({
+      id: 'issue-sync.open',
+      title: 'issue-sync.nav',
+      category: 'app',
+      remote: false,
+      run: () => ctx.ui.navigate('/issue-sync'),
+    });
+    for (const provider of PROVIDERS) {
+      // an Ovaro before 0.8.0 does not have it yet
+      ctx.ui.registerLinkSource?.({
+        id: provider,
+        prefix: LINK_PREFIX[provider],
+        find: (query) =>
+          issueOptions(
+            ctx.workspace.get() as Workspace,
+            state.value.links,
+            provider,
+            query,
+            /^\/projects\/([^/]+)/.exec(ctx.ui.page().path)?.[1],
+          ),
+        empty: 'issue-sync.linkEmpty',
+      });
+    }
     ctx.ui.registerProjectView({
       kind: 'repo',
       label: 'issue-sync.tab',
@@ -315,8 +339,24 @@ function createSync(ctx: PluginContext) {
       if (p.provider === 'jira' && (!c.url || !c.user)) {
         throw new AppError('issue-sync.jiraNeeds', 'Jira needs the site address and your e-mail');
       }
-      await providerFor(c).repos();
-      await ctx.storage.set('connections', [...(await connections()), c]);
+      const repos = await providerFor(c).repos();
+      const before = await connections();
+      await ctx.storage.set('connections', [...before, c]);
+      // connected again: the projects of an account that is gone go on with this one when it has their repository
+      const links = await loadLinks();
+      const lost = Object.entries(links.projects).filter(
+        ([id, l]) =>
+          !before.some((x) => x.id === l.connectionId) &&
+          ws().projects[id]?.source?.app === c.provider &&
+          repos.some((r) => r.id === l.repo.id && r.url === l.repo.url),
+      );
+      for (const [, link] of lost) {
+        links.people[c.id] ??= { ...links.people[link.connectionId] };
+        link.connectionId = c.id;
+      }
+      if (lost.length) {
+        await saveLinks(links);
+      }
       await refresh();
       return c.id;
     },

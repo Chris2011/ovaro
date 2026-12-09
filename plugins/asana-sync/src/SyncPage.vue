@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, shallowRef, type ShallowRef } from 'vue';
+import { computed, onMounted, shallowRef, useTemplateRef, watch, type ShallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { PluginContext, Workspace } from '@/plugin-api';
-import { OvAvatar, OvButton, OvColorDot, OvEmpty, OvIcon, OvInput, OvSelect, OvSkeletonRows, OvToggle } from '@/shared/ui';
+import { OvAvatar, OvButton, OvColorDot, OvEmpty, OvIcon, OvIconButton, OvInput, OvSelect, OvSkeletonRows, OvToggle } from '@/shared/ui';
 import { toColor } from './plan';
 import SyncChanges from './SyncChanges.vue';
 import SyncConflicts from './SyncConflicts.vue';
@@ -116,14 +116,10 @@ async function setLivePush(on: boolean) {
   await load();
 }
 async function mirror(row: RemoteRow) {
-  const r = row.projectId
-    ? await ctx.commands.execute('asana-sync.sync', { projectId: row.projectId })
-    : await ctx.commands.execute('asana-sync.pull', { gid: row.gid, auto: keepSyncing.value });
+  await (row.projectId
+    ? ctx.commands.execute('asana-sync.sync', { projectId: row.projectId })
+    : ctx.commands.execute('asana-sync.pull', { gid: row.gid, auto: keepSyncing.value }));
   await load();
-  // opens the new project – unless other projects are still on their way
-  if (r.ok && !row.projectId && typeof r.value === 'string' && jobs.value.size === 1) {
-    await ctx.ui.navigate(`/projects/${r.value}`);
-  }
 }
 async function syncAll() {
   const linked = remote.value.filter((r) => r.projectId && !ws.value.projects[r.projectId]?.source?.paused).length;
@@ -178,6 +174,46 @@ const workspaceOptions = computed(() => (connection.value?.workspaces ?? []).map
 const when = (iso?: string) =>
   iso ? new Date(iso).toLocaleString(locale.value, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '–';
 const report = computed(() => status.value.report);
+const failure = computed(() => status.value.error ?? error.value);
+/** What the last job said: an error, a word of its own, or what the sync brought and sent. */
+const message = computed(() => {
+  const r = report.value;
+  return (
+    failure.value ||
+    status.value.step ||
+    (r &&
+      t('asana-sync.report', {
+        created: r.pulled?.created ?? 0,
+        updated: r.pulled?.updated ?? 0,
+        removed: r.removed,
+        pushedNew: r.pushed.created,
+        pushedChanged: r.pushed.updated,
+        comments: r.pushed.comments,
+      }))
+  );
+});
+/** Conflicts a sync found while the page is open: offered in the message, so the list above does not push the page down. */
+const conflictsBox = useTemplateRef('conflictsBox');
+const newConflicts = shallowRef(0);
+watch(
+  () => status.value.busy,
+  async (busy) => {
+    if (!busy && conflictsBox.value) {
+      const r = await ctx.commands.execute<unknown[]>('asana-sync.conflicts');
+      newConflicts.value = r.ok && r.value.length > (conflictsBox.value?.count ?? 0) ? r.value.length : 0;
+    }
+  },
+);
+async function showConflicts() {
+  await conflictsBox.value?.load();
+  closeMessage();
+  (conflictsBox.value?.$el as HTMLElement | undefined)?.scrollIntoView({ block: 'center' });
+}
+function closeMessage() {
+  status.value = { busy: false };
+  error.value = undefined;
+  newConflicts.value = 0;
+}
 const busyName = computed(() => ws.value.projects[status.value.projectId ?? '']?.name);
 </script>
 
@@ -269,41 +305,7 @@ const busyName = computed(() => ws.value.projects[status.value.projectId ?? '']?
         </div>
       </section>
 
-      <SyncConflicts :ctx="ctx" :busy="status.value.busy" />
-      <div v-if="status.value.busy" role="status" class="mb-4 rounded-box border border-primary/40 bg-primary/5 p-3 text-sm">
-        <strong v-if="busyName" class="font-semibold">{{ busyName }}: </strong
-        >{{ status.value.step || t('asana-sync.busy', { n: status.value.progress ?? 0 }) }}
-      </div>
-      <p
-        v-else-if="status.value.step"
-        role="status"
-        class="mb-4 rounded-box border border-success/40 bg-success/5 p-3 text-sm"
-        data-testid="asana-backup-done"
-      >
-        {{ status.value.step }}
-      </p>
-      <div
-        v-else-if="report"
-        role="status"
-        class="mb-4 rounded-box border border-success/40 bg-success/5 p-3 text-sm"
-        data-testid="asana-report"
-      >
-        {{
-          t('asana-sync.report', {
-            created: report.pulled?.created ?? 0,
-            updated: report.pulled?.updated ?? 0,
-            removed: report.removed,
-            pushedNew: report.pushed.created,
-            pushedChanged: report.pushed.updated,
-            comments: report.pushed.comments,
-          })
-        }}
-        <template v-if="report.conflicts">{{ t('asana-sync.conflictsInReport', { n: report.conflicts }) }}</template>
-      </div>
-      <SyncChanges v-if="report && !status.value.busy" :changes="report.changes" />
-      <p v-if="status.value.error || error" role="alert" class="mb-4 rounded-box border border-error/40 bg-error/5 p-3 text-sm text-error">
-        {{ status.value.error ?? error }}
-      </p>
+      <SyncConflicts ref="conflictsBox" :ctx="ctx" />
 
       <div class="mb-2 flex flex-wrap items-center gap-2">
         <h2 class="font-semibold">{{ t('asana-sync.remoteProjects') }}</h2>
@@ -352,19 +354,23 @@ const busyName = computed(() => ws.value.projects[status.value.projectId ?? '']?
       <ul v-else class="divide-y divide-base-300 rounded-box border border-base-300">
         <li v-for="row in remote" :key="row.gid" class="flex flex-wrap items-center gap-3 px-4 py-2.5" :data-testid="`remote-${row.gid}`">
           <OvColorDot :color="toColor(row.color)" />
-          <span class="min-w-0 flex-1">
+          <!-- on a phone the name has its line, then the button, then what only linked projects have: the button stays put -->
+          <span class="min-w-0 flex-1 max-sm:basis-[calc(100%-2rem)]">
             <span class="block truncate font-medium">{{ row.name }}</span>
-            <span class="block text-xs opacity-60">{{
+            <span class="block truncate text-xs opacity-60">{{
               row.projectId ? t('asana-sync.linked', { when: when(row.syncedAt) }) : t('asana-sync.notLinked')
             }}</span>
           </span>
           <OvToggle
             v-if="row.projectId"
+            class="max-sm:order-1"
             :model-value="!!auto[row.projectId]"
             :label="t('asana-sync.auto')"
             @update:model-value="(on: boolean) => setAuto(row.projectId!, on)"
           />
-          <OvButton v-if="row.projectId" size="sm" variant="ghost" :to="`/projects/${row.projectId}`">{{ t('asana-sync.open') }}</OvButton>
+          <OvButton v-if="row.projectId" size="sm" variant="ghost" class="max-sm:order-1" :to="`/projects/${row.projectId}`">{{
+            t('asana-sync.open')
+          }}</OvButton>
           <OvButton
             size="sm"
             :variant="row.projectId ? 'default' : 'primary'"
@@ -395,5 +401,35 @@ const busyName = computed(() => ws.value.projects[status.value.projectId ?? '']?
       </ul>
       <OvEmpty v-if="!localOnly.length" icon="check-circle" :title="t('asana-sync.allLinked')" />
     </template>
+
+    <!-- messages float over the page and take no room in it: nothing moves under the mouse while a sync runs -->
+    <div class="sticky bottom-24 z-20 h-0 max-sm:bottom-36">
+      <div
+        v-if="status.value.busy || message || newConflicts"
+        class="absolute bottom-0 left-0 flex max-h-[50vh] w-full max-w-xl items-start gap-2 overflow-y-auto rounded-box border bg-base-100 p-3 text-sm shadow-xl"
+        :class="failure && !status.value.busy ? 'border-error' : status.value.busy ? 'border-primary' : 'border-success'"
+        data-testid="asana-message"
+      >
+        <div class="min-w-0 flex-1" :role="failure && !status.value.busy ? 'alert' : 'status'">
+          <template v-if="status.value.busy">
+            <strong v-if="busyName" class="font-semibold">{{ busyName }}: </strong
+            >{{ status.value.step || t('asana-sync.busy', { n: status.value.progress ?? 0 }) }}
+          </template>
+          <p v-else-if="message" :class="failure && 'text-error'">{{ message }}</p>
+          <OvButton
+            v-if="newConflicts"
+            variant="bare"
+            class="mt-1 text-warning underline"
+            data-testid="asana-show-conflicts"
+            @click="showConflicts"
+            >{{ t('asana-sync.conflictsWaiting', { n: newConflicts }) }}</OvButton
+          >
+          <SyncChanges v-if="report && !status.value.busy" class="mt-2" :changes="report.changes" />
+        </div>
+        <OvIconButton v-if="!status.value.busy" size="xs" :label="t('asana-sync.closeMessage')" @click="closeMessage"
+          ><OvIcon name="close"
+        /></OvIconButton>
+      </div>
+    </div>
   </section>
 </template>

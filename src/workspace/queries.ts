@@ -311,14 +311,17 @@ export interface SearchHit {
   /** Where it lives, e.g. the project of a task. */
   context?: string;
   completed?: boolean;
+  /** A task of the project the search favours. */
+  here?: boolean;
 }
 
-/** Plain substring search across names, best (prefix) hits first. */
-export function searchWorkspace(ws: Workspace, query: string, limit = 30): SearchHit[] {
+/** Plain substring search across names: the tasks of `projectId` (with subtasks) first, then best (prefix) hits first. */
+export function searchWorkspace(ws: Workspace, query: string, limit = 30, projectId?: Id): SearchHit[] {
   const q = query.trim().toLowerCase();
   if (!q) {
     return [];
   }
+  const here = new Set(projectId ? projectTasksDeep(ws, projectId).map((t) => t.id) : []);
   const hits: (SearchHit & { score: number })[] = [];
   const consider = (hit: SearchHit, ...texts: string[]) => {
     let best = Infinity;
@@ -341,7 +344,7 @@ export function searchWorkspace(ws: Workspace, query: string, limit = 30): Searc
     const project = taskProjects(ws, t)[0];
     // "#123" (or "123") finds the task with that number
     consider(
-      { kind: 'task', id: t.id, title: t.name, context: project?.name, completed: t.completed },
+      { kind: 'task', id: t.id, title: t.name, context: project?.name, completed: t.completed, here: here.has(t.id) },
       t.name,
       t.number ? `#${t.number}` : '',
     );
@@ -365,7 +368,7 @@ export function searchWorkspace(ws: Workspace, query: string, limit = 30): Searc
     consider({ kind: 'team', id: t.id, title: t.name }, t.name);
   }
   return hits
-    .sort((a, b) => a.score - b.score || a.title.localeCompare(b.title))
+    .sort((a, b) => Number(!!b.here) - Number(!!a.here) || a.score - b.score || a.title.localeCompare(b.title))
     .slice(0, limit)
     .map(({ score: _score, ...hit }) => hit);
 }

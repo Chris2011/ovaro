@@ -2,7 +2,8 @@
 import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useServices } from '@/app/services';
-import { OvAvatar, OvButton, OvColorDot, OvIcon, OvIconButton, OvInput, OvProgress, OvSegmentedControl, OvSelect } from '@/shared/ui';
+import { OvAvatar, OvButton, OvIcon, OvIconButton, OvInput, OvProgress, OvSegmentedControl, OvSelect } from '@/shared/ui';
+import ProjectDot from './ProjectDot.vue';
 import { progress, projectTasks } from '@/workspace/queries';
 import { useWorkspaceStore } from '@/workspace/workspaceStore';
 
@@ -89,7 +90,7 @@ const rows = computed(() => {
     <ul class="divide-y divide-base-300 rounded-box border border-base-300">
       <li v-for="r in rows" :key="r.p.id" class="group flex items-center hover:bg-base-200">
         <OvButton variant="bare" :to="`/projects/${r.p.id}`" class="flex min-w-0 flex-1 items-center gap-3 py-3 pl-4">
-          <OvColorDot :color="r.p.color" size="md" />
+          <ProjectDot :project="r.p" />
           <span class="min-w-0 flex-1">
             <span class="block truncate font-medium">{{ r.p.name }}</span>
             <span class="block truncate text-xs opacity-60">{{ r.team?.name ?? t('nav.noTeam') }}</span>

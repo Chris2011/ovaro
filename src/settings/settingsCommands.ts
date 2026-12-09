@@ -79,6 +79,16 @@ export function registerSettingsCommands(commands: CommandRegistry, router: Rout
     },
   });
   commands.register({
+    id: 'app.setConfirmDelete',
+    title: 'commands.setConfirmDelete',
+    palette: false,
+    description: 'Turns on or off that Ovaro asks before it deletes a task. On by default.',
+    params: { type: 'object', properties: { on: { type: 'boolean' } }, required: ['on'] },
+    run: (p: { on: boolean }) => {
+      settings.confirmDelete = !!p?.on;
+    },
+  });
+  commands.register({
     id: 'app.setSidebarSort',
     title: 'commands.setSidebarSort',
     palette: false,

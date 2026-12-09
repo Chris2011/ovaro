@@ -50,10 +50,8 @@ export function registerTaskPaneCommands(
   commands.register({
     id: 'task.close',
     title: 'commands.taskClose',
-    category: 'task',
-    keybinding: 'Escape',
-    // Escape closes an open dialog or picker first.
-    when: () => hasTask() && !document.querySelector('dialog[open], [role="dialog"].fixed'),
+    // also when the task is gone already: deleting it closes its pane
+    when: () => !!router.currentRoute.value.query.task,
     palette: false,
     remote: false,
     run: async () => {
@@ -61,6 +59,17 @@ export function registerTaskPaneCommands(
       const { task: _task, ...query } = router.currentRoute.value.query;
       await router.push({ query });
     },
+  });
+  commands.register({
+    id: 'task.escape',
+    title: 'commands.taskClose',
+    category: 'task',
+    keybinding: 'Escape',
+    // Escape closes an open dialog or picker first.
+    when: () => hasTask() && !document.querySelector('dialog[open], [role="dialog"].fixed'),
+    palette: false,
+    remote: false,
+    run: () => commands.execute('task.close'),
   });
   commands.register({
     id: 'task.quickAdd',
@@ -86,10 +95,7 @@ export function registerTaskPaneCommands(
   onTask('task.assignToMe', 'commands.assignToMe', 'Tab+M', (id) => commands.execute('task.update', { id, assigneeId: store.ws.meId }));
   onTask('task.likeOpen', 'commands.likeOpen', 'Tab+L', (id) => commands.execute('task.like', { id }));
   onTask('task.followOpen', 'commands.followOpen', 'Tab+F', (id) => commands.execute('task.follow', { id }));
-  onTask('task.deleteOpen', 'commands.deleteOpen', 'Tab+Delete', async (id) => {
-    await commands.execute('task.delete', { id });
-    await commands.execute('task.close');
-  });
+  onTask('task.deleteOpen', 'commands.deleteOpen', 'Tab+Delete', (id) => commands.execute('task.askDelete', { ids: [id] }));
   onTask('task.duplicateOpen', 'commands.duplicateOpen', 'Tab+Shift+D', async (id) => {
     const r = await commands.execute<string>('task.duplicate', { id });
     if (r.ok) {

@@ -3,6 +3,12 @@
 The plugin `view-list`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.1.1] – Unreleased
+
+### Changed
+
+- Deleting the selected tasks asks first and can be taken back for 30 seconds, all at once.
+
 ## [1.1.0] – 2026-12-09 · Ovaro 0.6.0
 
 ### Added

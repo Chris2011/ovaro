@@ -8,7 +8,7 @@ import { fuzzyScore } from './fuzzyScore';
 /** One row of the command bar: a command to run, or a thing to open. */
 export interface PaletteItem {
   id: string;
-  group: 'recent' | 'create' | 'commands' | 'tasks' | 'projects' | 'people' | 'goals' | 'portfolios' | 'pages' | 'tags' | 'teams';
+  group: 'recent' | 'here' | 'create' | 'commands' | 'tasks' | 'projects' | 'people' | 'goals' | 'portfolios' | 'pages' | 'tags' | 'teams';
   label: string;
   /** Second line / right side: project of a task, email of a person, category of a command. */
   hint?: string;
@@ -103,9 +103,10 @@ function recentItems(ws: Workspace): PaletteItem[] {
 
 /**
  * The command bar's rows for a query: recents when empty; otherwise matching things (tasks, projects, people …),
- * matching commands and "create task <query>". Prefixes limit it to one kind.
+ * matching commands and "create task <query>". Prefixes limit it to one kind. The tasks of the open project
+ * (`projectId`) come first, as a group of their own.
  */
-export function paletteItems(ws: Workspace, commands: CommandRegistry, query: string): PaletteItem[] {
+export function paletteItems(ws: Workspace, commands: CommandRegistry, query: string, projectId?: string): PaletteItem[] {
   const { scope, text } = splitPrefix(query);
   if (!text && !scope) {
     return [...recentItems(ws), ...commandItems(commands, '').slice(0, 8)];
@@ -115,7 +116,7 @@ export function paletteItems(ws: Workspace, commands: CommandRegistry, query: st
   }
   const wanted = scope === 'people' ? 'user' : scope === 'projects' ? 'project' : scope === 'pages' ? 'page' : undefined;
   const hits = text
-    ? searchWorkspace(ws, text, 40).filter((h) => !wanted || h.kind === wanted)
+    ? searchWorkspace(ws, text, 40, projectId).filter((h) => !wanted || h.kind === wanted)
     : wanted === 'user'
       ? Object.values(ws.users).map((u): SearchHit => ({ kind: 'user', id: u.id, title: u.name, context: u.email }))
       : wanted === 'project'
@@ -125,7 +126,7 @@ export function paletteItems(ws: Workspace, commands: CommandRegistry, query: st
         : Object.values(ws.pages).map((p): SearchHit => ({ kind: 'page', id: p.id, title: p.title }));
   const things = hits.map((h) => ({
     id: `${h.kind}:${h.id}`,
-    group: HIT_GROUP[h.kind],
+    group: h.here ? ('here' as const) : HIT_GROUP[h.kind],
     label: h.title,
     hint: h.context,
     icon: HIT_ICON[h.kind],

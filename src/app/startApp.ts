@@ -18,6 +18,7 @@ import { startSettings } from '@/settings/startSettings';
 import { registerShellCommands } from '@/shell/shellCommands';
 import { i18n } from '@/shared/i18n/i18n';
 import { startCompletionToast } from '@/task/completionToast';
+import { registerDeleteCommands } from '@/task/deleteTasks';
 import { registerTaskPaneCommands } from '@/task/taskPaneCommands';
 import { startTours } from '@/tours/startTours';
 import { registerProjectCommands } from '@/workspace/projectCommands';
@@ -66,6 +67,7 @@ export async function startApp(options: StartOptions): Promise<Services> {
   registerSettingsCommands(commands, router, settings);
   registerShellCommands(commands, router, settings);
   registerTaskPaneCommands(commands, router, store, settings);
+  registerDeleteCommands(commands, store, history, settings, router);
   startCompletionToast(commands, store);
   registerProjectPageCommands(commands, router, store);
   startFormats(commands, session, router);

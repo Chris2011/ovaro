@@ -16,7 +16,7 @@ const { items, label } = defineProps<{ items: TabItem<T>[]; label: string }>();
 </script>
 
 <template>
-  <div role="tablist" :aria-label="label" class="flex min-w-0 items-end gap-1 overflow-x-auto border-b border-base-300">
+  <div role="tablist" :aria-label="label" class="flex min-w-0 items-end gap-1 overflow-x-auto overflow-y-hidden border-b border-base-300">
     <OvButton
       v-for="item in items"
       :key="item.value"

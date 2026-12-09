@@ -16,6 +16,7 @@ export type Guide = Required<Pick<Tour, 'id' | 'title' | 'steps'>>;
 import { registerCornerItem, type CornerItem } from '@/shell/cornerItems';
 import { registerProjectMenuItem, type ProjectMenuItem } from '@/projects/projectMenu';
 import { registerProjectSource, type ProjectSource } from '@/projects/projectSource';
+import { registerLinkSource, type LinkSource } from '@/task/linkSources';
 import {
   registerCreateItem,
   registerNavItem,
@@ -87,6 +88,8 @@ export interface PluginContext {
     registerProjectMenuItem(item: Omit<ProjectMenuItem, 'pluginId'>): Disposable;
     /** A sync plugin says which projects (by `source.app`) it looks after and whether one is connected right now. */
     registerProjectSource(source: Omit<ProjectSource, 'pluginId'>): Disposable;
+    /** Adds what `#<prefix>` offers to link in descriptions and comments, e.g. issues. */
+    registerLinkSource(source: Omit<LinkSource, 'pluginId'>): Disposable;
     /** Opens a task in the pane. */
     openTask(id: string): Promise<void>;
     /** Adds a section to the settings page; the component gets `props`. */
@@ -209,6 +212,7 @@ export function createPluginContext(deps: ContextDeps, manifest: PluginManifest,
       registerCreateItem: (item) => track(registerCreateItem({ ...item, id: `${manifest.id}.${item.id}`, pluginId: manifest.id })),
       registerProjectMenuItem: (item) =>
         track(registerProjectMenuItem({ ...item, id: `${manifest.id}.${item.id}`, pluginId: manifest.id })),
+      registerLinkSource: (source) => track(registerLinkSource({ ...source, id: `${manifest.id}.${source.id}`, pluginId: manifest.id })),
       registerProjectSource: (source) =>
         track(registerProjectSource({ ...source, id: `${manifest.id}.${source.id}`, pluginId: manifest.id })),
       openTask: async (id) => {

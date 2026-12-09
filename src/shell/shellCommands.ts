@@ -50,6 +50,17 @@ export function registerShellCommands(commands: CommandRegistry, router: Router,
     },
   });
   commands.register({
+    id: 'nav.toggleProjectGroup',
+    title: 'commands.toggleProjectGroup',
+    palette: false,
+    remote: false,
+    params: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
+    run: (p: { id: string }) => {
+      const folded = settings.collapsedGroups;
+      settings.collapsedGroups = folded.includes(p.id) ? folded.filter((x) => x !== p.id) : [...folded, p.id];
+    },
+  });
+  commands.register({
     id: 'nav.openHub',
     title: 'commands.openHub',
     palette: false,

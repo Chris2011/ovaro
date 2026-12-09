@@ -461,6 +461,23 @@ export function registerTaskCommands(commands: CommandRegistry, store: Workspace
       run: (p: { id: Id }) => deleteDeep(ws(), task(p.id)),
     }),
     commands.register({
+      id: 'task.bulkDelete',
+      title: 'commands.taskDelete',
+      palette: false,
+      undoable: true,
+      description: 'Deletes several tasks with their subtasks in one step (undo brings them back).',
+      params: { type: 'object', properties: { ids: { type: 'array', items: ID } }, required: ['ids'] },
+      run: (p: { ids: Id[] }) => {
+        for (const id of p.ids) {
+          // gone already when it was a subtask of one before it
+          const t = ws().tasks[id];
+          if (t) {
+            deleteDeep(ws(), t);
+          }
+        }
+      },
+    }),
+    commands.register({
       id: 'task.duplicate',
       title: 'commands.taskDuplicate',
       palette: false,

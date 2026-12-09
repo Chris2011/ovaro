@@ -2,14 +2,16 @@
 
 ## Repositories and tickets
 
-**Work › Repos and tickets** connects GitHub (also Enterprise), GitLab (also self-hosted), Bitbucket and Jira, with a
+**More › GitHub, GitLab & co.** connects GitHub (also Enterprise), GitLab (also self-hosted), Bitbucket and Jira, with a
 token that is kept with your account on your Ovaro server – never in the workspace, so teammates do not see it.
 
-- Import a repository (or Jira project): its issues become the tasks of a project – name, description, done, labels,
+- **Bring to Ovaro** turns a repository (or Jira project) into a project: its issues become the tasks – name, description, done, labels,
   assignees (as people), milestones (as sections) and comments.
-- Choose whether it keeps syncing both ways or stays as imported; switch any time. When a ticket was changed here and
+- Choose whether it keeps syncing both ways (**Sync on**) or stays as it came in; switch any time. When a ticket was changed here and
   there, Ovaro shows both and you pick one – nothing is overwritten.
 - **Sync all** syncs every project whose sync is on.
+- **Link an issue while you write:** in a description or comment type `#gh` (GitHub), `#gl` (GitLab), `#bb`
+  (Bitbucket) or `#jira` and pick one of your imported issues, grouped by project; more words filter the list.
 - Pull requests, discussions and code stay where they are; the project's **Repository** tab lists the open ones.
 - **Jira Cloud** does not answer web pages directly, so its calls go through your Ovaro server – nothing to set up.
   A self-hosted Jira works the same way once its host is in `OVARO_RELAY_HOSTS` ([Server and accounts](server.md)).

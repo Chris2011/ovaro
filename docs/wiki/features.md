@@ -16,8 +16,10 @@ from the [plugin portal](https://chris2011.github.io/ovaro/). Everything else co
   tasks too.
 - **Task numbers and links** – every task has a number in its workspace (`#123`), given by the server and never
   reused. In a description or comment, `#` plus a number or a few words offers matching tasks and inserts a link to
-  the one you pick; `@` stays for people. The task pane shows the number and a **Mentioned in** list of the tasks
+  the one you pick; `@` stays for people. With GitHub, GitLab, Bitbucket or Jira connected, `#gh`, `#gl`, `#bb` and
+  `#jira` do the same for their issues. The task pane shows the number and a **Mentioned in** list of the tasks
   that link to it. The command bar finds a task by its number (`#123`).
+- **Deleting a task** asks first (you can turn that off) and can be taken back for 30 seconds; then it is gone for good.
 - **[Inbox](../../src/plugins/builtin/inbox/README.md)** – notifications about assignments, comments, @mentions,
   approvals, status updates, messages and due dates.
 - **[Portfolios](../../plugins/goals/README.md#portfolios)** (plugin, with goals) – projects (and portfolios) side by side with
