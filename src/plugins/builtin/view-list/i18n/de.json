@@ -13,6 +13,7 @@
     "showComments": "Kommentar anzeigen | {n} Kommentare anzeigen",
     "likeCount": "{n} Like | {n} Likes",
     "drag": "Ziehen zum Verschieben; auf eine Aufgabe ziehen macht sie zur Unteraufgabe",
+    "dragSection": "Ziehen verschiebt den Abschnitt – auch ins andere Projekt der geteilten Ansicht",
     "rowNumber": "Position im Abschnitt",
     "toggleSection": "Abschnitt ein- oder ausblenden",
     "taskName": "Aufgabenname",

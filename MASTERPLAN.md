@@ -433,6 +433,11 @@ Legend: `[ ] open · [~] in progress · [x] done`
 
 ## Log
 
+- 2026-12-09 – **Split view:** `ProjectPage` opens a second project beside it with `?split=<id>&splitView=<view>`
+  (`ProjectSplitPane`, the header's "Split view" button; side by side from `lg`, stacked below). The List puts the
+  dragged task or section in the drag data (`application/x-ovaro-task` / `-section`), so the other pane's List takes
+  it: `task.moveToProject` (new `index`) or the new `section.moveToProject` (with its tasks; the last section stays;
+  within one project it reorders). One undo step each. App 0.6.0, List view 1.1.0.
 - 2026-12-08 – **Synced projects say so:** `ProjectHeader` shows `project.syncNote` under the name while
   `project.source` is set and not paused (the chip's tooltip alone was easy to miss). App 0.5.1.
 - 2026-12-08 – **Asana backups open again:** the file of asana-sync's "Download all projects" (`format:

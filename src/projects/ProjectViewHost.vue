@@ -11,9 +11,10 @@ import type { Project } from '@/workspace/types';
 
 /**
  * The tabs of a project (or My tasks) and the open tab's view. Tabs are the project's `views` that a plugin offers;
- * `base` is the URL the tab names are appended to. Without a tab in the address it opens the view set in Settings.
+ * `base` is the URL the tab names are appended to, or `link` makes a tab's address (the split view keeps its query).
+ * Without a tab in the address it opens the view set in Settings.
  */
-const { project, view, base } = defineProps<{ project: Project; view?: string; base: string }>();
+const { project, view, base, link } = defineProps<{ project: Project; view?: string; base: string; link?: (kind: string) => string }>();
 const { t } = useI18n();
 const { run } = useServices();
 const settings = useSettings();
@@ -31,7 +32,9 @@ const current = computed(
     available.value.find((v) => !view && v.kind === settings.defaultView) ??
     available.value[0],
 );
-const tabs = computed(() => available.value.map((v) => ({ value: v.kind, label: tr(v.label), icon: v.icon, to: `${base}/${v.kind}` })));
+const tabs = computed(() =>
+  available.value.map((v) => ({ value: v.kind, label: tr(v.label), icon: v.icon, to: link ? link(v.kind) : `${base}/${v.kind}` })),
+);
 /** Views plugins offer that this project has not shown yet: the "+" adds them as tabs. */
 const hidden = computed(() => byOrder(projectViews).filter((v) => fits(v) && !project.views.includes(v.kind)));
 const adding = shallowRef(false);

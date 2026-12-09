@@ -3,6 +3,13 @@
 The plugin `view-list`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.1.0] – Unreleased
+
+### Added
+
+- Sections have a drag handle: drag a section to another place in the project.
+- In the split view, a task or section dragged from one project's List into the other's moves into that project.
+
 ## [1.0.1] – 2026-12-06 · Ovaro 0.2.0
 
 ### Changed

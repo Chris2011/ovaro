@@ -113,3 +113,54 @@ describe('completion toast', () => {
     expect([parent, sub, deep].map((id) => store.ws.tasks[id]!.completed)).toEqual([true, false, false]);
   });
 });
+
+describe('moving between projects in the split view', () => {
+  it('puts a moved task at an index of the target section', async () => {
+    const { store, run } = setup();
+    const a = await run<string>('project.create', { name: 'A' });
+    const b = await run<string>('project.create', { name: 'B' });
+    const x = await run<string>('task.create', { name: 'x', projectId: a });
+    const first = await run<string>('task.create', { name: 'first', projectId: b });
+    const second = await run<string>('task.create', { name: 'second', projectId: b });
+    const target = store.ws.projects[b]!.sectionIds[0]!;
+    await run('task.moveToProject', { ids: [x], projectId: b, sectionId: target, fromProjectId: a, index: 1 });
+    expect(store.ws.sections[target]!.taskIds).toEqual([first, x, second]);
+  });
+
+  it('moves a section with its tasks to another project; undo brings it back', async () => {
+    const { store, history, run } = setup();
+    const a = await run<string>('project.create', { name: 'A', sections: ['Keep', 'Move'] });
+    const b = await run<string>('project.create', { name: 'B' });
+    const ws = () => store.ws;
+    const [keep, move] = ws().projects[a]!.sectionIds as [string, string];
+    const one = await run<string>('task.create', { name: 'one', sectionId: move });
+    const both = await run<string>('task.create', { name: 'both', sectionId: move });
+    await run('task.addToProject', { id: both, projectId: b });
+
+    await run('section.moveToProject', { id: move, projectId: b, index: 0 });
+    expect(ws().projects[a]!.sectionIds).toEqual([keep]);
+    expect(ws().projects[b]!.sectionIds[0]).toBe(move);
+    expect(ws().sections[move]!.projectId).toBe(b);
+    expect(ws().tasks[one]!.memberships).toEqual([{ projectId: b, sectionId: move }]);
+    // a task that was in B already stays where it was there
+    expect(ws().sections[move]!.taskIds).toEqual([one]);
+    expect(ws().tasks[both]!.memberships.map((m) => m.projectId)).toEqual([b]);
+
+    history.undo();
+    expect(ws().projects[a]!.sectionIds).toEqual([keep, move]);
+    expect(ws().sections[move]!.taskIds).toEqual([one, both]);
+    expect(ws().tasks[one]!.memberships).toEqual([{ projectId: a, sectionId: move }]);
+  });
+
+  it('keeps the last section of a project and reorders within one project', async () => {
+    const { store, run, commands } = setup();
+    const a = await run<string>('project.create', { name: 'A', sections: ['One', 'Two'] });
+    const b = await run<string>('project.create', { name: 'B' });
+    const [one, two] = store.ws.projects[a]!.sectionIds as [string, string];
+    await run('section.moveToProject', { id: two, projectId: a, index: 0 });
+    expect(store.ws.projects[a]!.sectionIds).toEqual([two, one]);
+    await run('section.moveToProject', { id: two, projectId: b });
+    const r = await commands.execute('section.moveToProject', { id: one, projectId: b });
+    expect(r.ok ? undefined : r.error.code).toBe('section.last');
+  });
+});

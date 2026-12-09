@@ -383,6 +383,57 @@ export function registerProjectCommands(commands: CommandRegistry, store: Worksp
       },
     }),
     commands.register({
+      id: 'section.moveToProject',
+      title: 'commands.sectionMoveToProject',
+      palette: false,
+      undoable: true,
+      description:
+        'Moves a section with its tasks to another project, at index among its sections (end when missing). A task that is in the target project already stays where it is there.',
+      params: {
+        type: 'object',
+        properties: { id: { type: 'string' }, projectId: PID, index: { type: 'integer' } },
+        required: ['id', 'projectId'],
+      },
+      run: (p: { id: Id; projectId: Id; index?: number }) => {
+        const w = ws();
+        const s = need(w, 'sections', p.id);
+        const from = project(s.projectId);
+        const to = project(p.projectId);
+        if (from.id === to.id) {
+          insertAt(to.sectionIds, s.id, p.index);
+          return;
+        }
+        if (from.kind !== 'project' || to.kind !== 'project') {
+          throw new AppError('task.badTarget', 'Sections move only between projects');
+        }
+        if (from.sectionIds.length <= 1) {
+          throw new AppError('section.last', 'A project keeps at least one section');
+        }
+        for (const tid of [...s.taskIds]) {
+          const t = w.tasks[tid];
+          if (!t) {
+            continue;
+          }
+          const there = t.memberships.some((m) => m.projectId === to.id);
+          // the task leaves the old project; in the new one it is in this section, unless it was there already
+          t.memberships = t.memberships.flatMap((m) =>
+            m.projectId !== from.id ? [m] : there ? [] : [{ projectId: to.id, sectionId: s.id }],
+          );
+          if (there) {
+            without(s.taskIds, tid);
+          } else {
+            logActivity(w, { type: 'task', id: tid }, 'moved', { section: s.name, project: to.name });
+            domainEvents.emit({ type: 'task.moved', taskId: tid, projectId: to.id, sectionId: s.id });
+          }
+        }
+        without(from.sectionIds, s.id);
+        s.projectId = to.id;
+        insertAt(to.sectionIds, s.id, p.index);
+        domainEvents.emit({ type: 'section.updated', sectionId: s.id, projectId: from.id });
+        domainEvents.emit({ type: 'section.updated', sectionId: s.id, projectId: to.id });
+      },
+    }),
+    commands.register({
       id: 'section.delete',
       title: 'commands.sectionDelete',
       palette: false,

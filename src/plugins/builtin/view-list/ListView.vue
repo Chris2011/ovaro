@@ -216,11 +216,45 @@ async function bulkDelete() {
 }
 
 // Drag and drop (manual order, grouped by section only): between rows moves a task there, onto the middle of a row
-// makes it a subtask of that row.
+// makes it a subtask of that row. The dragged task or section also travels in the drag data, so a List of another
+// project (the split view) can take it: it moves into that project.
+const TASK = 'application/x-ovaro-task';
+const SECTION = 'application/x-ovaro-section';
+type Dragged = { id: string; projectId: string };
 const dragging = shallowRef<string>();
-const dropAt = shallowRef<{ sectionId?: string; index?: number; parentId?: string }>();
+const dropAt = shallowRef<{ sectionId?: string; index?: number; parentId?: string; nextTo?: string; after?: boolean }>();
+function startDrag(e: DragEvent, kind: typeof TASK | typeof SECTION, id: string) {
+  if (kind === TASK) {
+    dragging.value = id;
+  } else {
+    const section = (e.target as HTMLElement).closest('section');
+    if (section) {
+      e.dataTransfer?.setDragImage(section, 16, 16);
+    }
+  }
+  e.dataTransfer?.setData(kind, JSON.stringify({ id, projectId: project.id } satisfies Dragged));
+  if (e.dataTransfer) {
+    e.dataTransfer.effectAllowed = 'move';
+  }
+}
+const dragged = (e: DragEvent, kind: string) => {
+  const data = e.dataTransfer?.getData(kind);
+  return data ? (JSON.parse(data) as Dragged) : undefined;
+};
 function onDragOver(e: DragEvent, sectionId: string | undefined, index: number, target?: Task) {
-  if (!dragging.value) {
+  const types = e.dataTransfer?.types ?? [];
+  if (types.includes(SECTION)) {
+    // a section goes before or after the section it is over (the rows leave it to the section)
+    if (!target && sectionId && !mine.value) {
+      e.preventDefault();
+      const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      dropAt.value = { nextTo: sectionId, after: e.clientY > box.top + box.height / 2 };
+    }
+    return;
+  }
+  // a task from another List (another pane) – not into My tasks, and not as a subtask
+  const foreign = !dragging.value;
+  if (foreign && (!types.includes(TASK) || mine.value)) {
     return;
   }
   let at = index;
@@ -229,7 +263,7 @@ function onDragOver(e: DragEvent, sectionId: string | undefined, index: number, 
     e.stopPropagation();
     const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const y = (e.clientY - box.top) / box.height;
-    if (target.id !== dragging.value && y > 0.25 && y < 0.75) {
+    if (!foreign && target.id !== dragging.value && y > 0.25 && y < 0.75) {
       e.preventDefault();
       dropAt.value = { parentId: target.id };
       return;
@@ -241,12 +275,31 @@ function onDragOver(e: DragEvent, sectionId: string | undefined, index: number, 
     dropAt.value = { sectionId, index: at };
   }
 }
-async function onDrop() {
-  const id = dragging.value;
+async function onDrop(e: DragEvent) {
   const at = dropAt.value;
+  const movedSection = dragged(e, SECTION);
+  const other = dragged(e, TASK);
+  const id = dragging.value ?? other?.id;
   dragging.value = undefined;
   dropAt.value = undefined;
+  if (movedSection && at?.nextTo) {
+    const ids = project.sectionIds;
+    const to = ids.indexOf(at.nextTo) + (at.after ? 1 : 0);
+    const from = ids.indexOf(movedSection.id);
+    await run('section.moveToProject', { id: movedSection.id, projectId: project.id, index: from >= 0 && from < to ? to - 1 : to });
+    return;
+  }
   if (!id || !at) {
+    return;
+  }
+  if (other && at.sectionId && !ws.value.tasks[id]?.memberships.some((m) => m.projectId === project.id)) {
+    await run('task.moveToProject', {
+      ids: [id],
+      projectId: project.id,
+      sectionId: at.sectionId,
+      fromProjectId: other.projectId,
+      index: at.index,
+    });
     return;
   }
   if (at.parentId) {
@@ -269,7 +322,13 @@ async function onDrop() {
 </script>
 
 <template>
-  <div ref="root" class="flex flex-col pb-24" :style="{ '--list-cols': gridCols }" @dragend="dragging = undefined">
+  <div
+    ref="root"
+    class="flex flex-col pb-24"
+    :style="{ '--list-cols': gridCols }"
+    @dragend="((dragging = undefined), (dropAt = undefined))"
+    @dragleave="(e: DragEvent) => !root?.contains(e.relatedTarget as Node) && (dropAt = undefined)"
+  >
     <ViewToolbar
       v-model:search="search"
       :ctx="ctx"
@@ -338,13 +397,26 @@ async function onDrop() {
         v-for="group in groups"
         :key="group.key"
         :data-section="group.sectionId"
+        :class="{
+          'border-t-2 border-primary': dropAt?.nextTo === group.sectionId && !dropAt?.after,
+          'border-b-2 border-primary': dropAt?.nextTo === group.sectionId && dropAt?.after,
+        }"
         @dragover="onDragOver($event, group.sectionId, group.tasks.length)"
         @drop.prevent="onDrop"
       >
         <div
           class="group/section flex items-center gap-1 pt-4 pb-1"
-          :class="{ 'opacity-50': dragging && dropAt?.sectionId === group.sectionId && dropAt?.index === group.tasks.length }"
+          :class="{ 'opacity-50': dropAt?.sectionId === group.sectionId && dropAt?.index === group.tasks.length }"
         >
+          <span
+            v-if="canDrag && group.sectionId && !mine"
+            draggable="true"
+            class="cursor-grab opacity-0 group-hover/section:opacity-40"
+            data-testid="section-drag"
+            @dragstart="startDrag($event, SECTION, group.sectionId)"
+          >
+            <OvIcon name="grip" :size="14" :label="t('view-list.dragSection')" />
+          </span>
           <OvButton
             variant="bare"
             class="rounded hover:bg-base-200"
@@ -385,11 +457,7 @@ async function onDrop() {
         </div>
         <template v-if="!collapsed.has(group.key)">
           <template v-for="(task, index) in group.tasks" :key="task.id">
-            <div
-              v-if="dragging && dropAt?.sectionId === group.sectionId && dropAt?.index === index"
-              class="h-0.5 bg-primary"
-              aria-hidden="true"
-            />
+            <div v-if="dropAt?.sectionId === group.sectionId && dropAt?.index === index" class="h-0.5 bg-primary" aria-hidden="true" />
             <ListRow
               v-for="row in rowsOf(task, String(index + 1))"
               :key="row.task.id"
@@ -405,9 +473,9 @@ async function onDrop() {
               :selected="selected.has(row.task.id)"
               :expanded="isExpanded(row.task.id)"
               :draggable="canDrag"
-              :drop-into="dragging !== undefined && dropAt?.parentId === row.task.id"
+              :drop-into="dropAt?.parentId === row.task.id"
               :leave-on-complete="hidesCompleted"
-              @dragstart="dragging = row.task.id"
+              @dragstart="(e: DragEvent) => startDrag(e, TASK, row.task.id)"
               @dragover="onDragOver($event, group.sectionId, index, row.task)"
               @enter="addBelow(row.task, group.sectionId)"
               @lines="(lines: string[]) => addLines(row.task, group.sectionId, lines)"

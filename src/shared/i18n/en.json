@@ -166,6 +166,7 @@
     "sectionCreate": "Add section",
     "sectionUpdate": "Change section",
     "sectionMove": "Move section",
+    "sectionMoveToProject": "Move section to another project",
     "sectionDelete": "Delete section",
     "fieldCreate": "Create field",
     "fieldUpdate": "Change field",
@@ -725,6 +726,14 @@
     "syncedWith": "Synced with {app} – open it there",
     "importedFrom": "Imported from {app} (sync is off) – open it there",
     "syncNote": "Synced with {app}: what you change here also changes the original in {app}, and changes there come here.",
+    "split": {
+      "open": "Split view: open a second project beside this one",
+      "close": "Close split view",
+      "pane": "Second project",
+      "pick": "Choose a project",
+      "empty": "Two projects side by side",
+      "emptyText": "Choose a project above. In the List, drag tasks and sections from one project into the other."
+    },
     "customize": "Customize",
     "customizeTitle": "Customize “{name}”",
     "fields": "Fields",

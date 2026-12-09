@@ -559,7 +559,7 @@ export function registerTaskCommands(commands: CommandRegistry, store: Workspace
       palette: false,
       undoable: true,
       description:
-        'Moves tasks to another project (into sectionId or its first section, at the end). They leave fromProjectId, or all their projects when it is missing; subtasks become top-level tasks there.',
+        'Moves tasks to another project (into sectionId or its first section, at index or the end). They leave fromProjectId, or all their projects when it is missing; subtasks become top-level tasks there.',
       params: {
         type: 'object',
         properties: {
@@ -567,17 +567,18 @@ export function registerTaskCommands(commands: CommandRegistry, store: Workspace
           projectId: { type: 'string' },
           sectionId: { type: 'string' },
           fromProjectId: { type: 'string' },
+          index: { type: 'integer' },
         },
         required: ['ids', 'projectId'],
       },
-      run: (p: { ids: Id[]; projectId: Id; sectionId?: Id; fromProjectId?: Id }) => {
+      run: (p: { ids: Id[]; projectId: Id; sectionId?: Id; fromProjectId?: Id; index?: number }) => {
         const w = ws();
         const project = need(w, 'projects', p.projectId);
         const section = need(w, 'sections', p.sectionId ?? project.sectionIds[0]);
         if (project.kind !== 'project' || section.projectId !== project.id) {
           throw new AppError('task.badTarget', 'Tasks can only be moved into a section of a project');
         }
-        for (const id of p.ids) {
+        for (const [i, id] of p.ids.entries()) {
           const t = task(id);
           if (t.parentId) {
             without(w.tasks[t.parentId]?.subtaskIds ?? [], t.id);
@@ -596,7 +597,7 @@ export function registerTaskCommands(commands: CommandRegistry, store: Workspace
           } else {
             t.memberships.push({ projectId: project.id, sectionId: section.id });
           }
-          section.taskIds.push(t.id);
+          insertAt(section.taskIds, t.id, p.index === undefined ? undefined : p.index + i);
           logActivity(w, { type: 'task', id: t.id }, 'moved', { section: section.name, project: project.name });
           domainEvents.emit({ type: 'task.moved', taskId: t.id, projectId: project.id, sectionId: section.id });
           touch(t);

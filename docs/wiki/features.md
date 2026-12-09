@@ -27,6 +27,9 @@ from the [plugin portal](https://chris2011.github.io/ovaro/). Everything else co
 
 ### The views of a project
 
+**Split view:** the columns button in a project's header opens a second project beside it. In the List, drag tasks
+and sections from one project into the other.
+
 | View                                                                | What it shows                                                   |
 | ------------------------------------------------------------------- | --------------------------------------------------------------- |
 | [List](../../src/plugins/builtin/view-list/README.md)               | sections and tasks; group, sort, filter, inline and bulk edit   |

@@ -13,9 +13,10 @@ import ProjectShare from './ProjectShare.vue';
 
 /**
  * Project name (editable), colour, favourite star, status, members with "Share", "Customize" (fields, tabs) and the
- * "…" menu (plugins add entries).
+ * "…" menu (plugins add entries); "Split view" opens or closes a second project beside it.
  */
-const { project } = defineProps<{ project: Project }>();
+const { project, split = false } = defineProps<{ project: Project; split?: boolean }>();
+const emit = defineEmits<{ split: [] }>();
 const { t } = useI18n();
 const { run, commands } = useServices();
 const router = useRouter();
@@ -117,6 +118,16 @@ async function remove() {
         </span>
         <OvIcon name="share" :size="14" /><span class="text-sm max-sm:hidden">{{ t('project.share') }}</span>
       </OvButton>
+      <OvIconButton
+        size="sm"
+        :label="split ? t('project.split.close') : t('project.split.open')"
+        :class="split ? 'text-primary' : ''"
+        :aria-pressed="split"
+        data-testid="project-split"
+        @click="emit('split')"
+      >
+        <OvIcon name="columns" />
+      </OvIconButton>
       <OvButton size="sm" variant="ghost" data-testid="project-customize-open" @click="customizeOpen = true">
         <OvIcon name="settings" /><span class="max-sm:hidden">{{ t('project.customize') }}</span>
       </OvButton>

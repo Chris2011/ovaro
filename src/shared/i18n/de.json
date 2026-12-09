@@ -166,6 +166,7 @@
     "sectionCreate": "Abschnitt hinzufügen",
     "sectionUpdate": "Abschnitt ändern",
     "sectionMove": "Abschnitt verschieben",
+    "sectionMoveToProject": "Abschnitt in ein anderes Projekt verschieben",
     "sectionDelete": "Abschnitt löschen",
     "fieldCreate": "Feld erstellen",
     "fieldUpdate": "Feld ändern",
@@ -725,6 +726,14 @@
     "syncedWith": "Mit {app} synchronisiert – dort öffnen",
     "importedFrom": "Aus {app} importiert (Sync ist aus) – dort öffnen",
     "syncNote": "Mit {app} synchronisiert: Was du hier änderst, ändert auch das Original in {app} – und Änderungen dort kommen hierher.",
+    "split": {
+      "open": "Geteilte Ansicht: ein zweites Projekt daneben öffnen",
+      "close": "Geteilte Ansicht schließen",
+      "pane": "Zweites Projekt",
+      "pick": "Projekt wählen",
+      "empty": "Zwei Projekte nebeneinander",
+      "emptyText": "Wähle oben ein Projekt. In der Liste ziehst du Aufgaben und Abschnitte von einem Projekt ins andere."
+    },
     "customize": "Anpassen",
     "customizeTitle": "„{name}“ anpassen",
     "fields": "Felder",

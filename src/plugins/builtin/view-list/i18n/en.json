@@ -13,6 +13,7 @@
     "showComments": "Show comment | Show {n} comments",
     "likeCount": "{n} like | {n} likes",
     "drag": "Drag to move; drop onto a task to make it a subtask",
+    "dragSection": "Drag to move the section – also into the other project of the split view",
     "rowNumber": "Position in the section",
     "toggleSection": "Show or hide section",
     "taskName": "Task name",
