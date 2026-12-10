@@ -31,18 +31,13 @@ concurrency:
 env:
   NODE_VERSION: 22
 
+# two jobs: right after its upload GitHub does not always know the artifact yet, and a deployment that failed can run
+# again without uploading a second one (which it would refuse)
 jobs:
-  pages:
+  build:
     name: Plugin portal, plugins and demo
     if: vars.DEPLOY_PAGES == 'true'
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -74,5 +69,16 @@ jobs:
         with:
           path: dist-portal
 
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
