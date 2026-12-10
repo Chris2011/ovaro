@@ -7,7 +7,8 @@
 #   version   reads package.json and decides: release (no tag v<version> yet) or nothing to do
 #   prepare   CHANGELOG.md section, lint, format check, web build, draft release with the web build as a zip (the app
 #             without its server – for the Ovaro server's OVARO_STATIC)
-#   desktop   Tauri installers for Windows, macOS and Linux – paused since 0.4.0 (see the job)
+#   desktop   Tauri installers for Windows, macOS and Linux (a window onto an Ovaro server); they join the release when
+#             they are done – a failure there does not hold it back
 #   docker    the image on GHCR: the Ovaro server with the app (ADR-010)
 #   publish   turns the draft into the real release once everything above has worked
 #
@@ -147,9 +148,6 @@ jobs:
   desktop:
     name: Desktop (${{ matrix.name }})
     needs: [version, prepare]
-    # paused since 0.4.0 (ADR-010): the desktop app bundles the app without a server; it comes back as a window onto
-    # an Ovaro server (MASTERPLAN P17)
-    if: false
     permissions:
       contents: write
     strategy:
@@ -201,7 +199,7 @@ jobs:
 
       - run: npm ci --no-audit --no-fund
 
-      # same as `npm run desktop:build` (tauri build – it runs `npm run build` itself), uploads into the draft
+      # same as `npm run desktop:build`, uploads into the release
       - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # action-v1.0.0
         env:
           GITHUB_TOKEN: ${{ github.token }}

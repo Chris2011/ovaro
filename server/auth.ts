@@ -139,6 +139,10 @@ async function signIn(
       userId,
     ]);
   }
+  await startSession(db, config, res, userId);
+}
+
+async function startSession(db: Db, config: AuthConfig, res: ServerResponse, userId: string): Promise<void> {
   const value = token();
   await db.query(`insert into sessions (hash, user_id, expires_at) values ($1, $2, now() + interval '${SESSION_DAYS} days')`, [
     hash(value),
@@ -176,12 +180,58 @@ const redirect = (res: ServerResponse, to: string) => {
   res.writeHead(302, { Location: to, 'Cache-Control': 'no-store' }).end();
 };
 
+/** Sign-ins of the desktop app in progress: a code the browser carries to it, good once and for a minute. */
+const desktopCodes = new Map<string, { userId: string; challenge: string; until: number }>();
+
+/**
+ * The desktop app signs in through the browser (src-tauri/src/lib.rs) – Google allows no sign-in inside an app's window:
+ * 1. it opens `/auth/desktop/<provider>?port=…&challenge=…` in the browser; who is not signed in there does that first,
+ * 2. the browser brings a code back to that port of the same computer,
+ * 3. the app's window opens `/auth/desktop/finish?code=…&verifier=…` and gets its session. The code alone is worth
+ *    nothing: `challenge` is the hash of the `verifier` only the app knows.
+ */
+async function desktop(db: Db, config: AuthConfig, req: IncomingMessage, res: ServerResponse, url: URL, id: string | undefined) {
+  if (id === 'finish') {
+    const code = url.searchParams.get('code') ?? '';
+    const found = desktopCodes.get(code);
+    desktopCodes.delete(code);
+    if (!found || found.until < Date.now() || found.challenge !== pkce(url.searchParams.get('verifier') ?? '')) {
+      return redirect(res, '/login?error=state');
+    }
+    await startSession(db, config, res, found.userId);
+    return redirect(res, '/');
+  }
+  const port = Number(url.searchParams.get('port'));
+  const challenge = url.searchParams.get('challenge') ?? '';
+  if (
+    !config.providers.some((p) => p.id === id) ||
+    !Number.isInteger(port) ||
+    port < 1024 ||
+    port > 65535 ||
+    !/^[\w-]{43}$/.test(challenge)
+  ) {
+    return redirect(res, '/login?error=state');
+  }
+  const account = await accountOf(db, req);
+  if (!account) {
+    return redirect(res, `/auth/login/${id}?return=${encodeURIComponent(url.pathname + url.search)}`);
+  }
+  for (const [code, { until }] of desktopCodes) {
+    if (until < Date.now()) {
+      desktopCodes.delete(code);
+    }
+  }
+  const code = token();
+  desktopCodes.set(code, { userId: account.id, challenge, until: Date.now() + 60_000 });
+  redirect(res, `http://127.0.0.1:${port}/?code=${code}`);
+}
+
 /** Only a path of this app as the page to return to (no open redirect). */
 const safeReturn = (to: string | null) => (to && to.startsWith('/') && !to.startsWith('//') ? to : '/');
 
 /**
  * The sign-in routes: `GET /auth/providers`, `GET /auth/login/<provider>`, `GET /auth/callback/<provider>`,
- * `POST /auth/dev-login`, `POST /auth/logout`. Returns false for other paths.
+ * `GET /auth/desktop/…` (the desktop app), `POST /auth/dev-login`, `POST /auth/logout`. Returns false for other paths.
  */
 export async function handleAuth(db: Db, config: AuthConfig, req: IncomingMessage, res: ServerResponse, url: URL): Promise<boolean> {
   const [, area, action, id] = url.pathname.split('/');
@@ -193,6 +243,10 @@ export async function handleAuth(db: Db, config: AuthConfig, req: IncomingMessag
   };
   if (req.method === 'GET' && action === 'providers') {
     json(200, { providers: config.providers.map((p) => ({ id: p.id, name: p.name })), devLogin: config.devLogin });
+    return true;
+  }
+  if (req.method === 'GET' && action === 'desktop') {
+    await desktop(db, config, req, res, url, id);
     return true;
   }
   const provider = config.providers.find((p) => p.id === id);

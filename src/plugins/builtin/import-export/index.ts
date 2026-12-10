@@ -14,7 +14,7 @@ export const importExportPlugin: Plugin = {
     id: 'import-export',
     name: 'import-export.name',
     description: 'import-export.description',
-    version: '1.0.1',
+    version: '1.0.2',
     icon: 'archive',
     apiVersion: API_VERSION,
     builtin: true,

@@ -1,6 +1,6 @@
 ---
 title: Workspace and commands
-sources: [docs/adr/004-workspace-document.md, docs/adr/010-server-first.md, src/backend/backend.ts, src/workspace/serverSync.ts, src/workspace/taskRefs.ts, src/workspace/types.ts, src/workspace/schema.ts, src/workspace/workspaceStore.ts, src/workspace/startWorkspace.ts, src/workspace/workspaceService.ts, src/workspace/events.ts, src/workspace/commandKit.ts, src/commands/history.ts, src/commands/registry.ts]
+sources: [docs/adr/004-workspace-document.md, docs/adr/010-server-first.md, docs/adr/011-file-storage.md, src/files/files.ts, src/backend/backend.ts, src/workspace/serverSync.ts, src/workspace/taskRefs.ts, src/workspace/types.ts, src/workspace/schema.ts, src/workspace/workspaceStore.ts, src/workspace/startWorkspace.ts, src/workspace/workspaceService.ts, src/workspace/events.ts, src/workspace/commandKit.ts, src/commands/history.ts, src/commands/registry.ts]
 updated: 2026-12-07
 ---
 
@@ -58,6 +58,7 @@ ctx.commands.register({
 ## Workspaces and saving
 
 - The data lives on the Ovaro server ([ADR-010](../adr/010-server-first.md)); nothing is stored in the browser. The app reaches it only through the `Backend` interface (`src/backend/backend.ts`): `serverBackend` in the app, `memoryBackend` in the demo and the unit tests (`src/backend/memoryBackend.ts`). New storage needs go into that interface, never into `fetch` calls in a feature.
+- Files (attachments) never go into the document: `ctx.services.get('files').upload(file)` stores one and returns the address to keep ([ADR-011](../adr/011-file-storage.md)). The server turns a `data:` address in `attachments` into a file by itself.
 - `startWorkspace(backend, lastId)` opens the account's last workspace (or creates an empty one when it has none; demo data only in tests, `test/fixtures/demoWorkspace.ts`).
 - No autosave: each committed undo step (`history.committed`) goes to the server as patches through `createServerSync` (`src/workspace/serverSync.ts`), in order. Without a connection they wait and are sent again every 5 s. `meId` and `id` are never sent (`shareable`): they differ per person.
 - The server applies a patch only where its value still equals `before`. A refused patch comes back with the server's value and a toast; `amended` brings what the server added (task numbers). Changes of others arrive live and go in through `history.applyRemote` – no undo step, and never inside a running command.

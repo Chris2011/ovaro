@@ -54,6 +54,7 @@
     "closedText": "Dieses Formular nimmt gerade keine Einsendungen an.",
     "thanks": "Danke!",
     "thanksText": "Deine Einsendung ist angekommen.",
+    "notAttached": "Diese Dateien konnten nicht hochgeladen werden: {names}",
     "submitAnother": "Weitere Einsendung",
     "defaults": {
       "name": "Was brauchst du?",

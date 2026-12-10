@@ -33,7 +33,7 @@ Styles are generated at build time with Tailwind CSS and daisyUI – both MIT
 licensed; the generated CSS is part of the build.
 
 The desktop app (src-tauri/, built with `npm run desktop:build`) is made with
-Tauri – MIT OR Apache License 2.0; its Rust crates are listed in
+Tauri – MIT OR Apache License 2.0 –, base64, getrandom and sha2 (RustCrypto) – MIT OR Apache License 2.0; all Rust crates are listed in
 src-tauri/Cargo.lock and keep their own licenses.
 
 Used by the dev server only, never in the app: Swagger UI (swagger-ui-dist)

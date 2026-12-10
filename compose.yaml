@@ -3,7 +3,8 @@
 #   cp .env.example .env    then fill in OVARO_PUBLIC_URL, POSTGRES_PASSWORD and the sign-in (docs/wiki/server.md)
 #   docker compose up -d    → Ovaro on http://localhost:8787 (behind a proxy with HTTPS on a server)
 #
-# The database keeps its data in the volume `ovaro-db`; back it up like any PostgreSQL (pg_dump).
+# The database keeps its data in the volume `ovaro-db`; back it up like any PostgreSQL (pg_dump). Attached files lie in
+# the volume `ovaro-files` or in the bucket of OVARO_S3_*.
 services:
   db:
     image: postgres:17-alpine
@@ -41,9 +42,19 @@ services:
       OVARO_OIDC_CLIENT_ID: ${OVARO_OIDC_CLIENT_ID:-}
       OVARO_OIDC_CLIENT_SECRET: ${OVARO_OIDC_CLIENT_SECRET:-}
       OVARO_RELAY_HOSTS: ${OVARO_RELAY_HOSTS:-}
+      # attached files: a bucket (any S3 service), or – without one – the volume `ovaro-files`
+      OVARO_S3_ENDPOINT: ${OVARO_S3_ENDPOINT:-}
+      OVARO_S3_REGION: ${OVARO_S3_REGION:-}
+      OVARO_S3_BUCKET: ${OVARO_S3_BUCKET:-}
+      OVARO_S3_ACCESS_KEY: ${OVARO_S3_ACCESS_KEY:-}
+      OVARO_S3_SECRET_KEY: ${OVARO_S3_SECRET_KEY:-}
+      OVARO_MAX_FILE_MB: ${OVARO_MAX_FILE_MB:-}
+    volumes:
+      - ovaro-files:/data/files
     ports:
       # on this computer only; on a server the proxy (Coolify, Traefik …) reaches the container directly
       - '127.0.0.1:${OVARO_HTTP_PORT:-8787}:8787'
 
 volumes:
+  ovaro-files:
   ovaro-db:

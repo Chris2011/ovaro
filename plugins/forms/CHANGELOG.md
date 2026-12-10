@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.0] – 2026-12-10
+
+### Added
+
+- Files chosen in a form are attached to its task (Ovaro 0.9.0 and later). Before, only their names were kept.
+
 ## [1.2.0] – 2026-12-07
 
 ### Changed

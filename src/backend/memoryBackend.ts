@@ -60,6 +60,7 @@ export function createMemoryBackend(account: Account = { id: 'me', email: 'me@ex
         return () => undefined;
       },
     },
+    files: { upload: async (_workspaceId, file) => URL.createObjectURL(file) },
     signOut: async () => undefined,
   };
 }

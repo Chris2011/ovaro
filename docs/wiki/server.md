@@ -1,7 +1,7 @@
 # Server and accounts
 
 Ovaro runs on a server you run yourself: the **Ovaro server** serves the app, the sign-in and the data, and keeps
-everything in a **PostgreSQL** database. Nothing is stored in the browser. You open your work on any device, and
+the work in a **PostgreSQL** database and [attached files](#attached-files) in a file storage. Nothing is stored in the browser. You open your work on any device, and
 everyone you invite sees the same data, live.
 
 ## Run it
@@ -16,11 +16,12 @@ cp .env.example .env       # then fill in the values below
 docker compose up -d --build
 ```
 
-Then open <http://localhost:8787> (or your address). The database keeps its data in the Docker volume `ovaro-db`.
+Then open <http://localhost:8787> (or your address). The database keeps its data in the Docker volume `ovaro-db`, attached
+files lie in `ovaro-files`.
 The released image is `ghcr.io/chris2011/ovaro` – the same server with the app, for your own PostgreSQL:
 
 ```bash
-docker run -d -p 127.0.0.1:8787:8787 -e DATABASE_URL=postgres://… -e OVARO_PUBLIC_URL=https://… ghcr.io/chris2011/ovaro
+docker run -d -p 127.0.0.1:8787:8787 -v ovaro-files:/data/files -e DATABASE_URL=postgres://… -e OVARO_PUBLIC_URL=https://… ghcr.io/chris2011/ovaro
 ```
 
 On a server, put Ovaro behind a proxy with HTTPS. `compose.yaml` publishes the port only on that computer; a proxy on
@@ -52,6 +53,13 @@ Coolify deploys `compose.yaml` as it is:
 | `OVARO_OIDC_CLIENT_ID`       | its client ID                                                                                                                   |
 | `OVARO_OIDC_CLIENT_SECRET`   | its client secret                                                                                                               |
 | `OVARO_RELAY_HOSTS`          | more https hosts the server may call for [connectors](connectors.md), comma-separated – e.g. a self-hosted Jira                 |
+| `OVARO_S3_BUCKET` | the bucket for [attached files](#attached-files); empty: they stay on the server |
+| `OVARO_S3_ENDPOINT` | its service, e.g. `https://s3.eu-central-1.amazonaws.com` |
+| `OVARO_S3_REGION` | its region (default `us-east-1`; Cloudflare R2: `auto`) |
+| `OVARO_S3_ACCESS_KEY` | the access key with read, write and delete rights on the bucket |
+| `OVARO_S3_SECRET_KEY` | its secret |
+| `OVARO_FILES_DIR` | without a bucket: the folder of attached files (default `files`; the image: `/data/files`) |
+| `OVARO_MAX_FILE_MB` | the largest file people may attach, in MB (default `1024`) |
 | `OVARO_PORT`                 | the server's port (default `8787`)                                                                                              |
 | `OVARO_STATIC`               | the folder of the built app (default `dist`; the image has it)                                                                  |
 | `OVARO_HTTP_PORT`            | `compose.yaml` only: the port on this computer (default `8787`)                                                                 |
@@ -59,6 +67,31 @@ Coolify deploys `compose.yaml` as it is:
 
 `.env.example` lists them with short notes. Ovaro keeps no passwords: people sign in with their Google account or
 your company's sign-in. Sessions last 30 days.
+
+## Attached files
+
+Images, documents, videos and everything else people attach lie in a **file storage**; the database only refers to
+them. Without any set-up that is a folder on the server – with `compose.yaml` the Docker volume `ovaro-files`.
+
+**A bucket** keeps the server's disk free. Any service that speaks S3 works – Cloudflare R2, Hetzner Object Storage,
+AWS S3, Backblaze B2, or one you host yourself:
+
+1. Make a **private** bucket – Ovaro checks who may read a file, nobody reaches the bucket itself.
+2. Make an access key that may read, write and delete in it.
+3. Set `OVARO_S3_ENDPOINT`, `OVARO_S3_BUCKET`, `OVARO_S3_ACCESS_KEY` and `OVARO_S3_SECRET_KEY` (and `OVARO_S3_REGION`
+   if the service names one), then restart. The server's log says which storage it uses.
+
+| Service               | `OVARO_S3_ENDPOINT`                           | `OVARO_S3_REGION`  |
+| --------------------- | --------------------------------------------- | ------------------ |
+| Cloudflare R2         | `https://<account id>.r2.cloudflarestorage.com` | `auto`           |
+| Hetzner               | `https://fsn1.your-objectstorage.com`         | `fsn1`             |
+| AWS                   | `https://s3.eu-central-1.amazonaws.com`       | `eu-central-1`     |
+
+To move from the folder to a bucket later, copy the files of the folder into the bucket as they are (their names stay
+the same) and set the variables. A proxy in front of Ovaro may allow less than `OVARO_MAX_FILE_MB`: Cloudflare's
+proxy, for example, stops uploads at 100 MB on its free plan.
+
+When an attachment or its task is deleted, its file goes a week later – until then undo brings it back.
 
 ## Sign-in with Google, step by step
 
@@ -101,7 +134,8 @@ when the server is back. A reload in that time would lose them, so the browser a
 
 ## Backups
 
-Everything is in the database, so a backup is a PostgreSQL dump:
+A backup has two parts: the database, and the file storage (the volume `ovaro-files` or your bucket). The database as
+a PostgreSQL dump:
 
 ```bash
 docker compose exec db pg_dump -U ovaro ovaro > ovaro-backup.sql
@@ -113,5 +147,11 @@ Restore it into an empty database:
 docker compose exec -T db psql -U ovaro ovaro < ovaro-backup.sql
 ```
 
-A single workspace can also be saved as a `.ovaro` file: **More › Import & export › Export everything**
+The files:
+
+```bash
+docker compose cp ovaro:/data/files ./ovaro-files-backup
+```
+
+A single workspace can also be saved as a `.ovaro` file, with its files (up to 200 MB together): **More › Import & export › Export everything**
 ([Import and export](import-export.md)).

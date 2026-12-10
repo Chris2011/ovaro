@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ovaro</title>
+    <link rel="stylesheet" href="setup.css" />
+    <script src="setup.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <img src="icon.png" alt="" width="64" height="64" />
+      <h1 data-text="title">Open your Ovaro</h1>
+      <p data-text="intro">Ovaro runs on a server – your own or your team's. Where is it?</p>
+      <form>
+        <label for="address" data-text="label">Address of the server</label>
+        <input id="address" name="address" inputmode="url" autocomplete="url" spellcheck="false" autofocus required placeholder="https://ovaro.example.org" />
+        <p id="error" role="alert"></p>
+        <button data-text="connect">Connect</button>
+      </form>
+    </main>
+  </body>
+</html>

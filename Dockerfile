@@ -20,7 +20,9 @@ RUN npm run build
 FROM node:22-bookworm-slim AS server
 WORKDIR /app
 ENV NODE_ENV=production
-RUN chown node:node /app
+# attached files, unless a bucket is set up (OVARO_S3_*): mount a volume here
+ENV OVARO_FILES_DIR=/data/files
+RUN chown node:node /app && mkdir -p /data/files && chown -R node:node /data
 USER node
 COPY --chown=node:node package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund

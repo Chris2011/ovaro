@@ -1,6 +1,6 @@
 # Ovaro – Master plan
 
-> **Status:** 2026-12-07 · P0–P17 done; 0.4.0: server first – PostgreSQL, sign-in with Google (OpenID Connect),
+> **Status:** 2026-12-10 · P0–P17 done; 0.4.0: server first – PostgreSQL, sign-in with Google (OpenID Connect),
 > task numbers and `#` links (ADR-010).
 > Feature reference: [docs/research/asana-feature-inventory.md](docs/research/asana-feature-inventory.md) (what the market leader offers, verified 2026).
 
@@ -380,8 +380,8 @@ Legend: `[ ] open · [~] in progress · [x] done`
 - [x] Team sync folded into the core; issue-sync relay and webhooks on the Ovaro server
 - [x] Task numbers (`#123`) from the server, `#` picker in descriptions and comments, "Mentioned in", search by number
 - [x] Docker image (server + app), `compose.yaml` for Coolify, `compose.dev.yaml` for development, CI with PostgreSQL
-- [ ] Desktop app as a window onto an Ovaro server (paused since 0.4.0)
-- [ ] Attachments as files on the server instead of inside the workspace document
+- [x] Desktop app as a window onto an Ovaro server
+- [x] Attachments in a file storage (S3 or a folder) instead of inside the workspace document (ADR-011)
 
 ### P16 ✅ Fewer plugins (ADR-009)
 
@@ -433,6 +433,12 @@ Legend: `[ ] open · [~] in progress · [x] done`
 
 ## Log
 
+- 2026-12-10 – **Files and desktop app** (ADR-011): `server/storage.ts` (S3 with its own Signature V4, or a folder),
+  `server/files.ts` (upload, ranges, `adoptFiles`/`adoptPatches` keep every `data:` address out of the database,
+  `moveFilesOut` at the start, `deleteUnusedFiles` daily), table `files`; service `files` in the app, backups embed and
+  take out files (`src/files/embeddedFiles.ts`). Run against MinIO and a folder. Desktop app: `src-tauri/src/lib.rs`, the
+  sign-in through the browser (`/auth/desktop`), release job on again. Not yet run: Google sign-in in the desktop app,
+  its macOS and Linux builds. App 0.9.0, view-files 1.1.0, import-export 1.0.2, forms 1.3.0, asana-sync 1.3.2.
 - 2026-12-10 – **Deleting tasks:** `task.askDelete` (UI: pane, Tab+Delete, bulk) asks (`DeleteTaskDialog`, setting
   `confirmDelete`), deletes with `task.bulkDelete` and offers `task.restore` for 30 s – `restoreRemoved` puts back what
   the patches removed on top of later changes; then `history.forget`. `isRestorable` makes asana-sync wait. New

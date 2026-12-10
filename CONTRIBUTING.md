@@ -52,7 +52,7 @@ in `.env`; Google or another provider only when its values are set). The dev ser
 | `npm run plugins:build`                         | Builds the installable plugin packages of `plugins/` into `public/plugins/` (see plugins/README.md)             |
 | `npm run portal` / `npm run portal:build`       | The plugin portal on port 5296 / its build in `dist-portal/` (see Plugin portal)                                |
 | `npx vite build --mode demo`                    | The demo of GitHub Pages (see Demo); `BASE_PATH=/ovaro/demo/` for its address there                             |
-| `npm run desktop` / `npm run desktop:build`     | The desktop app (Tauri) / its installers – paused since 0.4.0 (see Desktop app)                                 |
+| `npm run desktop` / `npm run desktop:build`     | The desktop app (Tauri) / its installers (see Desktop app)                                 |
 
 ## Structure: package by feature
 
@@ -88,11 +88,12 @@ test/unit/         Vitest (setup in test/setup.ts)
 test/e2e/          Playwright (fixtures.ts: every test signs in as a new account)
 test/screenshots/  the screenshot run (with the demo's sample workspace, src/demo/sampleWorkspace.ts)
 server/            the Ovaro server: main.ts (routes), auth.ts (sign-in), db.ts (PostgreSQL schema), workspaces.ts,
-                   workspaceDoc.ts (who may change what, task numbers), relay.ts
+                   workspaceDoc.ts (who may change what, task numbers), files.ts and storage.ts (attached files,
+                   ADR-011), relay.ts
 portal/            the plugin portal (a page of its own, built with the app's tools)
 plugins/           installable plugin packages (guide: plugins/README.md), built into public/plugins/ – the
                    features outside the core (ADR-009)
-src-tauri/         the desktop app (paused since 0.4.0)
+src-tauri/         the desktop app (a window onto an Ovaro server)
 .github/workflows/ CI (checks, browser tests), Release (web zip, Docker image), Plugin release,
                    Pages (plugin portal, plugins, demo)
 .storybook/        Storybook config; stories live next to their component (src/shared/ui/*.stories.ts)
@@ -287,8 +288,10 @@ it, every variable and backups: [Server and accounts](docs/wiki/server.md).
 
 ## Desktop app
 
-Paused since 0.4.0: the desktop app bundled the app without a server; it comes back as a window that opens an Ovaro
-server. `npm run desktop` opens Ovaro in a Tauri window (dev server inside), `npm run desktop:build` makes the
+The desktop app (Tauri, `src-tauri/`) is a window onto an Ovaro server: `ui/` is the page that asks for the address,
+`src/lib.rs` opens the server's pages in the window – without access to the computer –, everything else in the browser,
+and sends the sign-in through the browser (`/auth/desktop/…` in `server/auth.ts`). `npm run desktop` starts it (give it
+`http://localhost:5290`), `cargo test` in `src-tauri/` tests it, `npm run desktop:build` makes the
 installers in `src-tauri/target/release/bundle/`. It needs Rust (rustup) and, on Windows, WebView2 (part of Windows
 11). The app icons come from `public/icons/icon-512.png` (`npx tauri icon public/icons/icon-512.png`).
 

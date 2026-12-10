@@ -17,6 +17,7 @@ import {
   type ImportResult,
   type WorkspaceFragment,
 } from './formats';
+import { embedFiles } from '@/files/embeddedFiles';
 import { applyImport, exportProject, type ImportSelection } from './diff';
 import { mergeFragment } from './mergeFragment';
 import { registerProjectMenuItem } from '@/projects/projectMenu';
@@ -41,6 +42,16 @@ declare module '@/plugin-api' {
   interface ServiceMap {
     formats: FormatsService;
   }
+}
+
+/** A copy of the document with the attached files inside; says when some had to stay out. */
+async function withFiles<T extends Partial<Workspace>>(doc: T): Promise<T> {
+  const copy = JSON.parse(JSON.stringify(doc)) as T;
+  const left = await embedFiles(copy.attachments ?? {});
+  if (left) {
+    toast({ kind: 'info', text: 'data.filesLeftOut', params: { n: left }, timeoutMs: 15_000 });
+  }
+  return copy;
 }
 
 const toDataFile = async (file: DataFile | File): Promise<DataFile> =>
@@ -140,7 +151,8 @@ export function startFormats(commands: CommandRegistry, session: WorkspaceSessio
         throw new AppError('format.unknown', `No format ${p.formatId}`, { name: p.formatId });
       }
       const ws = session.store.ws;
-      const { data, extension } = await format.write(JSON.parse(JSON.stringify(ws)), { projectId: p.projectId });
+      const copy = format.files ? await withFiles(ws) : (JSON.parse(JSON.stringify(ws)) as Workspace);
+      const { data, extension } = await format.write(copy, { projectId: p.projectId });
       const base = p.projectId ? (ws.projects[p.projectId]?.name ?? 'project') : ws.name;
       download(data, `${safeName(base)}.${extension}`);
     },
@@ -152,13 +164,14 @@ export function startFormats(commands: CommandRegistry, session: WorkspaceSessio
     remote: false,
     description: 'Downloads one project in Ovaro format (.ovaro) – with subtasks, comments, fields, tags and people.',
     params: { type: 'object', properties: { projectId: { type: 'string' }, id: { type: 'string' } } },
-    run: (p: { projectId?: string; id?: string }) => {
+    run: async (p: { projectId?: string; id?: string }) => {
       const projectId = p.projectId ?? p.id ?? '';
       const project = session.store.ws.projects[projectId];
       if (!project) {
         throw new AppError('projects.notFound', 'Project not found', { id: projectId });
       }
       const file = exportProject(JSON.parse(JSON.stringify(session.store.ws)), projectId);
+      file.data = await withFiles(file.data);
       download(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }), `${safeName(project.name)}.ovaro`);
     },
   });
@@ -168,10 +181,10 @@ export function startFormats(commands: CommandRegistry, session: WorkspaceSessio
     category: 'app',
     remote: false,
     description: 'Downloads the whole workspace in Ovaro format (.ovaro) – a full backup.',
-    run: () => {
+    run: async () => {
       const ws = session.store.ws;
       download(
-        new Blob([JSON.stringify(ws)], { type: 'application/json' }),
+        new Blob([JSON.stringify(await withFiles(ws))], { type: 'application/json' }),
         `${safeName(ws.name)}-${new Date().toISOString().slice(0, 10)}.ovaro`,
       );
     },

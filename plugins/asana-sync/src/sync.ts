@@ -647,7 +647,11 @@ export function createSync(ctx: PluginContext) {
       if (!taskGid || links.attachments[a.id] || !a.url || !w.tasks[a.target.id] || !projectTreeIds.has(a.target.id)) {
         continue;
       }
-      const file = a.url.startsWith('data:') ? await (await fetch(a.url)).blob() : undefined;
+      // a file of Ovaro's own storage goes as a file, a web link as a link
+      const file = /^(data:|blob:|\/)/.test(a.url) ? await (await fetch(a.url)).blob() : undefined;
+      if (file && file.size > 100 * 1024 * 1024) {
+        continue; // Asana takes files up to 100 MB
+      }
       links.attachments[a.id] = (await client.attach(taskGid, { name: a.name, ...(file ? { file } : { url: a.url }) })).gid;
       await persist();
       report.changes.push({ dir: 'out', name: a.name, key: 'created', from: '', to: a.name });

@@ -36,7 +36,7 @@ export class HttpError extends Error {
 }
 
 /** The person this account is in the workspace, or undefined when it may not open it. */
-async function memberOf(c: Tx | Db, workspaceId: string, email: string): Promise<{ personId: string; role: Role } | undefined> {
+export async function memberOf(c: Tx | Db, workspaceId: string, email: string): Promise<{ personId: string; role: Role } | undefined> {
   const { rows } = await c.query<{ id: string; value: Record<string, unknown> }>(
     `select id, value from records where workspace_id = $1 and collection = 'users' and lower(value->>'email') = lower($2)`,
     [workspaceId, email],

@@ -112,6 +112,7 @@ import {
   Code,
   Quote,
   Minus,
+  Video,
 } from 'lucide-vue-next';
 import type { Component } from 'vue';
 
@@ -180,6 +181,7 @@ export const ICONS: Record<string, Component> = {
   help: CircleQuestionMark,
   home: House,
   image: Image,
+  video: Video,
   inbox: Inbox,
   italic: Italic,
   keyboard: Keyboard,

@@ -25,6 +25,7 @@ export function activateBackup(ctx: PluginContext): void {
       }
       return { kind: 'workspace', workspace: data };
     },
+    files: true,
     write: async (ws) => ({ data: new Blob([JSON.stringify(ws)], { type: 'application/json' }), extension: 'ovaro' }),
   });
   ctx.ui.registerSettingsSection({

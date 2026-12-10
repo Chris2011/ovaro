@@ -18,7 +18,7 @@ const files = computed(() => {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 });
 const filters = computed(() =>
-  (['all', 'image', 'document', 'link'] as const).map((value) => ({ value, label: t(`view-files.kinds.${value}`) })),
+  (['all', 'image', 'video', 'document', 'link'] as const).map((value) => ({ value, label: t(`view-files.kinds.${value}`) })),
 );
 </script>
 

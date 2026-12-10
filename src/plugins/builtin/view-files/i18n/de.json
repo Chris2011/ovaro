@@ -1,7 +1,7 @@
 {
   "view-files": {
     "name": "Dateien",
-    "description": "Anhänge an Aufgaben (kleine Dateien und Links) und der Tab „Dateien“ eines Projekts mit allen Anhängen.",
+    "description": "Anhänge an Aufgaben – Bilder, Dokumente, Videos und Links – und der Tab „Dateien“ eines Projekts mit allen Anhängen.",
     "commands": {
       "add": "Anhang hinzufügen",
       "remove": "Anhang entfernen",
@@ -13,13 +13,15 @@
     "addLink": "Link hinzufügen",
     "link": "Link (https://…)",
     "linkName": "Name (optional)",
-    "open": "{name} öffnen oder herunterladen",
+    "open": "{name} öffnen",
+    "download": "{name} herunterladen",
+    "uploading": "{name} wird hochgeladen",
     "remove": "{name} entfernen",
-    "tooLarge": "{name} ist größer als {max} und wurde nicht angehängt.",
     "filter": "Anzeigen",
     "kinds": {
       "all": "Alle",
       "image": "Bilder",
+      "video": "Videos",
       "document": "Dokumente",
       "link": "Links"
     },

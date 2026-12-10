@@ -52,9 +52,9 @@ export async function devSignIn(email: string, name: string): Promise<boolean> {
  * `server.offline` when the server cannot be reached.
  */
 export async function connectServer(): Promise<Backend | undefined> {
-  let account: Account;
+  let account: Account & { maxFileMb?: number };
   try {
-    account = await call<Account>('/me');
+    account = await call('/me');
   } catch (error) {
     if (error instanceof AppError && error.code === 'server.signedOut') {
       return undefined;
@@ -103,6 +103,29 @@ export async function connectServer(): Promise<Backend | undefined> {
         stream.onerror = () => listener.state('offline');
         return () => stream.close();
       },
+    },
+    files: {
+      maxBytes: account.maxFileMb ? account.maxFileMb * 1024 * 1024 : undefined,
+      // XMLHttpRequest: fetch does not tell how far an upload is
+      upload: (workspaceId, file, onProgress) =>
+        new Promise((resolve, reject) => {
+          const failed = (status: number) =>
+            reject(
+              status === 401
+                ? new AppError('server.signedOut', 'Signed out')
+                : new AppError('files.failed', `HTTP ${status}`, { name: file.name, status }),
+            );
+          const xhr = new XMLHttpRequest();
+          xhr.open('POST', `${BASE}/api/workspaces/${key(workspaceId)}/files`);
+          xhr.withCredentials = true;
+          xhr.setRequestHeader('X-Ovaro', '1');
+          xhr.setRequestHeader('X-Ovaro-Name', key(file.name));
+          xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+          xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(e.loaded / e.total);
+          xhr.onload = () => (xhr.status === 201 ? resolve((JSON.parse(xhr.responseText) as { url: string }).url) : failed(xhr.status));
+          xhr.onerror = () => failed(0);
+          xhr.send(file);
+        }),
     },
     signOut: async () => {
       await fetch(`${BASE}/auth/logout`, { method: 'POST', credentials: 'include' });

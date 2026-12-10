@@ -2,13 +2,13 @@
 import { useFileDialog } from '@vueuse/core';
 import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { PluginContext, Task, Workspace } from '@/plugin-api';
-import { OvButton, OvIcon, OvIconButton, OvInput } from '@/shared/ui';
+import { AppError, isStoredFile, type PluginContext, type Task, type Workspace } from '@/plugin-api';
+import { OvButton, OvIcon, OvIconButton, OvInput, OvProgress } from '@/shared/ui';
 import AttachmentThumb from './AttachmentThumb.vue';
 import ProofingDialog from './ProofingDialog.vue';
-import { formatSize, isSafeUrl, kindOf, MAX_BYTES, readAsDataUrl } from './files';
+import { formatSize, isSafeUrl, kindOf } from './files';
 
-/** Attachments block of the task pane: add files (up to 2 MB) or links, download and remove them, add notes to images. */
+/** Attachments block of the task pane: upload files or add links, open, download and remove them, add notes to images. */
 const { ctx, task } = defineProps<{ ctx: PluginContext; task: Task }>();
 const { t, locale } = useI18n();
 const attachments = computed(() =>
@@ -22,7 +22,10 @@ const proofing = shallowRef<string>();
 const proofed = computed(() => attachments.value.find((a) => a.id === proofing.value));
 const link = shallowRef('');
 const linkName = shallowRef('');
-const maxSize = formatSize(MAX_BYTES, locale.value);
+const files = ctx.services.get('files');
+const hint = files.maxBytes ? t('view-files.addFile', { max: formatSize(files.maxBytes, locale.value) }) : undefined;
+/** Files on their way to the server: name and share sent. */
+const uploading = shallowRef<{ name: string; share: number }[]>([]);
 
 async function add(params: Record<string, unknown>) {
   const result = await ctx.commands.execute('attachment.add', { taskId: task.id, ...params });
@@ -33,14 +36,26 @@ async function add(params: Record<string, unknown>) {
 }
 
 const { open: pickFiles, onChange } = useFileDialog({ multiple: true, reset: true });
-onChange((files) => void addFiles([...(files ?? [])]));
-async function addFiles(files: File[]) {
-  for (const file of files) {
-    if (file.size > MAX_BYTES) {
-      ctx.ui.toast({ kind: 'error', text: 'view-files.tooLarge', params: { name: file.name, max: maxSize } });
-      continue;
+onChange((picked) => void addFiles([...(picked ?? [])]));
+async function addFiles(list: File[]) {
+  const waiting = list.map((file) => ({ name: file.name, share: 0 }));
+  uploading.value = [...uploading.value, ...waiting];
+  for (const [i, file] of list.entries()) {
+    const entry = waiting[i]!;
+    try {
+      const url = await files.upload(file, (share) => {
+        entry.share = share;
+        uploading.value = [...uploading.value];
+      });
+      await add({ name: file.name, mime: file.type, size: file.size, url });
+    } catch (error) {
+      ctx.ui.toast(
+        error instanceof AppError
+          ? { kind: 'error', text: `errors.${error.code}`, params: error.params }
+          : { kind: 'error', text: 'errors.files.failed', params: { name: file.name } },
+      );
     }
-    await add({ name: file.name, mime: file.type, size: file.size, url: await readAsDataUrl(file) });
+    uploading.value = uploading.value.filter((x) => x !== entry);
   }
 }
 
@@ -58,9 +73,10 @@ async function addLink() {
   <section :aria-label="t('view-files.attachments')" data-testid="task-attachments">
     <h3 class="mb-2 text-sm font-semibold">{{ t('view-files.attachments') }}</h3>
     <ul v-if="attachments.length" class="mb-2 flex flex-col gap-1">
-      <li v-for="a in attachments" :key="a.id" class="group flex items-center gap-2 rounded-md p-1 hover:bg-base-200">
+      <li v-for="a in attachments" :key="a.id" class="group flex items-center gap-2 rounded-md p-1 hover:bg-base-200 max-sm:flex-wrap">
         <span class="size-9 shrink-0 overflow-hidden rounded-md"><AttachmentThumb :attachment="a" /></span>
-        <span class="min-w-0 flex-1">
+        <!-- on a phone the name has its line, the buttons the next -->
+        <span class="min-w-0 flex-1 max-sm:basis-[calc(100%-3.5rem)]">
           <span class="block truncate text-sm">{{ a.name }}</span>
           <span v-if="a.size" class="block text-xs opacity-60">{{ formatSize(a.size, locale) }}</span>
         </span>
@@ -75,6 +91,16 @@ async function addLink() {
           :aria-label="t('view-files.open', { name: a.name })"
         >
           <OvIcon :name="a.url.startsWith('data:') ? 'download' : 'external'" />
+        </OvButton>
+        <OvButton
+          v-if="a.url && isStoredFile(a.url)"
+          variant="ghost"
+          size="xs"
+          :href="a.url.startsWith('blob:') ? a.url : `${a.url}?download`"
+          :download="a.name"
+          :aria-label="t('view-files.download', { name: a.name })"
+        >
+          <OvIcon name="download" />
         </OvButton>
         <OvButton
           v-if="kindOf(a) === 'image' && a.url"
@@ -95,6 +121,15 @@ async function addLink() {
         </OvIconButton>
       </li>
     </ul>
+    <ul v-if="uploading.length" class="mb-2 flex flex-col gap-2" data-testid="uploading">
+      <li v-for="(u, i) in uploading" :key="i" class="px-1">
+        <span class="flex gap-2 text-sm"
+          ><span class="min-w-0 flex-1 truncate">{{ u.name }}</span
+          ><span class="tabular-nums opacity-60">{{ Math.round(u.share * 100) }} %</span></span
+        >
+        <OvProgress :value="u.share" :max="1" :label="t('view-files.uploading', { name: u.name })" />
+      </li>
+    </ul>
     <ProofingDialog
       v-if="proofed"
       :open="!!proofed"
@@ -111,9 +146,7 @@ async function addLink() {
       </div>
     </form>
     <div v-else class="flex flex-wrap items-center gap-2">
-      <OvButton variant="ghost" size="sm" :title="t('view-files.addFile', { max: maxSize })" @click="pickFiles()"
-        ><OvIcon name="attach" />{{ t('view-files.attach') }}</OvButton
-      >
+      <OvButton variant="ghost" size="sm" :title="hint" @click="pickFiles()"><OvIcon name="attach" />{{ t('view-files.attach') }}</OvButton>
       <OvButton variant="ghost" size="sm" @click="addingLink = true"><OvIcon name="link" />{{ t('view-files.addLink') }}</OvButton>
     </div>
   </section>

@@ -1,7 +1,7 @@
 /**
  * The database of Ovaro (ADR-010): PostgreSQL. A workspace is a document; it is kept as one row per record
  * (`records`: a task, a project, a person …, its value JSONB, any shape) plus its root values (name, lists), so a
- * change writes only what it touches. Accounts, sessions, per-person settings and plugin data have tables of their own.
+ * change writes only what it touches. Of attached files it keeps only what they are (`files`). Accounts, sessions, per-person settings and plugin data have tables of their own.
  */
 import { Pool, type PoolClient } from 'pg';
 
@@ -66,6 +66,18 @@ const STEPS = [
      value jsonb not null,
      primary key (user_id, plugin_id, key)
    );`,
+  // files (ADR-011): no reference to `workspaces` – the files of a deleted one still have to leave the storage
+  `create table files (
+     id uuid primary key,
+     workspace_id text not null,
+     name text not null,
+     type text not null,
+     size bigint not null,
+     created_by uuid references users on delete set null,
+     created_at timestamptz not null default now(),
+     unused_since timestamptz
+   );
+   create index files_workspace on files (workspace_id);`,
 ];
 
 export function connect(url: string): Db {

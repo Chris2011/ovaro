@@ -22,6 +22,7 @@ const missing = shallowRef<string[]>([]);
 const done = shallowRef(false);
 const busy = shallowRef(false);
 const error = shallowRef('');
+const notAttached = shallowRef('');
 const questions = computed(() => (form.value ? visibleQuestions(form.value, answers) : []));
 
 const text = (q: FormQuestion) => String(answers[q.id] ?? '');
@@ -33,8 +34,29 @@ const selectOptions = (q: FormQuestion) => [
   { value: '', label: t('forms.choose') },
   ...optionsOf(ws.value, q).map((o) => ({ value: o, label: o })),
 ];
-// shortcut: attachments keep only the file names (in the description); upload them once forms can store files.
-const files = (q: FormQuestion, e: Event) => (answers[q.id] = [...((e.target as HTMLInputElement).files ?? [])].map((f) => f.name));
+/** The files chosen per question: their names are the answer, the files get attached to the task. */
+const chosenFiles = new Map<string, File[]>();
+function files(q: FormQuestion, e: Event) {
+  const list = [...((e.target as HTMLInputElement).files ?? [])];
+  chosenFiles.set(q.id, list);
+  answers[q.id] = list.map((f) => f.name);
+}
+/** Attaches the chosen files to the task the form made; returns the names of those that did not work. */
+async function attach(taskId: string): Promise<string[]> {
+  const failed: string[] = [];
+  for (const file of questions.value.flatMap((q) => chosenFiles.get(q.id) ?? [])) {
+    try {
+      const url = await ctx.services.get('files').upload(file);
+      const r = await ctx.commands.execute('attachment.add', { taskId, name: file.name, mime: file.type, size: file.size, url });
+      if (!r.ok) {
+        failed.push(file.name);
+      }
+    } catch {
+      failed.push(file.name);
+    }
+  }
+  return failed;
+}
 
 async function submit() {
   if (!form.value) {
@@ -46,9 +68,11 @@ async function submit() {
   }
   busy.value = true;
   error.value = '';
-  const r = await ctx.commands.execute('form.submit', { id: form.value.id, answers: { ...answers } });
+  const r = await ctx.commands.execute<string>('form.submit', { id: form.value.id, answers: { ...answers } });
+  const failed = r.ok ? await attach(r.value) : [];
   busy.value = false;
   if (r.ok) {
+    notAttached.value = failed.join(', ');
     done.value = true;
   } else {
     error.value = r.error.message;
@@ -56,6 +80,7 @@ async function submit() {
 }
 function again() {
   Object.keys(answers).forEach((k) => delete answers[k]);
+  chosenFiles.clear();
   missing.value = [];
   done.value = false;
 }
@@ -71,6 +96,7 @@ function again() {
         <OvIcon name="check-circle" :size="40" class="text-success" />
         <h1 class="font-display text-2xl font-semibold">{{ t('forms.thanks') }}</h1>
         <p class="opacity-70">{{ t('forms.thanksText') }}</p>
+        <p v-if="notAttached" class="text-sm text-error" role="alert">{{ t('forms.notAttached', { names: notAttached }) }}</p>
         <OvButton variant="primary" data-testid="form-again" @click="again">{{ t('forms.submitAnother') }}</OvButton>
       </div>
       <form v-else class="flex flex-col gap-5 px-6 py-8 sm:px-10" novalidate @submit.prevent="submit">

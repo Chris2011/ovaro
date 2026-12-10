@@ -12,6 +12,8 @@
  *   GET    /api/workspaces/:id                    the document, its revision and my role    DELETE: the workspace
  *   POST   /api/workspaces/:id/changes            send patches → accepted / refused / amended
  *   GET    /api/workspaces/:id/events?since=      live changes (Server-Sent Events), missed ones first
+ *   POST   /api/workspaces/:id/files              a file to attach (files.ts)
+ *   GET    /api/workspaces/:id/files/:file        that file (`?download` saves it)
  *   POST   /api/relay                             calls a ticket service for the app { url, method, headers, body }
  *   POST   /hooks/:key                            a webhook of GitHub, GitLab, Bitbucket or Jira: tells the devices
  *   GET    /api/hooks/:key/events                 that webhook's signals (Server-Sent Events)
@@ -25,7 +27,9 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { extname, join, normalize, resolve } from 'node:path';
 import { accountOf, handleAuth, providersFromEnv, type AuthConfig } from './auth.ts';
 import { connect, migrate, type Db } from './db.ts';
+import { adoptFiles, adoptPatches, deleteUnusedFiles, maxFileMb, moveFilesOut, receiveFile, sendFile } from './files.ts';
 import { relayAllowed } from './relay.ts';
+import { storageFromEnv } from './storage.ts';
 import {
   canOpen,
   changesSince,
@@ -51,6 +55,7 @@ if (!process.env.DATABASE_URL) {
   process.exit(1);
 }
 const db: Db = connect(process.env.DATABASE_URL);
+const storage = storageFromEnv(process.env);
 const config: AuthConfig = {
   publicUrl: (process.env.OVARO_PUBLIC_URL ?? `http://localhost:${PORT}`).replace(/\/+$/, ''),
   providers: providersFromEnv(process.env),
@@ -174,7 +179,7 @@ const TYPES: Record<string, string> = {
  */
 const SECURITY = {
   'Content-Security-Policy':
-    "default-src 'self'; script-src 'self' blob:; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: http: ws: wss:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+    "default-src 'self'; script-src 'self' blob:; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob: https:; connect-src 'self' https: http: ws: wss:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'no-referrer',
@@ -215,7 +220,7 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL, parts: s
   }
   const [, area, id, sub] = parts;
   if (area === 'me' && req.method === 'GET') {
-    return send(res, 200, account);
+    return send(res, 200, { ...account, maxFileMb: maxFileMb() });
   }
   if (area === 'settings') {
     if (req.method === 'GET' && !id) {
@@ -266,7 +271,10 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL, parts: s
         if (!doc || typeof doc !== 'object') {
           return send(res, 400, { error: 'a workspace document is needed' });
         }
-        return send(res, 201, await createWorkspace(db, account, doc as Record<string, unknown>));
+        // a backup brings its files along
+        await adoptFiles(db, storage, account, String((doc as { id?: unknown }).id), (doc as { attachments?: unknown }).attachments);
+        const made = await createWorkspace(db, account, doc as Record<string, unknown>);
+        return send(res, 201, made);
       }
     } else if (!sub) {
       if (req.method === 'GET') {
@@ -281,6 +289,7 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL, parts: s
       if (!Array.isArray(patches)) {
         return send(res, 400, { error: 'patches needed' });
       }
+      const files = await adoptPatches(db, storage, account, id, patches);
       const result = await changeWorkspace(db, account, id, patches);
       if (result.accepted.length) {
         const from = req.headers['x-ovaro-connection'];
@@ -290,7 +299,11 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL, parts: s
           }
         }
       }
-      return send(res, 200, { rev: result.rev, refused: result.refused, amended: result.amended });
+      return send(res, 200, { rev: result.rev, refused: result.refused, amended: [...result.amended, ...files] });
+    } else if (sub === 'files' && req.method === 'POST' && !parts[4]) {
+      return send(res, 201, await receiveFile(db, storage, account, id, req));
+    } else if (sub === 'files' && req.method === 'GET' && parts[4]) {
+      return sendFile(db, storage, account, id, parts[4], req, res, url.searchParams.has('download'));
     } else if (sub === 'events' && req.method === 'GET') {
       if (!(await canOpen(db, account, id))) {
         return send(res, 404, { error: 'unknown workspace' });
@@ -347,7 +360,17 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
 }
 
 await migrate(db);
-createServer((req, res) => {
+console.log(`  Files: ${storage.name}`);
+const moved = await moveFilesOut(db, storage);
+if (moved) {
+  console.log(`  ${moved} files moved from the database to the file storage`);
+}
+const cleanUp = () =>
+  void deleteUnusedFiles(db, storage).catch((error: unknown) => console.error('[ovaro] cleaning up files failed', error));
+setTimeout(cleanUp, 60_000).unref();
+setInterval(cleanUp, 24 * 3600_000).unref();
+// a large file may take its time to arrive
+createServer({ requestTimeout: 3600_000 }, (req, res) => {
   handle(req, res).catch((error: unknown) => {
     const aborted = req.destroyed || (error as { code?: string }).code === 'ECONNRESET' || (error as Error).message === 'aborted';
     const status =
@@ -356,6 +379,9 @@ createServer((req, res) => {
       console.error('[ovaro] request failed', req.method, req.url, error);
     }
     if (!res.headersSent) {
+      if (!req.complete) {
+        res.setHeader('Connection', 'close');
+      }
       send(res, status, { error: status === 500 ? 'server error' : (error as Error).message });
     }
   });

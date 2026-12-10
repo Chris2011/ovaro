@@ -1,6 +1,7 @@
 import { shallowRef, toRaw } from 'vue';
 import type { Backend, Role, WorkspaceListItem } from '@/backend/backend';
 import { toast } from '@/toast/toasts';
+import { fileOf, takeFiles } from '@/files/embeddedFiles';
 import { removeDemoData } from './cleanup';
 import { createWorkspace, migrateWorkspace, newId } from './schema';
 import { createServerSync, syncState } from './serverSync';
@@ -73,7 +74,16 @@ export async function startWorkspace(backend: Backend, lastId: { get(): string |
   /** Stores a new document on the server and opens it as the server has it (with task numbers). */
   const createAndOpen = async (ws: Workspace) => {
     await save();
-    await backend.workspaces.create(JSON.parse(JSON.stringify(ws)) as Workspace);
+    const doc = JSON.parse(JSON.stringify(ws)) as Workspace;
+    // the files in a backup go to the file storage one by one, not all at once with the document
+    const files = takeFiles(doc.attachments ?? {});
+    await backend.workspaces.create(doc);
+    for (const { id, url } of files) {
+      const address = await backend.files.upload(ws.id, fileOf(url, doc.attachments[id]!.name)).catch(() => undefined);
+      if (address) {
+        await backend.workspaces.change(ws.id, [{ path: ['attachments', id, 'url'], before: undefined, after: address }], '');
+      }
+    }
     const stored = await load(ws.id);
     if (!stored) {
       throw new Error('the new workspace could not be loaded');

@@ -6,6 +6,8 @@ dist-*
 .claude
 .husky
 coverage
+files
+test-files
 test-results
 playwright-report
 storybook-static

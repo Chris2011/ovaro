@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.2] – 2026-12-10
+
+### Changed
+
+- Attached files of Ovaro 0.9.0 (in its file storage) go to Asana as files, up to Asana's limit of 100 MB.
+
 ## [1.3.1] – 2026-12-10
 
 ### Changed

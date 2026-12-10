@@ -42,6 +42,8 @@ export interface DataFormat {
   /** Knows the file by its content (e.g. a `format` field in JSON); wins over a format that only shares the extension. */
   sniff?(file: DataFile): boolean;
   read?(file: DataFile, ws: Workspace): Promise<ImportResult>;
+  /** `write` gets the attached files inside their attachments (`data:` addresses) – for a complete backup. */
+  files?: boolean;
   write?(ws: Workspace, scope: { projectId?: string }): Promise<{ data: Blob; extension: string }>;
 }
 

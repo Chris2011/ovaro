@@ -508,8 +508,7 @@ export interface Attachment {
   name: string;
   mime: string;
   size: number;
-  /** Key of the file's bytes in the `files` table (kept out of the workspace JSON), or an external URL. */
-  blobKey?: string;
+  /** Where it is: a file in the server's storage (`/api/workspaces/…/files/…`, ADR-011) or a link. */
   url?: string;
   uploadedById: Id;
   createdAt: IsoDateTime;

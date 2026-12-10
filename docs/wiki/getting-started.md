@@ -32,8 +32,15 @@ invited to a workspace. Your first workspace is empty; **Create** (top left) mak
 ## As an app
 
 In Chrome or Edge choose **Install Ovaro** (in the address bar), on an iPad or iPhone **Add to Home Screen**: Ovaro gets
-its own icon and window. A new version asks before it loads. The desktop app is paused since 0.4.0 – it comes back
-once it can open an Ovaro server.
+its own icon and window. A new version asks before it loads. 
+
+### The desktop app
+
+An app for Windows, macOS and Linux is at every [release](https://github.com/Chris2011/ovaro/releases). On its first
+start it asks for the address of your Ovaro server; after that it opens Ovaro right away, always in the version of the
+server. Signing in goes through your browser. **Server › Change server …** in its menu opens another one. The installers
+are not signed: Windows shows a warning first (**More info › Run anyway**), macOS asks in **System Settings › Privacy &
+Security**.
 
 ## Simple and pro mode
 

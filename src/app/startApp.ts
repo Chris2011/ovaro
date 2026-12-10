@@ -6,6 +6,7 @@ import type { Backend } from '@/backend/backend';
 import { createCommandRunner } from '@/commands/commandRunner';
 import { installKeybindings } from '@/commands/keybindings';
 import { CommandRegistry } from '@/commands/registry';
+import { startFiles } from '@/files/files';
 import { startFormats } from '@/formats/startFormats';
 import { registerHelpCommands } from '@/help/helpCommands';
 import { registerPaletteCommands } from '@/palette/paletteCommands';
@@ -62,6 +63,7 @@ export async function startApp(options: StartOptions): Promise<Services> {
   registerTaskCommands(commands, store);
   registerProjectCommands(commands, store);
   provideWorkspaceService(store, history, (ws) => session.importWorkspace(ws));
+  startFiles(backend, store);
   registerPaletteCommands(commands, paletteOpen, paletteQuery, router, store);
   registerHelpCommands(commands, helpOpen);
   registerSettingsCommands(commands, router, settings);

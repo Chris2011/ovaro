@@ -3,6 +3,7 @@ import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { useServices } from '@/app/services';
+import { fileOf, takeFiles } from '@/files/embeddedFiles';
 import { OvButton, OvIcon, OvSelect } from '@/shared/ui';
 import { useWorkspaceStore } from '@/workspace/workspaceStore';
 import type { Workspace } from '@/workspace/types';
@@ -15,7 +16,7 @@ import ImportDiff from './ImportDiff.vue';
  * import), other formats (CSV, JSON in the common work-management API shape, Trello, calendar) from the format plugins.
  */
 const { t } = useI18n();
-const { run } = useServices();
+const { run, backend } = useServices();
 const route = useRoute();
 const store = useWorkspaceStore();
 const projects = computed(() =>
@@ -70,6 +71,12 @@ async function apply(selection: ImportSelection) {
   const p = pending.value;
   if (!p) {
     return;
+  }
+  // files in the file go to the file storage first
+  const taken = Object.fromEntries(Object.entries(p.incoming.attachments).filter(([, x]) => selection.take.includes(x.target.id)));
+  for (const { id, url } of takeFiles(taken)) {
+    const file = p.incoming.attachments[id]!;
+    file.url = await backend.files.upload(store.ws.id, fileOf(url, file.name)).catch(() => undefined);
   }
   const r = await run<{ taken: number; removed: number }>('data.applyImport', { incoming: p.incoming, selection });
   pending.value = undefined;

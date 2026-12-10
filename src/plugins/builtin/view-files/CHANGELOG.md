@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0] – Unreleased
+
+### Added
+
+- Files of any kind up to 1 GB: they are uploaded to the server's file storage, with a progress bar, instead of being
+  written into the workspace (at most 2 MB). Videos show their first picture; the Files tab filters by them.
+- A button of its own to download a file; the other one opens it.
+
 ## [1.0.1] – 2026-12-06 · Ovaro 0.2.0
 
 ### Changed

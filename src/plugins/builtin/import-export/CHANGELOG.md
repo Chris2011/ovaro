@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.2] – Unreleased
+
+### Changed
+
+- A backup holds the attached files, which lie in the server's file storage now – up to 200 MB together.
+
 ## [1.0.1] – 2026-12-08 · Ovaro 0.5.0
 
 ### Changed

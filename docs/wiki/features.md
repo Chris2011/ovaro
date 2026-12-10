@@ -11,7 +11,8 @@ from the [plugin portal](https://chris2011.github.io/ovaro/). Everything else co
   projects, goals, status updates, people and a notepad.
 - **My tasks** – everything assigned to you, in Recently assigned, Do today, Do next week and Do later.
 - **Projects** with sections and tasks. A task has an assignee, start and due date (with a time), recurrence,
-  subtasks, dependencies, tags, custom fields, a Markdown description with @mentions, attachments, likes, followers
+  subtasks, dependencies, tags, custom fields, a Markdown description with @mentions, attachments (images, documents,
+  videos … up to 1 GB), likes, followers
   and an activity feed with comments. A task can live in several projects at once; approvals and milestones are
   tasks too.
 - **Task numbers and links** – every task has a number in its workspace (`#123`), given by the server and never

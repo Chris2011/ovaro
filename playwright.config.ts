@@ -26,6 +26,7 @@ export default defineConfig({
         OVARO_PORT: String(APP),
         OVARO_STATIC: 'dist-e2e',
         OVARO_DEV_LOGIN: '1',
+        OVARO_FILES_DIR: 'test-files',
         OVARO_PUBLIC_URL: `http://localhost:${APP}`,
       },
       url: `http://localhost:${APP}/api/health`,

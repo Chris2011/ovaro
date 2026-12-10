@@ -1,9 +1,15 @@
 // @vitest-environment node
 import { spawn, type ChildProcess } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createMemoryBackend } from '@/backend/memoryBackend';
 import { createServerSync } from '@/workspace/serverSync';
+import { connect } from '../../server/db';
+import { deleteUnusedFiles, moveFilesOut } from '../../server/files';
 import { relayAllowed } from '../../server/relay';
+import { folderStorage } from '../../server/storage';
 import { allowed, applyChange, assemble, numberTasks, personOf, split, targetOf } from '../../server/workspaceDoc';
 
 describe('workspace documents on the server', () => {
@@ -112,7 +118,16 @@ describe.skipIf(!DATABASE_URL)('server over HTTP', () => {
 
   beforeAll(async () => {
     server = spawn(process.execPath, ['server/main.ts'], {
-      env: { ...process.env, OVARO_PORT: String(port), DATABASE_URL, OVARO_DEV_LOGIN: '1', OVARO_STATIC: 'no-such-folder' },
+      env: {
+        ...process.env,
+        OVARO_PORT: String(port),
+        DATABASE_URL,
+        OVARO_DEV_LOGIN: '1',
+        OVARO_STATIC: 'no-such-folder',
+        OVARO_FILES_DIR: join(tmpdir(), 'ovaro-test-files'),
+        OVARO_GOOGLE_CLIENT_ID: 'test',
+        OVARO_GOOGLE_CLIENT_SECRET: 'test',
+      },
     });
     await new Promise<void>((resolve, reject) => {
       let out = '';
@@ -184,5 +199,169 @@ describe.skipIf(!DATABASE_URL)('server over HTTP', () => {
     expect(((await escalate.json()) as { refused: unknown[] }).refused).toHaveLength(1);
     expect((await call(bob, `/workspaces/${id}`, 'DELETE')).status).toBe(403);
     expect((await call(ann, `/workspaces/${id}`, 'DELETE')).ok).toBe(true);
+  });
+
+  /** Uploads a file as the app does. */
+  const upload = (cookie: string, workspace: string, body: string, type: string, name: string) =>
+    fetch(`${base}/api/workspaces/${workspace}/files`, {
+      method: 'POST',
+      headers: { Cookie: cookie, 'X-Ovaro': '1', 'Content-Type': type, 'X-Ovaro-Name': encodeURIComponent(name) },
+      body,
+    });
+  const person = (n: string, email: string, role = 'member') => ({ id: n, name: n, email, role });
+
+  it('keeps files for the people of the workspace only, sends parts of them and runs none as a page', async () => {
+    const id = `files${Date.now()}`;
+    const [ann, gus, eve] = await Promise.all(['ann', 'gus', 'eve'].map((n) => signIn(`${n}-${id}@test.dev`)));
+    const users = { u1: person('u1', '', 'admin'), u2: person('u2', `gus-${id}@test.dev`, 'guest') };
+    expect((await call(ann!, '/workspaces', 'POST', { doc: { id, name: 'F', meId: 'u1', users, tasks: {} } })).status).toBe(201);
+
+    const sent = await upload(ann!, id, '0123456789', 'video/mp4', 'Überblick (1).mp4');
+    expect(sent.status).toBe(201);
+    const file = (await sent.json()) as { url: string; type: string; size: number };
+    expect(file).toMatchObject({ type: 'video/mp4', size: 10 });
+    const get = (cookie: string, url = file.url, headers = {}) => fetch(`${base}${url}`, { headers: { Cookie: cookie, ...headers } });
+
+    const whole = await get(ann!);
+    expect(await whole.text()).toBe('0123456789');
+    expect(whole.headers.get('content-disposition')).toBe("inline; filename*=UTF-8''%C3%9Cberblick%20%281%29.mp4");
+    expect((await get(ann!, `${file.url}?download`)).headers.get('content-disposition')).toMatch(/^attachment/);
+    const part = await get(ann!, file.url, { Range: 'bytes=2-4' });
+    expect([part.status, await part.text(), part.headers.get('content-range')]).toEqual([206, '234', 'bytes 2-4/10']);
+    expect(await (await get(ann!, file.url, { Range: 'bytes=-3' })).text()).toBe('789');
+    expect((await get(ann!, file.url, { Range: 'bytes=50-' })).status).toBe(416);
+
+    // a guest reads but does not upload; a stranger does neither, also not through a workspace of their own
+    expect((await get(gus!)).status).toBe(200);
+    expect((await upload(gus!, id, 'x', 'text/plain', 'x.txt')).status).toBe(403);
+    expect((await get(eve!)).status).toBe(404);
+    expect((await upload(eve!, id, 'x', 'text/plain', 'x.txt')).status).toBe(404);
+    const own = { id: `eve${id}`, name: 'E', meId: 'u1', users: { u1: person('u1', '') }, tasks: {} };
+    await call(eve!, '/workspaces', 'POST', { doc: { ...own, attachments: { a: { id: 'a', name: 'x', url: file.url } } } });
+    expect((await get(eve!, file.url.replace(id, own.id))).status).toBe(404);
+
+    const page = (await (await upload(ann!, id, '<script>alert(1)</script>', 'text/html', 'x.html')).json()) as { url: string };
+    const shown = await get(ann!, page.url);
+    expect(shown.headers.get('content-disposition')).toMatch(/^attachment/);
+    expect(shown.headers.get('content-security-policy')).toContain('sandbox');
+  });
+
+  it('writes no file into the database: what comes inside a document or a change goes to the storage', async () => {
+    const id = `inline${Date.now()}`;
+    const ann = await signIn(`ann-${id}@test.dev`);
+    const bob = await signIn(`bob-${id}@test.dev`);
+    const url = `data:text/plain;base64,${Buffer.from('hello').toString('base64')}`;
+    const attachment = (n: string) => ({ id: n, name: `${n}.txt`, mime: 'text/plain', url, target: { type: 'task', id: 't1' } });
+    const users = { u1: person('u1', '', 'admin'), u2: person('u2', `bob-${id}@test.dev`) };
+    const doc = { id, name: 'I', meId: 'u1', users, tasks: { t1: { id: 't1' } }, attachments: { a: attachment('a') } };
+    expect((await call(ann, '/workspaces', 'POST', { doc })).status).toBe(201);
+
+    const changed = await call(ann, `/workspaces/${id}/changes`, 'POST', {
+      patches: [{ path: ['attachments', 'b'], after: attachment('b') }],
+    });
+    const { amended, refused } = (await changed.json()) as { amended: { path: string[]; value: string }[]; refused: unknown[] };
+    expect(refused).toEqual([]);
+    expect(amended).toEqual([{ path: ['attachments', 'b', 'url'], value: expect.stringMatching(`^/api/workspaces/${id}/files/`) }]);
+    type Doc = { doc: { attachments: Record<string, { url: string }> } };
+    const stored = (await (await call(ann, `/workspaces/${id}`)).json()) as Doc;
+    for (const a of Object.values(stored.doc.attachments)) {
+      expect(await (await fetch(`${base}${a.url}`, { headers: { Cookie: ann } })).text()).toBe('hello');
+    }
+    expect(JSON.stringify(stored)).not.toContain('data:');
+
+    // a copy of the workspace (a backup brought in again) gets files of its own
+    const copy = { ...doc, id: `copy${id}`, attachments: stored.doc.attachments };
+    expect((await call(bob, '/workspaces', 'POST', { doc: copy })).status).toBe(201);
+    const theirs = (await (await call(bob, `/workspaces/${copy.id}`)).json()) as Doc;
+    expect(theirs.doc.attachments.a!.url).toContain(copy.id);
+    expect(await (await fetch(`${base}${theirs.doc.attachments.a!.url}`, { headers: { Cookie: bob } })).text()).toBe('hello');
+  });
+
+  it('signs the desktop app in through the browser: a code for this computer, good once and only with its secret', async () => {
+    const ann = await signIn(`ann-${Date.now()}@test.dev`);
+    const verifier = 'v'.repeat(43);
+    const challenge = createHash('sha256').update(verifier).digest('base64url');
+    const go = (path: string, cookie = '') => fetch(`${base}/auth/desktop/${path}`, { headers: { Cookie: cookie }, redirect: 'manual' });
+    const to = (r: Response) => r.headers.get('location')!;
+    const start = `google?port=50123&challenge=${challenge}`;
+
+    // not signed in in the browser: that first, then back here
+    expect(to(await go(start))).toBe(`/auth/login/google?return=${encodeURIComponent(`/auth/desktop/${start}`)}`);
+    // only to a port of this computer
+    for (const bad of [
+      `google?port=80&challenge=${challenge}`,
+      'google?port=50123&challenge=x',
+      `other?port=50123&challenge=${challenge}`,
+    ]) {
+      expect(to(await go(bad, ann))).toBe('/login?error=state');
+    }
+    const code = async () => /^http:\/\/127\.0\.0\.1:50123\/\?code=([\w-]+)$/.exec(to(await go(start, ann)))![1]!;
+
+    const stolen = await code();
+    expect(to(await go(`finish?code=${stolen}&verifier=wrong`))).toBe('/login?error=state');
+    expect(to(await go(`finish?code=${stolen}&verifier=${verifier}`))).toBe('/login?error=state');
+
+    const good = await code();
+    const done = await go(`finish?code=${good}&verifier=${verifier}`);
+    expect(to(done)).toBe('/');
+    const session = done.headers.get('set-cookie')!.split(';')[0]!;
+    expect((await call(session, '/me')).ok).toBe(true);
+    expect(to(await go(`finish?code=${good}&verifier=${verifier}`))).toBe('/login?error=state');
+  });
+
+  it('moves files written out in the database to the storage, and deletes those unused for a week', async () => {
+    const id = `old${Date.now()}`;
+    const ann = await signIn(`ann-${id}@test.dev`);
+    const users = { u1: person('u1', '', 'admin') };
+    const doc = { id, name: 'O', meId: 'u1', users, tasks: { t1: { id: 't1' }, t2: { id: 't2' } } };
+    await call(ann, '/workspaces', 'POST', { doc });
+    const db = connect(DATABASE_URL!);
+    const storage = folderStorage(join(tmpdir(), 'ovaro-test-files'));
+    try {
+      // as 0.8.0 stored it: the file in the record and in the log of changes
+      const old = {
+        id: 'a',
+        name: 'a.txt',
+        url: `data:text/plain;base64,${Buffer.from('old').toString('base64')}`,
+        target: { type: 'task', id: 't1' },
+      };
+      await db.query(`insert into records values ($1, 'attachments', 'a', $2)`, [id, JSON.stringify(old)]);
+      await db.query(`insert into changes (workspace_id, rev, patches) values ($1, 101, $2), ($1, 102, '[]')`, [
+        id,
+        JSON.stringify([{ path: ['attachments', 'a'], after: old }]),
+      ]);
+      await moveFilesOut(db, storage);
+      const load = async () =>
+        (await (await call(ann, `/workspaces/${id}`)).json()) as { doc: { attachments: Record<string, { url: string }> } };
+      const url = (await load()).doc.attachments.a!.url;
+      const get = () => fetch(`${base}${url}`, { headers: { Cookie: ann } });
+      expect(await (await get()).text()).toBe('old');
+      expect((await db.query('select rev::int from changes where workspace_id = $1', [id])).rows).toEqual([{ rev: 102 }]);
+
+      const unused = async () =>
+        (await db.query<{ u: Date | null }>('select unused_since as u from files where workspace_id = $1', [id])).rows.map(
+          (r) => r.u !== null,
+        );
+      await deleteUnusedFiles(db, storage);
+      expect(await unused()).toEqual([false]);
+      // its task is deleted: the file stays a week, so undo still finds it
+      const change = (patch: unknown) => call(ann, `/workspaces/${id}/changes`, 'POST', { patches: [patch] });
+      await change({ path: ['tasks', 't1'], before: { id: 't1', number: 1 }, after: undefined });
+      await deleteUnusedFiles(db, storage);
+      expect(await unused()).toEqual([true]);
+      await change({ path: ['tasks', 't1'], after: { id: 't1' } });
+      await deleteUnusedFiles(db, storage);
+      expect(await unused()).toEqual([false]);
+      // the whole workspace is deleted, and the week is over
+      await call(ann, `/workspaces/${id}`, 'DELETE');
+      await deleteUnusedFiles(db, storage);
+      expect(await unused()).toEqual([true]);
+      await db.query(`update files set unused_since = now() - interval '8 days' where workspace_id = $1`, [id]);
+      await deleteUnusedFiles(db, storage);
+      expect(await unused()).toEqual([]);
+      await expect(storage.get(url.split('/').at(-1)!)).rejects.toThrow();
+    } finally {
+      await db.end();
+    }
   });
 });

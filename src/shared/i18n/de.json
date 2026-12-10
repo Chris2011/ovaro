@@ -235,6 +235,11 @@
     "importedTasks": "{n} Aufgaben importiert."
   },
   "errors": {
+    "files": {
+      "empty": "„{name}“ ist leer.",
+      "tooLarge": "„{name}“ ist zu groß: Dateien dürfen bis zu {max} MB haben.",
+      "failed": "„{name}“ konnte nicht hochgeladen werden."
+    },
     "unknown": "Etwas ist schiefgegangen: {detail}",
     "pluginFailed": "Die Erweiterung „{id}“ konnte nicht starten: {detail}",
     "command": {
@@ -894,6 +899,7 @@
     "createEmpty": "Anlegen"
   },
   "data": {
+    "filesLeftOut": "{n} Dateien fehlen im Download: Zusammen sind sie zu groß, oder sie sind nicht erreichbar. Auf dem Server bleiben sie erhalten.",
     "title": "Import & Export",
     "intro": "Lade den ganzen Workspace oder ein Projekt im Ovaro-Format herunter und spiel es wieder ein – Ovaro vergleicht die Datei vorher mit dem, was hier ist: Du siehst, was neu, geändert, abgehakt oder weg ist. Andere Formate auch.",
     "allTitle": "Alles",

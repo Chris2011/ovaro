@@ -47,6 +47,7 @@ export { default as AssigneePicker } from '@/task/AssigneePicker.vue';
 export { default as DueLabel } from '@/task/DueLabel.vue';
 export { default as DuePicker } from '@/task/DuePicker.vue';
 export { isRestorable } from '@/task/deleteTasks';
+export { isStoredFile, type FilesService } from '@/files/files';
 export type { LinkOption } from '@/task/linkSources';
 export { default as ProjectPicker } from '@/task/ProjectPicker.vue';
 export { default as ShiftDialog } from '@/task/ShiftDialog.vue';

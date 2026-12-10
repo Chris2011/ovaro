@@ -1,4 +1,4 @@
-import { API_VERSION, AppError, newId, type Id, type Plugin } from '@/plugin-api';
+import { API_VERSION, AppError, isStoredFile, newId, type Id, type Plugin } from '@/plugin-api';
 import AttachmentsSection from './AttachmentsSection.vue';
 import { isSafeUrl, MAX_BYTES } from './files';
 import FilesView from './FilesView.vue';
@@ -6,15 +6,15 @@ import de from './i18n/de.json';
 import en from './i18n/en.json';
 
 /**
- * Files (MASTERPLAN 7.8): attachments in the task pane (small files kept as data URLs, or links) and the Files tab of a
- * project with every attachment of its tasks.
+ * Files (MASTERPLAN 7.8): attachments in the task pane (images, documents, videos … in the file storage, or links) and
+ * the Files tab of a project with every attachment of its tasks.
  */
 export const viewFilesPlugin: Plugin = {
   manifest: {
     id: 'view-files',
     name: 'view-files.name',
     description: 'view-files.description',
-    version: '1.0.1',
+    version: '1.1.0',
     icon: 'attach',
     apiVersion: API_VERSION,
     builtin: true,
@@ -29,13 +29,13 @@ export const viewFilesPlugin: Plugin = {
       title: 'view-files.commands.add',
       palette: false,
       undoable: true,
-      description: `Attaches a file (as a data: URL, at most ${MAX_BYTES / 1024 / 1024} MB) or a web link (https://…) to a task; returns its id.`,
+      description: `Attaches a file (its address after an upload, or a data: URL of at most ${MAX_BYTES / 1024 / 1024} MB) or a web link (https://…) to a task; returns its id.`,
       params: {
         type: 'object',
         properties: {
           taskId: { type: 'string' },
           name: { type: 'string' },
-          url: { type: 'string', description: 'data: URL of the file, or an http(s) link' },
+          url: { type: 'string', description: 'Address of an uploaded file, data: URL of a small one, or an http(s) link' },
           mime: { type: 'string', description: 'MIME type, e.g. image/png' },
           size: { type: 'integer', minimum: 0, description: 'Size in bytes' },
         },
@@ -44,11 +44,12 @@ export const viewFilesPlugin: Plugin = {
       run: (p: { taskId: Id; name?: string; url: string; mime?: string; size?: number }) => {
         const url = p.url?.trim() ?? '';
         if (!isSafeUrl(url)) {
-          throw new AppError('attachment.invalidUrl', 'Only data: URLs and http(s) links can be attached');
+          throw new AppError('attachment.invalidUrl', 'Only files and http(s) links can be attached');
         }
-        const isFile = url.startsWith('data:');
+        const isInline = url.startsWith('data:');
+        const isFile = isInline || isStoredFile(url);
         // base64 makes 3 bytes 4 characters; the small allowance is the "data:…;base64," prefix
-        if (isFile && url.length > (MAX_BYTES * 4) / 3 + 256) {
+        if (isInline && url.length > (MAX_BYTES * 4) / 3 + 256) {
           throw new AppError('attachment.tooLarge', 'The file is too large', { max: MAX_BYTES });
         }
         return workspace.mutate((w) => {

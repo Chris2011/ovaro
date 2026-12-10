@@ -9,7 +9,7 @@
 - [Dexie](https://dexie.org) (Apache-2.0) – reads the browser database of Ovaro before 0.4.0, for the upload to the server
 - [Lucide](https://lucide.dev) icons via lucide-vue-next (ISC; partly from Feather, MIT) – every icon in Ovaro
 - [Fredoka](https://fonts.google.com/specimen/Fredoka) from [Fontsource](https://fontsource.org) (SIL Open Font License 1.1) – headings and the wordmark
-- [Tauri](https://tauri.app) (MIT OR Apache-2.0) – the desktop app
+- [Tauri](https://tauri.app) (MIT OR Apache-2.0) – the desktop app, with the Rust crates base64, getrandom and sha2
 - [Swagger UI](https://swagger.io/tools/swagger-ui/) (Apache-2.0) – the remote API's documentation at `/api/docs`, dev server only
 - Architecture from Tonwerk (same author, Apache-2.0): plugin host, command registry with undo, command bar, help, tours, AI assistant and remote API
 - Architecture ideas from [SoundCraft](https://github.com/storytold/soundcraft) (MIT OR Apache-2.0): everything is a command with an id and JSON parameters, undo for everything, errors are values

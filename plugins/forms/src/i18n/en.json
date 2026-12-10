@@ -54,6 +54,7 @@
     "closedText": "This form does not take submissions right now.",
     "thanks": "Thank you!",
     "thanksText": "Your submission was received.",
+    "notAttached": "These files could not be uploaded: {names}",
     "submitAnother": "Submit another",
     "defaults": {
       "name": "What do you need?",

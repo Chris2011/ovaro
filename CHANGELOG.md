@@ -14,7 +14,8 @@ the plugins it touches (`npm run bump`).
 
 | Version                   | Date       | In one sentence                                                                                                  |
 | ------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- |
-| [0.8.0](#080--unreleased) | – | Search the plugins; the search finds the open project's tasks first; link issues with `#gh`, `#gl`, `#bb` |
+| [0.9.0](#090--unreleased) | – | Attach files of any kind – kept in a file storage (S3 or the server), not in the database; the desktop app is back |
+| [0.8.0](#080--2026-12-10) | 2026-12-10 | Search the plugins; the search finds the open project's tasks first; link issues with `#gh`, `#gl`, `#bb` |
 | [0.7.0](#070--2026-12-09) | 2026-12-09 | A synced project says whether it is connected right now, with a button to connect again                          |
 | [0.6.1](#061--2026-12-09) | 2026-12-09 | Locally, `npm run dev` shows the workspaces your browser kept from before the server                             |
 | [0.6.0](#060--2026-12-09) | 2026-12-09 | Split view: two projects side by side – drag tasks and sections from one into the other                          |
@@ -28,51 +29,70 @@ the plugins it touches (`npm run bump`).
 
 Plugin versions per app version (**bold** = new version, plain = unchanged, – = not there yet):
 
-| Plugin | 0.1.0 | 0.2.0 | 0.3.0 | 0.4.0 | 0.4.1 | 0.5.0 | 0.5.1 | 0.6.0 | 0.6.1 | 0.7.0 | 0.8.0 |
-| ---------------------------------------------------------------------------------------------- | --------- | ----------------------- | ----------------------- | ----------------------- | ------------------- | ----------------------- | ------------------- | ------------------- | ------------------- | ----------------------- | --- |
-| [AI assistant](src/plugins/builtin/ai-assistant/CHANGELOG.md) (`ai-assistant`) | **1.1.0** | **1.1.1** | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 |
-| [AI helpers](plugins/ai-assists/CHANGELOG.md) (`ai-assists`) | **1.0.0** | **1.1.0** (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) |
-| [Example plugin](src/plugins/builtin/example/CHANGELOG.md) (`example`, dev builds only) | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
-| FAQ (`faq`) | **1.0.0** | **1.0.1** | in `guide` | in `guide` | in `guide` | in `guide` | in `guide` | in `guide` | in `guide` | in `guide` | in `guide` |
-| CSV import & export (`format-csv`) | **1.0.0** | **1.0.1** | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` |
-| Calendar export (.ics) (`format-ical`) | **1.0.0** | **1.1.0** (installable) | in `more-formats` | in `more-formats` | in `more-formats` | in `more-formats` | in `more-formats` | in `more-formats` | in `more-formats` | in `more-formats` | in `more-formats` |
-| JSON import & export (`format-json`) | **1.0.0** | **1.0.1** | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` |
-| Backup (.ovaro) (`format-ovaro`) | **1.0.0** | **1.0.1** | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` |
-| Trello import (`format-trello`) | **1.0.0** | **1.1.0** (installable) | in `more-formats` | in `more-formats` | in `more-formats` | in `more-formats` | in `more-formats` | in `more-formats` | in `more-formats` | in `more-formats` | in `more-formats` |
-| [Forms and workflow](plugins/forms/CHANGELOG.md) (`forms`) | **1.0.0** | **1.1.0** (installable) | **1.2.0** | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 |
-| [Goals and portfolios](plugins/goals/CHANGELOG.md) (`goals`) | **1.0.0** | **1.1.0** (installable) | **1.2.0** | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 |
-| [Help and Ovi](src/plugins/builtin/guide/CHANGELOG.md) (`guide`) | **1.0.0** | **1.0.1** | **1.1.0** | **1.1.1** | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 |
-| [Import and export](src/plugins/builtin/import-export/CHANGELOG.md) (`import-export`) | – | – | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
-| [Home](src/plugins/builtin/home/CHANGELOG.md) (`home`) | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
-| [Inbox](src/plugins/builtin/inbox/CHANGELOG.md) (`inbox`) | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
-| [Languages](src/plugins/builtin/languages/CHANGELOG.md) (`languages`) | **1.0.2** | **1.0.3** | 1.0.3 | **1.0.4** | 1.0.4 | 1.0.4 | 1.0.4 | 1.0.4 | 1.0.4 | 1.0.4 | 1.0.4 |
-| [Messages](src/plugins/builtin/messages/CHANGELOG.md) (`messages`) | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
-| [More formats](plugins/more-formats/CHANGELOG.md) (`more-formats`) | – | – | **1.0.0** (installable) | 1.0.0 (installable) | 1.0.0 (installable) | 1.0.0 (installable) | 1.0.0 (installable) | 1.0.0 (installable) | 1.0.0 (installable) | 1.0.0 (installable) | 1.0.0 (installable) |
-| [Pages](plugins/pages/CHANGELOG.md) (`pages`) | **1.0.0** | **1.1.0** (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) |
-| Portfolios (`portfolios`) | **1.0.0** | **1.1.0** (installable) | in `goals` | in `goals` | in `goals` | in `goals` | in `goals` | in `goals` | in `goals` | in `goals` | in `goals` |
-| [Remote control](src/plugins/builtin/remote-api/CHANGELOG.md) (`remote-api`, development only) | **1.1.0** | **1.1.1** | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 |
-| [Reporting](plugins/reporting/CHANGELOG.md) (`reporting`) | **1.0.0** | **1.1.0** (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) |
-| [Rules](src/plugins/builtin/rules/CHANGELOG.md) (`rules`) | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
-| [Status updates](src/plugins/builtin/status-updates/CHANGELOG.md) (`status-updates`) | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
-| [Tables](plugins/tables/CHANGELOG.md) (`tables`) | **1.0.0** | **1.1.0** (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) |
-| [Templates](src/plugins/builtin/templates/CHANGELOG.md) (`templates`) | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
-| [Board view](src/plugins/builtin/view-board/CHANGELOG.md) (`view-board`) | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
-| [Calendar view](src/plugins/builtin/view-calendar/CHANGELOG.md) (`view-calendar`) | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
-| [Files](src/plugins/builtin/view-files/CHANGELOG.md) (`view-files`) | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
-| Gantt view (`view-gantt`) | **1.0.0** | **1.1.0** (installable) | in `view-timeline` | in `view-timeline` | in `view-timeline` | in `view-timeline` | in `view-timeline` | in `view-timeline` | in `view-timeline` | in `view-timeline` | in `view-timeline` |
-| [List view](src/plugins/builtin/view-list/CHANGELOG.md) (`view-list`) | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | **1.1.0** | 1.1.0 | 1.1.0 | **1.1.1** |
-| [Project note](src/plugins/builtin/view-note/CHANGELOG.md) (`view-note`) | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
-| [Project overview](src/plugins/builtin/view-overview/CHANGELOG.md) (`view-overview`) | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
-| [Timeline and Gantt](plugins/view-timeline/CHANGELOG.md) (`view-timeline`) | **1.0.0** | **1.1.0** (installable) | **1.2.0** | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 |
-| Workflow view (`view-workflow`) | **1.0.0** | **1.1.0** (installable) | in `forms` | in `forms` | in `forms` | in `forms` | in `forms` | in `forms` | in `forms` | in `forms` | in `forms` |
-| [Workload](plugins/workload/CHANGELOG.md) (`workload`) | **1.0.0** | **1.1.0** (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) |
-| [Time tracking](plugins/time-tracking/CHANGELOG.md) (`time-tracking`) | **1.0.0** | **1.1.0** (installable) | **1.2.0** | **1.2.1** (installable) | 1.2.1 (installable) | 1.2.1 (installable) | 1.2.1 (installable) | 1.2.1 (installable) | 1.2.1 (installable) | 1.2.1 (installable) | 1.2.1 (installable) |
-| [Asana sync](plugins/asana-sync/CHANGELOG.md) (`asana-sync`) | **1.0.0** | **1.1.0** (installable) | 1.1.0 (installable) | **1.1.1** (installable) | 1.1.1 (installable) | **1.2.0** (installable) | 1.2.0 (installable) | 1.2.0 (installable) | 1.2.0 (installable) | **1.3.0** (installable) | **1.3.1** (installable) |
-| Team sync (`team-sync`) | **1.0.0** | **1.0.1** | 1.0.1 | in the core | in the core | in the core | in the core | in the core | in the core | in the core | in the core |
-| [Repositories and tickets](plugins/issue-sync/CHANGELOG.md) (`issue-sync`) | **1.0.0** | **1.1.0** (installable) | 1.1.0 (installable) | **1.2.0** (installable) | 1.2.0 (installable) | 1.2.0 (installable) | 1.2.0 (installable) | 1.2.0 (installable) | 1.2.0 (installable) | **1.3.0** (installable) | **1.4.0** (installable) |
-| [Webhooks](plugins/webhooks/CHANGELOG.md) (`webhooks`) | **1.0.0** | **1.1.0** (installable) | 1.1.0 (installable) | **1.1.1** (installable) | 1.1.1 (installable) | 1.1.1 (installable) | 1.1.1 (installable) | 1.1.1 (installable) | 1.1.1 (installable) | 1.1.1 (installable) | 1.1.1 (installable) |
+| Plugin | 0.1.0 | 0.2.0 | 0.3.0 | 0.4.0 | 0.4.1 | 0.5.0 | 0.5.1 | 0.6.0 | 0.6.1 | 0.7.0 | 0.8.0 | 0.9.0 |
+| ---------------------------------------------------------------------------------------------- | --------- | ----------------------- | ----------------------- | ----------------------- | ------------------- | ----------------------- | ------------------- | ------------------- | ------------------- | ----------------------- | --- | --- |
+| [AI assistant](src/plugins/builtin/ai-assistant/CHANGELOG.md) (`ai-assistant`) | **1.1.0** | **1.1.1** | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 |
+| [AI helpers](plugins/ai-assists/CHANGELOG.md) (`ai-assists`) | **1.0.0** | **1.1.0** (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) |
+| [Example plugin](src/plugins/builtin/example/CHANGELOG.md) (`example`, dev builds only) | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
+| FAQ (`faq`) | **1.0.0** | **1.0.1** | in `guide` | in `guide` | in `guide` | in `guide` | in `guide` | in `guide` | in `guide` | in `guide` | in `guide` | in `guide` |
+| CSV import & export (`format-csv`) | **1.0.0** | **1.0.1** | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` |
+| Calendar export (.ics) (`format-ical`) | **1.0.0** | **1.1.0** (installable) | in `more-formats` | in `more-formats` | in `more-formats` | in `more-formats` | in `more-formats` | in `more-formats` | in `more-formats` | in `more-formats` | in `more-formats` | in `more-formats` |
+| JSON import & export (`format-json`) | **1.0.0** | **1.0.1** | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` |
+| Backup (.ovaro) (`format-ovaro`) | **1.0.0** | **1.0.1** | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` | in `import-export` |
+| Trello import (`format-trello`) | **1.0.0** | **1.1.0** (installable) | in `more-formats` | in `more-formats` | in `more-formats` | in `more-formats` | in `more-formats` | in `more-formats` | in `more-formats` | in `more-formats` | in `more-formats` | in `more-formats` |
+| [Forms and workflow](plugins/forms/CHANGELOG.md) (`forms`) | **1.0.0** | **1.1.0** (installable) | **1.2.0** | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | **1.3.0** |
+| [Goals and portfolios](plugins/goals/CHANGELOG.md) (`goals`) | **1.0.0** | **1.1.0** (installable) | **1.2.0** | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 |
+| [Help and Ovi](src/plugins/builtin/guide/CHANGELOG.md) (`guide`) | **1.0.0** | **1.0.1** | **1.1.0** | **1.1.1** | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 |
+| [Import and export](src/plugins/builtin/import-export/CHANGELOG.md) (`import-export`) | – | – | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | **1.0.2** |
+| [Home](src/plugins/builtin/home/CHANGELOG.md) (`home`) | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
+| [Inbox](src/plugins/builtin/inbox/CHANGELOG.md) (`inbox`) | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
+| [Languages](src/plugins/builtin/languages/CHANGELOG.md) (`languages`) | **1.0.2** | **1.0.3** | 1.0.3 | **1.0.4** | 1.0.4 | 1.0.4 | 1.0.4 | 1.0.4 | 1.0.4 | 1.0.4 | 1.0.4 | 1.0.4 |
+| [Messages](src/plugins/builtin/messages/CHANGELOG.md) (`messages`) | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
+| [More formats](plugins/more-formats/CHANGELOG.md) (`more-formats`) | – | – | **1.0.0** (installable) | 1.0.0 (installable) | 1.0.0 (installable) | 1.0.0 (installable) | 1.0.0 (installable) | 1.0.0 (installable) | 1.0.0 (installable) | 1.0.0 (installable) | 1.0.0 (installable) | 1.0.0 (installable) |
+| [Pages](plugins/pages/CHANGELOG.md) (`pages`) | **1.0.0** | **1.1.0** (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) |
+| Portfolios (`portfolios`) | **1.0.0** | **1.1.0** (installable) | in `goals` | in `goals` | in `goals` | in `goals` | in `goals` | in `goals` | in `goals` | in `goals` | in `goals` | in `goals` |
+| [Remote control](src/plugins/builtin/remote-api/CHANGELOG.md) (`remote-api`, development only) | **1.1.0** | **1.1.1** | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 |
+| [Reporting](plugins/reporting/CHANGELOG.md) (`reporting`) | **1.0.0** | **1.1.0** (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) |
+| [Rules](src/plugins/builtin/rules/CHANGELOG.md) (`rules`) | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
+| [Status updates](src/plugins/builtin/status-updates/CHANGELOG.md) (`status-updates`) | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
+| [Tables](plugins/tables/CHANGELOG.md) (`tables`) | **1.0.0** | **1.1.0** (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) |
+| [Templates](src/plugins/builtin/templates/CHANGELOG.md) (`templates`) | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
+| [Board view](src/plugins/builtin/view-board/CHANGELOG.md) (`view-board`) | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
+| [Calendar view](src/plugins/builtin/view-calendar/CHANGELOG.md) (`view-calendar`) | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
+| [Files](src/plugins/builtin/view-files/CHANGELOG.md) (`view-files`) | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | **1.1.0** |
+| Gantt view (`view-gantt`) | **1.0.0** | **1.1.0** (installable) | in `view-timeline` | in `view-timeline` | in `view-timeline` | in `view-timeline` | in `view-timeline` | in `view-timeline` | in `view-timeline` | in `view-timeline` | in `view-timeline` | in `view-timeline` |
+| [List view](src/plugins/builtin/view-list/CHANGELOG.md) (`view-list`) | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | **1.1.0** | 1.1.0 | 1.1.0 | **1.1.1** | 1.1.1 |
+| [Project note](src/plugins/builtin/view-note/CHANGELOG.md) (`view-note`) | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
+| [Project overview](src/plugins/builtin/view-overview/CHANGELOG.md) (`view-overview`) | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
+| [Timeline and Gantt](plugins/view-timeline/CHANGELOG.md) (`view-timeline`) | **1.0.0** | **1.1.0** (installable) | **1.2.0** | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 |
+| Workflow view (`view-workflow`) | **1.0.0** | **1.1.0** (installable) | in `forms` | in `forms` | in `forms` | in `forms` | in `forms` | in `forms` | in `forms` | in `forms` | in `forms` | in `forms` |
+| [Workload](plugins/workload/CHANGELOG.md) (`workload`) | **1.0.0** | **1.1.0** (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) | 1.1.0 (installable) |
+| [Time tracking](plugins/time-tracking/CHANGELOG.md) (`time-tracking`) | **1.0.0** | **1.1.0** (installable) | **1.2.0** | **1.2.1** (installable) | 1.2.1 (installable) | 1.2.1 (installable) | 1.2.1 (installable) | 1.2.1 (installable) | 1.2.1 (installable) | 1.2.1 (installable) | 1.2.1 (installable) | 1.2.1 (installable) |
+| [Asana sync](plugins/asana-sync/CHANGELOG.md) (`asana-sync`) | **1.0.0** | **1.1.0** (installable) | 1.1.0 (installable) | **1.1.1** (installable) | 1.1.1 (installable) | **1.2.0** (installable) | 1.2.0 (installable) | 1.2.0 (installable) | 1.2.0 (installable) | **1.3.0** (installable) | **1.3.1** (installable) | **1.3.2** (installable) |
+| Team sync (`team-sync`) | **1.0.0** | **1.0.1** | 1.0.1 | in the core | in the core | in the core | in the core | in the core | in the core | in the core | in the core | in the core |
+| [Repositories and tickets](plugins/issue-sync/CHANGELOG.md) (`issue-sync`) | **1.0.0** | **1.1.0** (installable) | 1.1.0 (installable) | **1.2.0** (installable) | 1.2.0 (installable) | 1.2.0 (installable) | 1.2.0 (installable) | 1.2.0 (installable) | 1.2.0 (installable) | **1.3.0** (installable) | **1.4.0** (installable) | 1.4.0 (installable) |
+| [Webhooks](plugins/webhooks/CHANGELOG.md) (`webhooks`) | **1.0.0** | **1.1.0** (installable) | 1.1.0 (installable) | **1.1.1** (installable) | 1.1.1 (installable) | 1.1.1 (installable) | 1.1.1 (installable) | 1.1.1 (installable) | 1.1.1 (installable) | 1.1.1 (installable) | 1.1.1 (installable) | 1.1.1 (installable) |
 
-## [0.8.0] – Unreleased
+## [0.9.0] – Unreleased
+
+### Added
+
+- **Attach files of any kind** _(Files 1.1.0)_: images, documents, videos – up to 1 GB each instead of 2 MB – with a
+  progress bar; videos play and PDFs open in the browser. The Files tab filters by videos too.
+- **A file storage:** files lie in an S3 bucket (Cloudflare R2, Hetzner, AWS …) or on the server; the database only
+  refers to them. Those attached so far move there by themselves. Set-up: [Server](docs/wiki/server.md#attached-files).
+- Files chosen in a form are attached to its task _(Forms 1.3.0)_.
+- **The desktop app is back** for Windows, macOS and Linux: a window onto your Ovaro server, at every release. The
+  sign-in goes through your browser.
+
+### Changed
+
+- A backup (`.ovaro`) still holds the attached files, up to 200 MB together _(Import and export 1.0.2)_. A backup of the
+  **server** now has two parts: the database and the file storage.
+- `compose.yaml` has a second volume, `ovaro-files`. Who runs the image without it mounts a volume at `/data/files` –
+  or sets up a bucket –, otherwise attached files are lost with the container.
+
+## [0.8.0] – 2026-12-10
 
 ### Added
 

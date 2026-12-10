@@ -235,6 +235,11 @@
     "importedTasks": "{n} tasks imported."
   },
   "errors": {
+    "files": {
+      "empty": "“{name}” is empty.",
+      "tooLarge": "“{name}” is too large: files may be up to {max} MB.",
+      "failed": "“{name}” could not be uploaded."
+    },
     "unknown": "Something went wrong: {detail}",
     "pluginFailed": "The extension “{id}” could not start: {detail}",
     "command": {
@@ -894,6 +899,7 @@
     "createEmpty": "Create"
   },
   "data": {
+    "filesLeftOut": "{n} files are not in the download: together they are too large, or not reachable. They stay on the server.",
     "title": "Import & export",
     "intro": "Download the whole workspace or one project in Ovaro format and bring it back – Ovaro compares the file with what is here first, so you see what is new, changed, completed or gone. Other formats too.",
     "allTitle": "Everything",

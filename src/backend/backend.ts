@@ -56,5 +56,12 @@ export interface Backend {
     /** Live changes of others since `since`; returns a function that stops listening. */
     listen(id: string, since: number, connection: string, listener: Listener): () => void;
   };
+  /** Attached files: stored apart from the workspace, which holds only their address (ADR-011). */
+  files: {
+    /** The largest file it takes, in bytes. */
+    maxBytes?: number;
+    /** Stores a file; returns its address. `onProgress` gets the share sent, from 0 to 1. */
+    upload(workspaceId: string, file: File, onProgress?: (share: number) => void): Promise<string>;
+  };
   signOut(): Promise<void>;
 }
