@@ -202,3 +202,239 @@ export function resolveBase(links: Links, id: Id, conflict: Conflict, keep: 'ova
   }
   dropConflict(links, id, conflict.key);
 }
+
+/** Keys whose two sides can be merged: text line by line, lists by what each side added or removed. */
+export const MERGEABLE = ['name', 'notes', 'tags', 'followers', 'dependencies'] as const;
+/** Single values: an empty side takes the other one; when both have one, the user chooses (any value, not just the two). */
+export const CHOOSABLE = ['section', 'assignee', 'dueOn', 'startOn'] as const;
+export const isMergeable = (key: string): boolean => [...MERGEABLE, ...CHOOSABLE].includes(key as never);
+const isEmpty = (v: unknown) => v == null || v === '' || (Array.isArray(v) && !v.length);
+
+/** A list merged on three sides: what either side added comes in, what either side removed goes. */
+export function mergeLists(base: unknown, local: unknown, remote: unknown): string[] {
+  const [b, l, r] = [base, local, remote].map((x) => new Set((x ?? []) as string[]));
+  const out = new Set([...b!, ...l!, ...r!]);
+  for (const x of b!) {
+    if (!l!.has(x) || !r!.has(x)) {
+      out.delete(x);
+    }
+  }
+  return [...out].sort();
+}
+
+/** For each line of `a`, the index of the same line in `b` on a longest common subsequence, or -1. */
+function matchLines(a: string[], b: string[]): number[] {
+  const n = a.length;
+  const m = b.length;
+  const len = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      len[i]![j] = a[i] === b[j] ? len[i + 1]![j + 1]! + 1 : Math.max(len[i + 1]![j]!, len[i]![j + 1]!);
+    }
+  }
+  const match = new Array<number>(n).fill(-1);
+  for (let i = 0, j = 0; i < n && j < m;) {
+    if (a[i] === b[j]) {
+      match[i++] = j++;
+    } else if (len[i + 1]![j]! >= len[i]![j + 1]!) {
+      i++;
+    } else {
+      j++;
+    }
+  }
+  return match;
+}
+
+/** One line or list entry of a value, compared with the last sync: added, removed, moved (an order) or the same. */
+export interface DiffLine {
+  text: string;
+  mark: 'added' | 'removed' | 'moved' | 'same';
+  /** Where a moved entry was and is now, where a new one in an order is (1 = first). */
+  from?: number;
+  to?: number;
+}
+
+/** Keys whose value is an order of things (gids): moves count, not just what is in it. */
+export const ORDER_KEYS = ['taskOrder', 'sectionOrder'];
+
+/** `b` compared with `a` line by line, in order: lines only in `a` are removed, lines only in `b` added. */
+export function diffLines(a: string[], b: string[]): DiffLine[] {
+  const match = matchLines(a, b);
+  const out: DiffLine[] = [];
+  let j = 0;
+  for (const [i, line] of a.entries()) {
+    if (match[i]! < 0) {
+      out.push({ text: line, mark: 'removed' });
+      continue;
+    }
+    while (j < match[i]!) {
+      out.push({ text: b[j++]!, mark: 'added' });
+    }
+    out.push({ text: b[j++]!, mark: 'same' });
+  }
+  while (j < b.length) {
+    out.push({ text: b[j++]!, mark: 'added' });
+  }
+  return out;
+}
+
+/**
+ * A value as a list, marked against the base (both sides at the last sync): text by line, lists by entry (named via
+ * `name`), a single value as the old one removed and the new one added.
+ */
+export function diffValue(key: string, base: unknown, value: unknown, name: (v: unknown) => string): DiffLine[] {
+  if (key === 'name' || key === 'notes') {
+    const lines = (v: unknown) => (v == null || v === '' ? [] : String(v).split('\n'));
+    return diffLines(lines(base), lines(value));
+  }
+  if (ORDER_KEYS.includes(key)) {
+    const [b, v] = [(base ?? []) as unknown[], (value ?? []) as unknown[]].map((x) => x.map(String)) as [string[], string[]];
+    // what keeps its order is the longest run both share; the rest of what is in both moved
+    const kept = new Set(matchLines(b, v).filter((j) => j >= 0));
+    return [
+      ...v.map((x, j): DiffLine => {
+        if (!b.includes(x)) {
+          return { text: name([x]), mark: 'added', to: j + 1 };
+        }
+        return kept.has(j) ? { text: name([x]), mark: 'same' } : { text: name([x]), mark: 'moved', from: b.indexOf(x) + 1, to: j + 1 };
+      }),
+      ...b.filter((x) => !v.includes(x)).map((x): DiffLine => ({ text: name([x]), mark: 'removed' })),
+    ];
+  }
+  if (Array.isArray(value) || Array.isArray(base)) {
+    const [b, v] = [(base ?? []) as unknown[], (value ?? []) as unknown[]].map((x) => x.map(String));
+    return [
+      ...v.map((x): DiffLine => ({ text: name([x]), mark: b!.includes(x) ? 'same' : 'added' })),
+      ...b!.filter((x) => !v!.includes(x)).map((x): DiffLine => ({ text: name([x]), mark: 'removed' })),
+    ];
+  }
+  if (same(base, value)) {
+    return [{ text: name(value), mark: 'same' }];
+  }
+  return [
+    ...(base == null || base === '' ? [] : [{ text: name(base), mark: 'removed' as const }]),
+    ...(value == null || value === '' ? [] : [{ text: name(value), mark: 'added' as const }]),
+  ];
+}
+
+/**
+ * Text merged on three sides, line by line as git does: a part changed on one side only takes that change; a part both
+ * changed differently keeps both versions (Ovaro's first) and makes the result not `clean` – the user looks at it.
+ */
+export function mergeText(base: string, local: string, remote: string): { text: string; clean: boolean } {
+  if (local === remote || remote === base) {
+    return { text: local, clean: true };
+  }
+  if (local === base) {
+    return { text: remote, clean: true };
+  }
+  const [b, l, r] = [base, local, remote].map((s) => s.split('\n')) as [string[], string[], string[]];
+  const [ml, mr] = [matchLines(b, l), matchLines(b, r)];
+  const out: string[] = [];
+  let clean = true;
+  let [i, li, ri] = [0, 0, 0];
+  const hunk = (bEnd: number, lEnd: number, rEnd: number) => {
+    const [bp, lp, rp] = [b.slice(i, bEnd), l.slice(li, lEnd), r.slice(ri, rEnd)];
+    const [bs, ls, rs] = [bp, lp, rp].map((x) => x.join('\n'));
+    if (ls === rs || rs === bs) {
+      out.push(...lp);
+    } else if (ls === bs) {
+      out.push(...rp);
+    } else {
+      out.push(...lp, ...rp);
+      clean = false;
+    }
+  };
+  // stable lines: in all three; between two of them lies a hunk
+  for (let k = 0; k <= b.length; k++) {
+    const stable = k === b.length || (ml[k]! >= li && mr[k]! >= ri);
+    if (!stable) {
+      continue;
+    }
+    const [lEnd, rEnd] = k === b.length ? [l.length, r.length] : [ml[k]!, mr[k]!];
+    hunk(k, lEnd, rEnd);
+    if (k < b.length) {
+      out.push(b[k]!);
+    }
+    [i, li, ri] = [k + 1, lEnd + 1, rEnd + 1];
+  }
+  return { text: out.join('\n'), clean };
+}
+
+/**
+ * Both sides of a conflict merged, or undefined where only one side can win (done, a custom field …). `choose`: two
+ * single values – the user picks one, Asana's is proposed.
+ */
+export function mergeConflict(
+  key: string,
+  base: unknown,
+  local: unknown,
+  remote: unknown,
+): { value: unknown; clean: boolean; choose?: boolean } | undefined {
+  if ((CHOOSABLE as readonly string[]).includes(key)) {
+    if (isEmpty(local) !== isEmpty(remote)) {
+      return { value: isEmpty(local) ? remote : local, clean: true };
+    }
+    return { value: remote, clean: false, choose: true };
+  }
+  if (key === 'name' || key === 'notes') {
+    // no base (a value synced before Ovaro knew it): both changed everything
+    const m = mergeText(String(base ?? ''), String(local ?? ''), String(remote ?? ''));
+    return { value: m.text, clean: m.clean };
+  }
+  return isMergeable(key) ? { value: mergeLists(base, local, remote), clean: true } : undefined;
+}
+
+/** Writes a merged value (in snapshot form: gids) into the task here; false when it cannot be (an unknown section …). */
+export function setLocal(ws: Workspace, links: Links, taskId: Id, key: string, value: unknown, now: string): boolean {
+  const task = ws.tasks[taskId];
+  if (!task) {
+    return false;
+  }
+  const ids = (map: Record<Id, Gid>, exists: (id: Id) => boolean) => {
+    const back = invert(map);
+    return ((value ?? []) as Gid[])
+      .map((g) => (g.startsWith('local:') ? g.slice(6) : back[g]))
+      .filter((id): id is Id => !!id && exists(id));
+  };
+  if (key === 'name') {
+    task.name = String(value ?? '');
+  } else if (key === 'notes') {
+    task.notes = String(value ?? '');
+  } else if (key === 'tags') {
+    task.tagIds = ids(links.tags, (id) => !!ws.tags[id]);
+  } else if (key === 'followers') {
+    task.followerIds = ids(links.users, (id) => !!ws.users[id]);
+  } else if (key === 'dependencies') {
+    task.dependencyIds = ids(links.tasks, (id) => !!ws.tasks[id]);
+  } else if (key === 'dueOn' || key === 'startOn') {
+    if (value != null && !/^\d{4}-\d{2}-\d{2}$/.test(String(value))) {
+      return false;
+    }
+    task[key] = (value as string | null) ?? undefined;
+  } else if (key === 'assignee') {
+    const userId = value == null ? undefined : invert(links.users)[String(value)];
+    if (value != null && !(userId && ws.users[userId])) {
+      return false;
+    }
+    task.assigneeId = userId;
+  } else if (key === 'section') {
+    const section = ws.sections[invert(links.sections)[String(value)] ?? ''];
+    if (!section) {
+      return false;
+    }
+    // into that section of its project, out of the others there
+    for (const s of Object.values(ws.sections).filter((x) => x.projectId === section.projectId)) {
+      s.taskIds = s.taskIds.filter((id) => id !== taskId);
+    }
+    section.taskIds.push(taskId);
+    task.memberships = [
+      ...task.memberships.filter((m) => m.projectId !== section.projectId),
+      { projectId: section.projectId, sectionId: section.id },
+    ];
+  } else {
+    return false;
+  }
+  task.modifiedAt = now;
+  return true;
+}

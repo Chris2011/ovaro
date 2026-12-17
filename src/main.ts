@@ -11,6 +11,8 @@ import { builtinPlugins } from './plugins';
 // the demo (`vite build --mode demo` on the web, `npm run dev` locally): its own plugins and data in memory, no
 // server, no sign-in, no service worker
 const DEMO = import.meta.env.MODE === 'demo';
+/** `npm run dev:mine`: my own Ovaro on this computer, with every plugin of the repository. */
+const MINE = import.meta.env.MODE === 'mine';
 
 const hideSkeleton = showAppSkeleton();
 if (!DEMO) {
@@ -39,7 +41,7 @@ void (async () => {
   }
   const services = await startApp({
     root: App,
-    plugins: loaded ? loaded[0].demoPlugins : builtinPlugins,
+    plugins: loaded ? loaded[0].demoPlugins : MINE ? (await import('./plugins/mine')).minePlugins : builtinPlugins,
     backend,
     routes: [
       { path: '/', redirect: '/home' },

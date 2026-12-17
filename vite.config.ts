@@ -12,8 +12,10 @@ const BASE = process.env.BASE_PATH ?? '/';
 const SERVER = process.env.OVARO_SERVER_URL ?? 'http://localhost:8787';
 const proxy = Object.fromEntries(['/api', '/auth', '/hooks'].map((path) => [path, { target: SERVER, changeOrigin: false }]));
 
-export default defineConfig(() => ({
+export default defineConfig(({ mode }) => ({
   base: BASE,
+  // `npm run dev:mine` and the demo may run side by side: each keeps its own prepared dependencies
+  cacheDir: mode === 'mine' ? 'node_modules/.vite-mine' : undefined,
   plugins: [vue(), tailwindcss(), remoteBridge(), aiProxy()],
   // 5290: the address of .env.example's OVARO_PUBLIC_URL (the sign-in returns there)
   server: { port: 5290, proxy },

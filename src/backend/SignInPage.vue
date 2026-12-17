@@ -23,6 +23,11 @@ onMounted(async () => {
     return;
   }
   const options = await signInOptions().catch(() => undefined);
+  // my own Ovaro on this computer (`npm run dev:mine`): nothing to ask
+  if (options?.devUser && (await devSignIn(options.devUser.email, options.devUser.name))) {
+    location.assign(back);
+    return;
+  }
   providers.value = options?.providers ?? [];
   devLogin.value = options?.devLogin ?? false;
 });

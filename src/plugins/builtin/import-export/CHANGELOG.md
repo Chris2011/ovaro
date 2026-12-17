@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.0.2] – Unreleased
+## [1.0.2] – 2026-12-10 · Ovaro 0.9.0
 
 ### Changed
 

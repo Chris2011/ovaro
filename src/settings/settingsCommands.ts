@@ -3,7 +3,7 @@ import type { CommandRegistry } from '@/commands/registry';
 import { AppError } from '@/shared/errors';
 import { SIDEBAR_SORTS, type SidebarSort } from '@/shell/sidebarSort';
 import { toast } from '@/toast/toasts';
-import { isDarkTheme, type ThemeChoice, type UiMode, type useSettings } from './settingsStore';
+import { isDarkTheme, SIDEBAR_WIDTH, type ThemeChoice, type UiMode, type useSettings } from './settingsStore';
 
 const MODES: UiMode[] = ['simple', 'pro'];
 const THEME_CHOICES: ThemeChoice[] = ['system', 'light', 'dark'];
@@ -100,6 +100,23 @@ export function registerSettingsCommands(commands: CommandRegistry, router: Rout
         throw new AppError('app.invalidSort', 'Unknown sort', { sort: String(p?.sort) });
       }
       settings.sidebarSort = p.sort;
+    },
+  });
+  commands.register({
+    id: 'app.setSidebarWidth',
+    title: 'commands.setSidebarWidth',
+    palette: false,
+    description: `Sets the width of the sidebar in pixels (${SIDEBAR_WIDTH.min}–${SIDEBAR_WIDTH.max}, default ${SIDEBAR_WIDTH.initial}); values outside are clamped.`,
+    params: {
+      type: 'object',
+      properties: { width: { type: 'number', minimum: SIDEBAR_WIDTH.min, maximum: SIDEBAR_WIDTH.max } },
+      required: ['width'],
+    },
+    run: (p: { width: number }) => {
+      if (!Number.isFinite(p?.width)) {
+        throw new AppError('app.invalidWidth', 'Width is no number', { width: String(p?.width) });
+      }
+      settings.sidebarWidth = Math.round(Math.min(SIDEBAR_WIDTH.max, Math.max(SIDEBAR_WIDTH.min, p.width)));
     },
   });
   commands.register({

@@ -25,7 +25,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { extname, join, normalize, resolve } from 'node:path';
-import { accountOf, handleAuth, providersFromEnv, type AuthConfig } from './auth.ts';
+import { accountOf, devUser, handleAuth, providersFromEnv, type AuthConfig } from './auth.ts';
 import { connect, migrate, type Db } from './db.ts';
 import { adoptFiles, adoptPatches, deleteUnusedFiles, maxFileMb, moveFilesOut, receiveFile, sendFile } from './files.ts';
 import { relayAllowed } from './relay.ts';
@@ -61,6 +61,7 @@ const config: AuthConfig = {
   providers: providersFromEnv(process.env),
   allowed: (process.env.OVARO_ALLOWED_EMAILS ?? '').split(',').filter((e) => e.trim()),
   devLogin: process.env.OVARO_DEV_LOGIN === '1',
+  devUser: devUser(process.env),
   secret: process.env.OVARO_SECRET ?? randomBytes(32).toString('base64url'),
 };
 if (config.devLogin) {
@@ -385,4 +386,4 @@ createServer({ requestTimeout: 3600_000 }, (req, res) => {
       send(res, status, { error: status === 500 ? 'server error' : (error as Error).message });
     }
   });
-}).listen(PORT, () => console.log(`  Ovaro server on http://localhost:${PORT} (app from ${STATIC})`));
+}).listen(PORT, process.env.OVARO_HOST, () => console.log(`  Ovaro server on http://localhost:${PORT} (app from ${STATIC})`));

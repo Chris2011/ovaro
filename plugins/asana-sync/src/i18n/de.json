@@ -21,6 +21,8 @@
     "busy": "Synchronisiere… {n} Aufgaben gelesen",
     "report": "Fertig: {created} neu und {updated} geändert hier, {removed} entfernt; {pushedNew} neue und {pushedChanged} geänderte Aufgaben und {comments} Kommentare an Asana gesendet.",
     "remoteProjects": "Projekte in Asana",
+    "projectCount": "Ein Projekt, davon {linked} hier verbunden | {total} Projekte, davon {linked} hier verbunden",
+    "linkedHere": "Ein Projekt hier ist mit Asana verknüpft – es synchronisiert wieder, sobald du verbunden bist. | {n} Projekte hier sind mit Asana verknüpft – sie synchronisieren wieder, sobald du verbunden bist.",
     "loading": "Lade Projekte …",
     "linked": "Verbunden · letzter Sync {when}",
     "notLinked": "Noch nicht in Ovaro",
@@ -75,7 +77,18 @@
     "csvHint": "Eigene Felder (auch Premium-Felder) liefert die API im kostenlosen Tarif nicht. Öffne in Asana das Projekt, wähle „Projekt als CSV exportieren“ und wähle die Datei hier: Die Werte kommen in die gespiegelten Aufgaben (Zuordnung über die Task ID), fehlende Felder werden angelegt. Spiegle das Projekt vorher.",
     "csvDone": "„{name}“: {values} Werte in {matched} Aufgaben, {fields} neue Felder. {unmatched} Zeilen ohne gespiegelte Aufgabe.",
     "conflictsTitle": "Konflikte – nichts wurde überschrieben",
-    "conflictsHint": "Das wurde seit dem letzten Sync in Ovaro und in Asana geändert. Wähle, was bleibt; die andere Seite bekommt es.",
+    "conflictsHint": "Das wurde seit dem letzten Sync in Ovaro und in Asana geändert. Wähle, was bleibt, oder führe beide zusammen; die andere Seite bekommt es.",
+    "diffHint": "Nur was sich seit dem letzten Sync geändert hat: neu, entfernt oder verschoben.",
+    "diff": {
+      "added": "neu",
+      "removed": "entfernt",
+      "moved": "verschoben",
+      "same": "",
+      "places": "Platz {from} → {to}",
+      "at": "an Platz {to}",
+      "count": "Einträge: {before} → {now}",
+      "none": "Seit dem letzten Sync nicht geändert."
+    },
     "conflictsFound": "{n} Konflikte mit Asana – nichts wurde überschrieben. Bitte entscheiden.",
     "showConflicts": "Anzeigen",
     "inOvaro": "In Ovaro",
@@ -84,6 +97,16 @@
     "newer": "neuer",
     "keepOvaro": "Ovaro behalten",
     "takeAsana": "Asana übernehmen",
+    "merged": "Beide zusammengeführt",
+    "merge": "Zusammenführen",
+    "mergeBoth": "Beide Seiten haben dieselben Zeilen geändert: Beide Fassungen stehen drin, die aus Ovaro zuerst. Pass den Text an, bevor du zusammenführst.",
+    "mergePick": "Wert",
+    "mergeChoose": "Beide Seiten haben einen Wert: Wähle, welcher bleibt – oder einen anderen.",
+    "kind": {
+      "added": "hinzugefügt",
+      "deleted": "gelöscht",
+      "changed": "geändert"
+    },
     "deletedHere": "In Ovaro gelöscht, aber seit dem letzten Sync in Asana geändert.",
     "deleteThereToo": "Auch in Asana löschen",
     "bringBack": "Zurückholen",
@@ -127,6 +150,7 @@
   "errors": {
     "asana-sync": {
       "unauthorized": "Asana hat den Token nicht akzeptiert. Erstelle einen neuen und verbinde erneut.",
+      "cannotMerge": "„{name}“: Diesen Wert gibt es hier nicht – wähle einen anderen.",
       "http": "Asana hat mit einem Fehler geantwortet ({status}): {detail}",
       "offline": "Asana ist nicht erreichbar – prüfe die Internetverbindung.",
       "notConnected": "Verbinde dich zuerst mit Asana (Mehr → Asana-Sync).",

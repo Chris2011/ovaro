@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.4.0] – Unreleased
+
+### Changed
+
+- **A restored backup stays connected with Asana:** its projects keep their links, as at the time of the backup, so
+  the next sync brings only what changed in Asana since then – nothing comes over twice. A project already connected
+  here comes in as a copy with its sync off. Needs Ovaro 0.9.1.
+
+### Added
+
+- **Merge a conflict** instead of picking a side: text (name, description) is merged line by line – lines both sides
+  changed stay in both versions for you to edit –, lists (tags, followers, dependencies) take what each side added or
+  removed, and a single value (section, assignee, start or due date) takes the side that has one; when both have one,
+  you choose it. The merged value goes to both sides.
+- **Only the differences:** each side of a conflict lists just what changed since the last sync – new, removed or
+  moved, with the place in an order and how many entries there are now –, by name, not by id.
+- Changes and conflicts are marked as in git – **+ added**, **− deleted**, **~ changed** – and name their project.
+- The Asana page says how many Asana projects there are and how many of them are connected here; without a connection
+  it says how many projects here wait to sync again.
+
+### Fixed
+
+- The Asana page shows the projects of the workspace you switched to, not those of the one before.
+
 ## [1.3.2] – 2026-12-10
 
 ### Changed

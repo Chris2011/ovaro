@@ -4,13 +4,18 @@ import { applyCsvFields, type CsvFieldsOptions, type CsvFieldsResult } from './c
 import {
   addConflict,
   describe,
+  type DiffLine,
+  diffValue,
   dropConflict,
   fieldLabel,
   keysOf,
+  mergeConflict,
   mergeOrder,
   openKeys,
+  ORDER_KEYS,
   resolveBase,
   same,
+  setLocal,
   setValue,
   valueOf,
   type Values,
@@ -178,6 +183,15 @@ export function createSync(ctx: PluginContext) {
     run: (p: { ids: Id[]; links: Links }) => ctx.services.get('workspace').mutate((w) => removeTasks(w, p.links, p.ids)),
   });
 
+  ctx.commands.register({
+    id: 'asana-sync.setLocal',
+    title: 'asana-sync.commands.resolve',
+    palette: false,
+    remote: false,
+    undoable: true,
+    run: (p: { id: Id; key: string; value: unknown; links: Links }) =>
+      ctx.services.get('workspace').mutate((w) => setLocal(w, p.links, p.id, p.key, p.value, new Date().toISOString())),
+  });
   ctx.commands.register({
     id: 'asana-sync.markSource',
     title: 'asana-sync.commands.applyPull',
@@ -868,6 +882,12 @@ export function createSync(ctx: PluginContext) {
     }
   }
 
+  /** Names the project on the changes from `from` on (the report lists the changes of several projects). */
+  const inProject = (report: SyncReport, projectId: Id, from: number) => {
+    const project = ws().projects[projectId]?.name ?? '';
+    report.changes.slice(from).forEach((c) => (c.project ??= project));
+  };
+
   /**
    * Sends what changed here right away: deletions (when Asana did not change those tasks), then each changed linked
    * project, then deleted sections. Unlinked projects are skipped.
@@ -879,7 +899,9 @@ export function createSync(ctx: PluginContext) {
       try {
         await pushDeletions(links, report);
         for (const projectId of projectIds.filter((id) => links.projects[id] && ws().projects[id] && !ws().projects[id]!.source?.paused)) {
+          const from = report.changes.length;
           await push(projectId, links, report);
+          inProject(report, projectId, from);
         }
         await pushSectionDeletions(links, report);
         return report;
@@ -899,10 +921,73 @@ export function createSync(ctx: PluginContext) {
     }
   }
 
-  /** Every open conflict, with the id of the thing it belongs to. */
-  async function conflicts(): Promise<(Conflict & { id: Id })[]> {
+  /** The name of a task or section in an order (by its gid). */
+  const nameOfGid = (w: Workspace, links: Links, key: string, gid: Gid): string => {
+    const [map, of] = key === 'sectionOrder' ? [links.sections, w.sections] : [links.tasks, w.tasks];
+    const id = Object.keys(map).find((x) => map[x] === gid);
+    return (id && of[id]?.name) || gid;
+  };
+
+  /** What a single value can be set to: the linked sections of the project, the linked people (dates take any date). */
+  const choicesOf = (w: Workspace, links: Links, key: string, projectId: Id): { value: Gid; label: string }[] | undefined => {
+    if (key === 'section') {
+      return (w.projects[projectId]?.sectionIds ?? [])
+        .filter((id) => links.sections[id] && w.sections[id])
+        .map((id) => ({ value: links.sections[id]!, label: w.sections[id]!.name }));
+    }
+    if (key === 'assignee') {
+      return Object.entries(links.users)
+        .filter(([id]) => w.users[id])
+        .map(([id, gid]) => ({ value: gid, label: w.users[id]!.name }))
+        .sort((x, y) => x.label.localeCompare(y.label));
+    }
+    return undefined;
+  };
+
+  /**
+   * Every open conflict, with the id of the thing it belongs to, its project's name and – where both sides can be
+   * merged – the merged value; where the user chooses between two single values, what there is to choose from.
+   */
+  async function conflicts(): Promise<
+    (Conflict & {
+      id: Id;
+      project: string;
+      merged?: {
+        value: unknown;
+        text: string;
+        clean: boolean;
+        choose?: boolean;
+        choices?: { value: Gid; label: string }[];
+        diff?: DiffLine[];
+      };
+      /** Each side as a list, marked against the last sync. */
+      localDiff: DiffLine[];
+      remoteDiff: DiffLine[];
+    })[]
+  > {
     const links = await loadLinks();
-    return Object.entries(links.conflicts).flatMap(([id, list]) => list.map((c) => ({ ...c, id })));
+    const w = ws();
+    return Object.entries(links.conflicts).flatMap(([id, list]) =>
+      list.map((c) => {
+        // a conflict keeps the base (both sides at the last sync) in the snapshot
+        const order = ORDER_KEYS.includes(c.key);
+        // an order's base is the order at the last sync; any other value's is in the snapshot
+        const base = order ? links.order[id] : valueOf(links.snapshots[id], c.key);
+        const merged = mergeConflict(c.key, base, c.local, c.remote);
+        const name = (v: unknown) =>
+          order ? ((v ?? []) as Gid[]).map((g) => nameOfGid(w, links, c.key, g)).join(', ') : describe(w, links, c.key, v);
+        const diff = (v: unknown) => diffValue(c.key, base, v, name);
+        const choices = merged?.choose ? choicesOf(w, links, c.key, c.projectId) : undefined;
+        return {
+          ...c,
+          id,
+          project: w.projects[c.projectId]?.name ?? '',
+          localDiff: diff(c.local),
+          remoteDiff: diff(c.remote),
+          ...(merged ? { merged: { ...merged, text: name(merged.value), diff: diff(merged.value), ...(choices ? { choices } : {}) } } : {}),
+        };
+      }),
+    );
   }
 
   /**
@@ -910,7 +995,7 @@ export function createSync(ctx: PluginContext) {
    * and changed in Asana, `ovaro` deletes it in Asana too and `asana` brings it back; for a task deleted in Asana and
    * changed here, `ovaro` makes it anew in Asana and `asana` removes it here. Then the project is synced.
    */
-  async function resolve(id: Id, key: string, keep: 'ovaro' | 'asana'): Promise<SyncReport | undefined> {
+  async function resolve(id: Id, key: string, keep: 'ovaro' | 'asana' | 'merge', value?: unknown): Promise<SyncReport | undefined> {
     const projectId = await exclusive(async () => {
       const links = await loadLinks();
       const conflict = links.conflicts[id]?.find((c) => c.key === key);
@@ -939,6 +1024,13 @@ export function createSync(ctx: PluginContext) {
         } else {
           await ctx.commands.execute('asana-sync.removeMissing', { ids: [id], links });
         }
+      } else if (keep === 'merge') {
+        // the merged value goes here first; then it counts as changed here, and the push sends it to Asana
+        const set = await ctx.commands.execute<boolean>('asana-sync.setLocal', { id, key, value, links });
+        if (!set.ok || !set.value) {
+          throw new AppError('asana-sync.cannotMerge', 'This value cannot be set here', { name: conflict.name });
+        }
+        resolveBase(links, id, conflict, 'ovaro');
       } else {
         resolveBase(links, id, conflict, keep);
       }
@@ -959,8 +1051,10 @@ export function createSync(ctx: PluginContext) {
       const report = emptyReport();
       try {
         await pushDeletions(links, report);
+        const from = report.changes.length;
         await pull(gid, links, report, onProgress);
         await push(projectId, links, report);
+        inProject(report, projectId, from);
         await pushSectionDeletions(links, report);
         return report;
       } finally {
@@ -974,6 +1068,15 @@ export function createSync(ctx: PluginContext) {
     saveConnection: (c: Connection) => ctx.storage.set('connection', JSON.parse(JSON.stringify(c))),
     loadLinks,
     saveLinks,
+    /** Adds the links of a restored backup; a link this workspace has already stays. */
+    mergeLinks: (added: Links) =>
+      exclusive(async () => {
+        const links = await loadLinks();
+        for (const key of Object.keys(added) as (keyof Links)[]) {
+          (links as unknown as Record<string, object>)[key] = { ...added[key], ...links[key] };
+        }
+        await saveLinks(links);
+      }),
     importFavorites: () => importFavorites(),
     pushLive,
     rememberAllNames,

@@ -34,6 +34,35 @@ test.describe('Ovaro project setup', () => {
     await expect(page.getByTestId('project-share').getByRole('radio', { name: 'Only members' })).toHaveAttribute('aria-checked', 'true');
   });
 
+  test('sidebar: a right click opens the project menu; the edge drags the sidebar wider and keeps it', async ({ page }) => {
+    await page.goto('/home');
+    await page.getByTestId('sidebar-new-project').click();
+    await page.getByTestId('new-project-name').fill('Menu project');
+    await page.getByTestId('new-project-create').click();
+    await expect(page.getByTestId('project-name')).toHaveValue('Menu project');
+
+    const row = page.locator('[data-testid^="sidebar-project-"]', { hasText: 'Menu project' });
+    await row.click({ button: 'right' });
+    const menu = page.getByRole('menu', { name: 'Project actions' });
+    await expect(menu.getByRole('menuitem', { name: 'Duplicate project' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    await row.click({ button: 'right' });
+    await menu.getByRole('menuitem', { name: 'Archive project' }).click();
+    await expect(menu).toBeHidden();
+    await expect(row).toBeHidden();
+
+    const edge = page.getByTestId('sidebar-resize');
+    const box = (await edge.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + 200);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 100, box.y + 200, { steps: 5 });
+    await page.mouse.up();
+    await expect(edge).toHaveAttribute('aria-valuenow', '340');
+    await page.reload();
+    await expect(page.getByTestId('sidebar-resize')).toHaveAttribute('aria-valuenow', '340');
+  });
+
   test('split view: a task and a section dragged into the other project move there; undo brings them back', async ({ page }) => {
     const create = async (name: string) => {
       await page.getByTestId('sidebar-new-project').click();

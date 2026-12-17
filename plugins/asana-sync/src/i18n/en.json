@@ -21,6 +21,8 @@
     "busy": "Syncing… {n} tasks read",
     "report": "Done: {created} new and {updated} changed here, {removed} removed; {pushedNew} new and {pushedChanged} changed tasks and {comments} comments sent to Asana.",
     "remoteProjects": "Projects in Asana",
+    "projectCount": "One project, {linked} of it connected here | {total} projects, {linked} of them connected here",
+    "linkedHere": "One project here is connected with Asana – it syncs again as soon as you connect. | {n} projects here are connected with Asana – they sync again as soon as you connect.",
     "loading": "Loading projects …",
     "linked": "Linked · last sync {when}",
     "notLinked": "Not in Ovaro yet",
@@ -75,7 +77,18 @@
     "csvHint": "Custom fields (also premium ones) are not in the API on a free plan. In Asana open the project, choose “Export project as CSV”, then pick the file here: the values go into the mirrored tasks (matched by Task ID), missing fields are created. Mirror the project first.",
     "csvDone": "“{name}”: {values} values in {matched} tasks, {fields} new fields. {unmatched} rows without a mirrored task.",
     "conflictsTitle": "Conflicts – nothing was overwritten",
-    "conflictsHint": "These were changed in Ovaro and in Asana since the last sync. Pick which one stays; the other side gets it.",
+    "conflictsHint": "These were changed in Ovaro and in Asana since the last sync. Pick which one stays, or merge both; the other side gets it.",
+    "diffHint": "Only what changed since the last sync: new, removed or moved.",
+    "diff": {
+      "added": "new",
+      "removed": "removed",
+      "moved": "moved",
+      "same": "",
+      "places": "place {from} → {to}",
+      "at": "at place {to}",
+      "count": "Entries: {before} → {now}",
+      "none": "Not changed since the last sync."
+    },
     "conflictsFound": "{n} conflicts with Asana – nothing was overwritten. Please decide.",
     "showConflicts": "Show",
     "inOvaro": "In Ovaro",
@@ -84,6 +97,16 @@
     "newer": "newer",
     "keepOvaro": "Keep Ovaro",
     "takeAsana": "Take Asana",
+    "merged": "Both merged",
+    "merge": "Merge",
+    "mergeBoth": "Both sides changed the same lines: both versions are in it, Ovaro's first. Edit it before you merge.",
+    "mergePick": "Value",
+    "mergeChoose": "Both sides have a value: choose the one that stays – or another one.",
+    "kind": {
+      "added": "added",
+      "deleted": "deleted",
+      "changed": "changed"
+    },
     "deletedHere": "Deleted in Ovaro, but changed in Asana since the last sync.",
     "deleteThereToo": "Delete in Asana too",
     "bringBack": "Bring back",
@@ -127,6 +150,7 @@
   "errors": {
     "asana-sync": {
       "unauthorized": "Asana did not accept the token. Create a new one and connect again.",
+      "cannotMerge": "“{name}”: this value cannot be set here – choose another one.",
       "http": "Asana answered with an error ({status}): {detail}",
       "offline": "Asana is not reachable – check the internet connection.",
       "notConnected": "Connect with Asana first (More → Asana sync).",

@@ -74,6 +74,11 @@ async function load() {
   }
 }
 onMounted(load);
+// another workspace has other links
+watch(
+  () => ws.value.id,
+  () => void load(),
+);
 
 /** The jobs started here that still run (a project's gid, `publish:<id>`, `all` …): each shows on its own button. */
 const jobs = shallowRef(new Set<string>());
@@ -166,6 +171,11 @@ async function importFavorites() {
   status.value = r.ok ? { busy: false, step: t('asana-sync.favoritesDone', { n: r.value }) } : { busy: false };
 }
 
+/** Projects here that sync with Asana – also while no token is there (after a restored backup, say). */
+const linkedHere = computed(
+  () => Object.values(ws.value.projects).filter((p) => p.kind === 'project' && p.source?.app === 'asana' && !p.source.paused).length,
+);
+const linkedRemote = computed(() => remote.value.filter((r) => r.projectId && !ws.value.projects[r.projectId]?.source?.paused).length);
 const linkedIds = computed(() => new Set(remote.value.map((r) => r.projectId).filter(Boolean)));
 const localOnly = computed(() =>
   Object.values(ws.value.projects).filter((p) => p.kind === 'project' && !p.archived && !linkedIds.value.has(p.id)),
@@ -226,6 +236,9 @@ const busyName = computed(() => ws.value.projects[status.value.projectId ?? '']?
 
     <section v-if="connection && !connection.connected" class="rounded-box border border-base-300 p-5">
       <h2 class="mb-2 font-semibold">{{ t('asana-sync.connectTitle') }}</h2>
+      <p v-if="linkedHere" class="mb-3 text-sm text-info" data-testid="asana-linked-here">
+        {{ t('asana-sync.linkedHere', { n: linkedHere }, linkedHere) }}
+      </p>
       <ol class="mb-3 list-decimal pl-5 text-sm opacity-80">
         <li>{{ t('asana-sync.step1') }}</li>
         <li>{{ t('asana-sync.step2') }}</li>
@@ -309,6 +322,9 @@ const busyName = computed(() => ws.value.projects[status.value.projectId ?? '']?
 
       <div class="mb-2 flex flex-wrap items-center gap-2">
         <h2 class="font-semibold">{{ t('asana-sync.remoteProjects') }}</h2>
+        <span v-if="remote.length" class="text-sm opacity-70 tabular-nums" data-testid="asana-project-count">{{
+          t('asana-sync.projectCount', { linked: linkedRemote, total: remote.length }, remote.length)
+        }}</span>
         <OvButton
           size="sm"
           class="ml-auto"

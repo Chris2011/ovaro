@@ -26,7 +26,13 @@ export type WorkspaceFragment = Partial<
 
 export type ImportResult =
   | { kind: 'workspace'; workspace: Workspace }
-  | { kind: 'fragment'; fragment: WorkspaceFragment; projectId?: string };
+  | {
+      kind: 'fragment';
+      fragment: WorkspaceFragment;
+      projectId?: string;
+      /** Runs once the fragment is in the workspace – a sync plugin keeps its links to what came in, for example. */
+      imported?: () => Promise<void>;
+    };
 
 /** A file format a plugin teaches Ovaro: reading turns a file into a workspace or a fragment, writing the other way. */
 export interface DataFormat {

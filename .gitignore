@@ -33,4 +33,5 @@ public/plugins/
 !.env.example
 # attached files of a server run here (OVARO_FILES_DIR)
 /files
+/files-mine
 /test-files

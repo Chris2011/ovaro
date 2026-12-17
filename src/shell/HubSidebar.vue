@@ -1,11 +1,24 @@
 <script setup lang="ts">
-import { computed, shallowRef } from 'vue';
+import { watchImmediate } from '@vueuse/core';
+import { computed, shallowRef, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useServices } from '@/app/services';
 import { tr } from '@/shared/i18n/i18n';
 import ProjectDot from '@/projects/ProjectDot.vue';
-import { useSettings } from '@/settings/settingsStore';
-import { OvButton, OvColorDot, OvIcon, OvIconButton, OvInput, OvMenu, OvMenuItem, OvPopover } from '@/shared/ui';
+import ProjectMenuItems from '@/projects/ProjectMenuItems.vue';
+import { SIDEBAR_WIDTH, useSettings } from '@/settings/settingsStore';
+import {
+  OvButton,
+  OvColorDot,
+  OvContextMenu,
+  OvIcon,
+  OvIconButton,
+  OvInput,
+  OvMenu,
+  OvMenuItem,
+  OvPopover,
+  OvResizeHandle,
+} from '@/shared/ui';
 import { useWorkspaceStore } from '@/workspace/workspaceStore';
 import { activeHub } from './shellCommands';
 import { SIDEBAR_SORTS, sortSidebar } from './sidebarSort';
@@ -27,6 +40,24 @@ const setSort = (sort: string) => {
 };
 
 const items = computed(() => hubItems(activeHub.value));
+
+// follows a drag at once; the setting is written when the drag ends
+const width = shallowRef<number>(settings.sidebarWidth);
+watchImmediate(
+  () => settings.sidebarWidth,
+  (w) => (width.value = w),
+);
+const saveWidth = (w: number) => void run('app.setSidebarWidth', { width: w });
+
+// right click on a project: its menu, as behind "…" in its header
+const contextMenu = useTemplateRef<InstanceType<typeof OvContextMenu>>('contextMenu');
+const menuOpen = shallowRef(false);
+const menuProjectId = shallowRef('');
+const menuProject = computed(() => store.ws.projects[menuProjectId.value]);
+function openMenu(e: MouseEvent, projectId: string) {
+  menuProjectId.value = projectId;
+  contextMenu.value?.show(e);
+}
 
 const open = shallowRef({ favorites: true, projects: true, teams: true });
 
@@ -115,162 +146,187 @@ const toggle = (key: keyof typeof open.value) => (open.value = { ...open.value, 
 </script>
 
 <template>
-  <aside
-    class="flex w-60 shrink-0 flex-col overflow-y-auto border-r border-base-300 bg-base-200 px-2 py-3 ov-no-print max-md:fixed max-md:inset-y-0 max-md:left-16 max-md:z-40 max-md:shadow-xl"
-    :aria-label="t(`hubs.${activeHub}`)"
+  <div
+    class="relative flex w-60 shrink-0 ov-no-print md:w-(--ov-sidebar-w) max-md:fixed max-md:inset-y-0 max-md:left-16 max-md:z-40 max-md:shadow-xl"
+    :style="{ '--ov-sidebar-w': `${width}px` }"
   >
-    <div class="mb-2 flex items-center justify-between px-2">
-      <h2 class="font-display text-lg font-semibold">{{ t(`hubs.${activeHub}`) }}</h2>
-      <OvIconButton size="xs" :label="t('commands.toggleSidebar')" @click="run('nav.toggleSidebar')"
-        ><OvIcon name="collapse"
-      /></OvIconButton>
-    </div>
-    <nav class="flex flex-col gap-0.5">
-      <OvButton
-        v-for="item in items"
-        :key="item.id"
-        variant="bare"
-        :to="item.to"
-        :data-testid="`nav-${item.id}`"
-        class="flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-base-300/60"
-        active-class="bg-base-300 font-medium"
-      >
-        <OvIcon :name="item.icon" :size="17" />
-        <span class="flex-1 truncate">{{ tr(item.label) }}</span>
-        <span v-if="item.badge && item.badge() > 0" class="rounded-full bg-primary px-1.5 text-[11px] text-primary-content">{{
-          item.badge()
-        }}</span>
-      </OvButton>
-    </nav>
-
-    <template v-if="activeHub === 'work'">
-      <!-- in a box of its own: as a flex item of the sidebar the field itself would shrink when the list is long -->
-      <div v-if="activeProjects.length + allFavorites.length >= FILTER_FROM" class="mt-4 px-1">
-        <OvInput
-          v-model="query"
-          type="search"
-          size="sm"
-          :placeholder="t('nav.filterProjects')"
-          :aria-label="t('nav.filterProjects')"
-          data-testid="sidebar-project-filter"
-        />
+    <aside
+      class="flex min-w-0 flex-1 flex-col overflow-y-auto border-r border-base-300 bg-base-200 px-2 py-3"
+      :aria-label="t(`hubs.${activeHub}`)"
+    >
+      <div class="mb-2 flex items-center justify-between px-2">
+        <h2 class="font-display text-lg font-semibold">{{ t(`hubs.${activeHub}`) }}</h2>
+        <OvIconButton size="xs" :label="t('commands.toggleSidebar')" @click="run('nav.toggleSidebar')"
+          ><OvIcon name="collapse"
+        /></OvIconButton>
       </div>
-      <p v-if="query && !favorites.length && !projectsByTeam.length" class="mt-2 px-2 text-xs opacity-60">{{ t('projects.none') }}</p>
-      <section v-if="favorites.length" class="mt-4">
+      <nav class="flex flex-col gap-0.5">
         <OvButton
+          v-for="item in items"
+          :key="item.id"
           variant="bare"
-          class="flex w-full items-center gap-1 px-2 py-1 text-xs font-semibold tracking-wide uppercase opacity-60"
-          :aria-expanded="open.favorites"
-          @click="toggle('favorites')"
+          :to="item.to"
+          :data-testid="`nav-${item.id}`"
+          class="flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-base-300/60"
+          active-class="bg-base-300 font-medium"
         >
-          <OvIcon :name="open.favorites ? 'down' : 'next'" :size="14" />{{ t('nav.favorites') }}
+          <OvIcon :name="item.icon" :size="17" />
+          <span class="flex-1 truncate">{{ tr(item.label) }}</span>
+          <span v-if="item.badge && item.badge() > 0" class="rounded-full bg-primary px-1.5 text-[11px] text-primary-content">{{
+            item.badge()
+          }}</span>
         </OvButton>
-        <div v-if="open.favorites" class="flex flex-col gap-0.5">
-          <OvButton
-            v-for="fav in favorites"
-            :key="fav.ref"
-            variant="bare"
-            :to="fav.to"
-            class="flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-base-300/60"
-            active-class="bg-base-300 font-medium"
-          >
-            <ProjectDot v-if="fav.project" :project="fav.project" />
-            <OvColorDot v-else-if="fav.color" :color="fav.color" />
-            <OvIcon v-else :name="fav.icon" :size="15" />
-            <span class="truncate">{{ fav.name }}</span>
-          </OvButton>
+      </nav>
+
+      <template v-if="activeHub === 'work'">
+        <!-- in a box of its own: as a flex item of the sidebar the field itself would shrink when the list is long -->
+        <div v-if="activeProjects.length + allFavorites.length >= FILTER_FROM" class="mt-4 px-1">
+          <OvInput
+            v-model="query"
+            type="search"
+            size="sm"
+            :placeholder="t('nav.filterProjects')"
+            :aria-label="t('nav.filterProjects')"
+            data-testid="sidebar-project-filter"
+          />
         </div>
-      </section>
-      <section class="mt-4">
-        <div class="flex items-center justify-between pr-1">
+        <p v-if="query && !favorites.length && !projectsByTeam.length" class="mt-2 px-2 text-xs opacity-60">{{ t('projects.none') }}</p>
+        <section v-if="favorites.length" class="mt-4">
           <OvButton
             variant="bare"
-            class="flex items-center gap-1 px-2 py-1 text-xs font-semibold tracking-wide uppercase opacity-60"
-            :aria-expanded="open.projects"
-            @click="toggle('projects')"
+            class="flex w-full items-center gap-1 px-2 py-1 text-xs font-semibold tracking-wide uppercase opacity-60"
+            :aria-expanded="open.favorites"
+            @click="toggle('favorites')"
           >
-            <OvIcon :name="open.projects ? 'down' : 'next'" :size="14" />{{ t('nav.projects') }}
+            <OvIcon :name="open.favorites ? 'down' : 'next'" :size="14" />{{ t('nav.favorites') }}
           </OvButton>
-          <span class="flex items-center">
-            <OvPopover v-model:open="sortOpen" :width="220" align="end" :label="t('nav.sort')">
-              <template #trigger="{ toggle }">
-                <OvIconButton size="xs" :label="t('nav.sort')" :aria-expanded="sortOpen" data-testid="sidebar-sort" @click="toggle"
-                  ><OvIcon name="sort"
-                /></OvIconButton>
-              </template>
-              <OvMenu class="p-1" role="menu" :aria-label="t('nav.sort')">
-                <OvMenuItem
-                  v-for="s in SIDEBAR_SORTS"
-                  :key="s"
-                  role="menuitemradio"
-                  :aria-checked="settings.sidebarSort === s"
-                  :active="settings.sidebarSort === s"
-                  :data-testid="`sidebar-sort-${s}`"
-                  @select="setSort(s)"
-                  >{{ t(`nav.sortBy.${s}`) }}</OvMenuItem
-                >
-              </OvMenu>
-            </OvPopover>
-            <OvIconButton size="xs" :label="t('commands.projectNew')" data-testid="sidebar-new-project" @click="run('project.new')"
-              ><OvIcon name="add"
-            /></OvIconButton>
-          </span>
-        </div>
-        <div v-if="open.projects" class="flex flex-col gap-2">
-          <div v-for="group in projectsByTeam" :key="group.id">
+          <div v-if="open.favorites" class="flex flex-col gap-0.5">
+            <OvButton
+              @contextmenu="fav.project && openMenu($event, fav.project.id)"
+              v-for="fav in favorites"
+              :key="fav.ref"
+              variant="bare"
+              :to="fav.to"
+              class="flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-base-300/60"
+              active-class="bg-base-300 font-medium"
+            >
+              <ProjectDot v-if="fav.project" :project="fav.project" />
+              <OvColorDot v-else-if="fav.color" :color="fav.color" />
+              <OvIcon v-else :name="fav.icon" :size="15" />
+              <span class="truncate">{{ fav.name }}</span>
+            </OvButton>
+          </div>
+        </section>
+        <section class="mt-4">
+          <div class="flex items-center justify-between pr-1">
             <OvButton
               variant="bare"
-              class="flex w-full items-center gap-1 rounded-md px-2 py-1 text-xs opacity-60 hover:bg-base-300/60 hover:opacity-100"
-              :aria-expanded="groupOpen(group.id)"
-              :data-testid="`sidebar-group-${group.id}`"
-              @click="run('nav.toggleProjectGroup', { id: group.id })"
+              class="flex items-center gap-1 px-2 py-1 text-xs font-semibold tracking-wide uppercase opacity-60"
+              :aria-expanded="open.projects"
+              @click="toggle('projects')"
             >
-              <OvIcon :name="groupOpen(group.id) ? 'down' : 'next'" :size="12" />
-              <span class="min-w-0 truncate">{{ group.name }}</span>
-              <span class="ml-auto pl-1 tabular-nums">{{ group.projects.length }}</span>
+              <OvIcon :name="open.projects ? 'down' : 'next'" :size="14" />{{ t('nav.projects') }}
             </OvButton>
-            <template v-if="groupOpen(group.id)">
-              <div v-for="p in group.projects" :key="p.id" class="group/project flex items-center rounded-md hover:bg-base-300/60">
-                <OvButton
-                  variant="bare"
-                  :to="`/projects/${p.id}`"
-                  class="flex min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-1.5 text-sm"
-                  active-class="bg-base-300 font-medium"
-                >
-                  <ProjectDot :project="p" />
-                  <span class="min-w-0 flex-1 truncate">{{ p.name }}</span>
-                </OvButton>
-                <OvButton
-                  variant="bare"
-                  class="mx-1 shrink-0 rounded p-0.5 transition-[opacity,scale] hover:bg-base-300 active:scale-90"
-                  :class="starred(p.id) ? 'text-warning' : 'opacity-50 hover:opacity-100'"
-                  :aria-label="starred(p.id) ? t('project.unstar') : t('project.star')"
-                  :aria-pressed="starred(p.id)"
-                  data-testid="sidebar-star"
-                  @click="run('favorite.toggle', { ref: `project:${p.id}` })"
-                >
-                  <OvIcon name="star" :size="14" :filled="starred(p.id)" />
-                </OvButton>
-              </div>
-            </template>
+            <span class="flex items-center">
+              <OvPopover v-model:open="sortOpen" :width="220" align="end" :label="t('nav.sort')">
+                <template #trigger="{ toggle }">
+                  <OvIconButton size="xs" :label="t('nav.sort')" :aria-expanded="sortOpen" data-testid="sidebar-sort" @click="toggle"
+                    ><OvIcon name="sort"
+                  /></OvIconButton>
+                </template>
+                <OvMenu class="p-1" role="menu" :aria-label="t('nav.sort')">
+                  <OvMenuItem
+                    v-for="s in SIDEBAR_SORTS"
+                    :key="s"
+                    role="menuitemradio"
+                    :aria-checked="settings.sidebarSort === s"
+                    :active="settings.sidebarSort === s"
+                    :data-testid="`sidebar-sort-${s}`"
+                    @select="setSort(s)"
+                    >{{ t(`nav.sortBy.${s}`) }}</OvMenuItem
+                  >
+                </OvMenu>
+              </OvPopover>
+              <OvIconButton size="xs" :label="t('commands.projectNew')" data-testid="sidebar-new-project" @click="run('project.new')"
+                ><OvIcon name="add"
+              /></OvIconButton>
+            </span>
           </div>
-        </div>
-      </section>
-    </template>
+          <div v-if="open.projects" class="flex flex-col gap-2">
+            <div v-for="group in projectsByTeam" :key="group.id">
+              <OvButton
+                variant="bare"
+                class="flex w-full items-center gap-1 rounded-md px-2 py-1 text-xs opacity-60 hover:bg-base-300/60 hover:opacity-100"
+                :aria-expanded="groupOpen(group.id)"
+                :data-testid="`sidebar-group-${group.id}`"
+                @click="run('nav.toggleProjectGroup', { id: group.id })"
+              >
+                <OvIcon :name="groupOpen(group.id) ? 'down' : 'next'" :size="12" />
+                <span class="min-w-0 truncate">{{ group.name }}</span>
+                <span class="ml-auto pl-1 tabular-nums">{{ group.projects.length }}</span>
+              </OvButton>
+              <template v-if="groupOpen(group.id)">
+                <div
+                  v-for="p in group.projects"
+                  :key="p.id"
+                  class="group/project flex items-center rounded-md hover:bg-base-300/60"
+                  :data-testid="`sidebar-project-${p.id}`"
+                  @contextmenu="openMenu($event, p.id)"
+                >
+                  <OvButton
+                    variant="bare"
+                    :to="`/projects/${p.id}`"
+                    class="flex min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-1.5 text-sm"
+                    active-class="bg-base-300 font-medium"
+                  >
+                    <ProjectDot :project="p" />
+                    <span class="min-w-0 flex-1 truncate">{{ p.name }}</span>
+                  </OvButton>
+                  <OvButton
+                    variant="bare"
+                    class="mx-1 shrink-0 rounded p-0.5 transition-[opacity,scale] hover:bg-base-300 active:scale-90"
+                    :class="starred(p.id) ? 'text-warning' : 'opacity-50 hover:opacity-100'"
+                    :aria-label="starred(p.id) ? t('project.unstar') : t('project.star')"
+                    :aria-pressed="starred(p.id)"
+                    data-testid="sidebar-star"
+                    @click="run('favorite.toggle', { ref: `project:${p.id}` })"
+                  >
+                    <OvIcon name="star" :size="14" :filled="starred(p.id)" />
+                  </OvButton>
+                </div>
+              </template>
+            </div>
+          </div>
+        </section>
+      </template>
 
-    <section v-if="activeHub === 'people'" class="mt-4">
-      <p class="px-2 py-1 text-xs font-semibold tracking-wide uppercase opacity-60">{{ t('nav.teams') }}</p>
-      <OvButton
-        v-for="team in teams"
-        :key="team.id"
-        variant="bare"
-        :to="`/teams/${team.id}`"
-        class="flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-base-300/60"
-        active-class="bg-base-300 font-medium"
-      >
-        <OvColorDot :color="team.color" />
-        <span class="truncate">{{ team.name }}</span>
-      </OvButton>
-    </section>
-  </aside>
+      <section v-if="activeHub === 'people'" class="mt-4">
+        <p class="px-2 py-1 text-xs font-semibold tracking-wide uppercase opacity-60">{{ t('nav.teams') }}</p>
+        <OvButton
+          v-for="team in teams"
+          :key="team.id"
+          variant="bare"
+          :to="`/teams/${team.id}`"
+          class="flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-base-300/60"
+          active-class="bg-base-300 font-medium"
+        >
+          <OvColorDot :color="team.color" />
+          <span class="truncate">{{ team.name }}</span>
+        </OvButton>
+      </section>
+    </aside>
+    <OvResizeHandle
+      v-model="width"
+      class="max-md:hidden"
+      :min="SIDEBAR_WIDTH.min"
+      :max="SIDEBAR_WIDTH.max"
+      :initial="SIDEBAR_WIDTH.initial"
+      :label="t('nav.resizeSidebar')"
+      data-testid="sidebar-resize"
+      @commit="saveWidth"
+    />
+    <OvContextMenu ref="contextMenu" v-model:open="menuOpen" :label="t('project.menu')">
+      <ProjectMenuItems v-if="menuProject" :project="menuProject" @done="menuOpen = false" />
+    </OvContextMenu>
+  </div>
 </template>

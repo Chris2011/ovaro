@@ -2,7 +2,6 @@ import { Dexie } from 'dexie';
 import type { CommandRegistry } from '@/commands/registry';
 import { toast } from '@/toast/toasts';
 import { migrateWorkspace } from '@/workspace/schema';
-import type { Workspace } from '@/workspace/types';
 import type { Backend } from './backend';
 
 /** The database where Ovaro kept everything in the browser before 0.4.0 (ADR-010). */
@@ -29,16 +28,8 @@ const localWorkspaces = async () => (await localRows<{ data: unknown }>('workspa
  * What sync plugins kept about those workspaces: which task is which in the other app (`links:<workspace id>`). Without
  * it a project connected again would come in twice. Tokens are not among it: connecting again is the user's step.
  */
-export const keptLinks = async () =>
+const keptLinks = async () =>
   (await localRows<{ pluginId: string; key: string; value: unknown }>('pluginData')).filter((r) => r.key.startsWith('links:'));
-
-/** The workspaces this browser still holds, migrated to the current schema (the local demo shows them, ADR-010). */
-export async function keptWorkspaces(): Promise<Workspace[]> {
-  return (await localWorkspaces()).flatMap((raw) => {
-    const ws = migrateWorkspace(raw);
-    return ws.ok ? [ws.value] : [];
-  });
-}
 
 /**
  * Data from before the server (ADR-010): workspaces a browser still holds go to the server once the user says so –

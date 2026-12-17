@@ -7,6 +7,9 @@ export type UiMode = 'simple' | 'pro';
 
 export type ThemeChoice = 'system' | 'light' | 'dark';
 
+/** Width of the sidebar in px: what a drag may reach, and where it starts. */
+export const SIDEBAR_WIDTH = { min: 200, max: 480, initial: 240 } as const;
+
 export const THEMES = { light: 'ovaro-light', dark: 'ovaro-dark' } as const;
 
 export const useSettings = defineStore('settings', () => {
@@ -29,6 +32,8 @@ export const useSettings = defineStore('settings', () => {
   const confirmDelete = shallowRef(true);
   /** Order of favourites and projects in the sidebar. */
   const sidebarSort = shallowRef<SidebarSort>('name');
+  /** Width of the sidebar in px (desktop; on a phone it is an overlay of fixed width). */
+  const sidebarWidth = shallowRef<number>(SIDEBAR_WIDTH.initial);
   return {
     theme,
     mode,
@@ -41,6 +46,7 @@ export const useSettings = defineStore('settings', () => {
     confirmDelete,
     collapsedGroups,
     sidebarSort,
+    sidebarWidth,
   };
 });
 
@@ -63,6 +69,7 @@ const PERSISTED = [
   'confirmDelete',
   'collapsedGroups',
   'sidebarSort',
+  'sidebarWidth',
 ] as const;
 
 /** Loads stored settings into the store and writes every later change back. */

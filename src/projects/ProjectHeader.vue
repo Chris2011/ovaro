@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
 import { useServices } from '@/app/services';
 import { OvAvatar, OvButton, OvChip, OvColorDot, OvIcon, OvIconButton, OvInlineText, OvPopover } from '@/shared/ui';
 import { COLORS } from '@/workspace/schema';
 import type { Project } from '@/workspace/types';
 import { useWorkspaceStore } from '@/workspace/workspaceStore';
 import ProjectCustomize from './ProjectCustomize.vue';
-import { projectMenuItems } from './projectMenu';
+import ProjectMenuItems from './ProjectMenuItems.vue';
 import { projectSources } from './projectSource';
 import ProjectShare from './ProjectShare.vue';
 
@@ -19,8 +18,7 @@ import ProjectShare from './ProjectShare.vue';
 const { project, split = false } = defineProps<{ project: Project; split?: boolean }>();
 const emit = defineEmits<{ split: [] }>();
 const { t } = useI18n();
-const { run, commands } = useServices();
-const router = useRouter();
+const { run } = useServices();
 const store = useWorkspaceStore();
 const colorOpen = shallowRef(false);
 const menuOpen = shallowRef(false);
@@ -45,26 +43,6 @@ const sync = computed(() => {
     ? { text: 'project.syncNote', link: 'project.syncStatus', to: source.to, on: true }
     : { text: 'project.syncOff', link: 'project.syncConnect', to: source.to, on: false };
 });
-const extra = computed(() => projectMenuItems.filter((i) => commands.has(i.command)));
-
-async function menu(command: string, params: Record<string, unknown> = {}) {
-  menuOpen.value = false;
-  await run(command, { id: project.id, projectId: project.id, ...params });
-}
-async function duplicate() {
-  menuOpen.value = false;
-  const r = await run<string>('project.duplicate', { id: project.id });
-  if (r.ok) {
-    await router.push(`/projects/${r.value}`);
-  }
-}
-async function remove() {
-  menuOpen.value = false;
-  if (window.confirm(t('project.confirmDelete', { name: project.name }))) {
-    await run('project.delete', { id: project.id });
-    await router.push('/projects');
-  }
-}
 </script>
 
 <template>
@@ -154,41 +132,7 @@ async function remove() {
             ><OvIcon name="more"
           /></OvIconButton>
         </template>
-        <div role="menu" class="flex flex-col">
-          <OvButton
-            variant="bare"
-            role="menuitem"
-            class="flex items-center gap-2 rounded-md px-3 py-1.5 text-left hover:bg-base-200"
-            @click="duplicate"
-            ><OvIcon name="copy" />{{ t('project.duplicate') }}</OvButton
-          >
-          <OvButton
-            variant="bare"
-            role="menuitem"
-            class="flex items-center gap-2 rounded-md px-3 py-1.5 text-left hover:bg-base-200"
-            @click="menu('project.update', { archived: !project.archived })"
-          >
-            <OvIcon name="archive" />{{ project.archived ? t('project.unarchive') : t('project.archive') }}
-          </OvButton>
-          <OvButton
-            v-for="item in extra"
-            :key="item.id"
-            variant="bare"
-            role="menuitem"
-            class="flex items-center gap-2 rounded-md px-3 py-1.5 text-left hover:bg-base-200"
-            :data-testid="`project-menu-${item.id}`"
-            @click="menu(item.command)"
-          >
-            <OvIcon :name="item.icon" />{{ t(item.label) }}
-          </OvButton>
-          <OvButton
-            variant="bare"
-            role="menuitem"
-            class="flex items-center gap-2 rounded-md px-3 py-1.5 text-left text-error hover:bg-base-200"
-            @click="remove"
-            ><OvIcon name="delete" />{{ t('project.delete') }}</OvButton
-          >
-        </div>
+        <ProjectMenuItems :project="project" @done="menuOpen = false" />
       </OvPopover>
     </div>
     <!-- a synced project is shared with the other app: say so every time, and whether the connection is there -->

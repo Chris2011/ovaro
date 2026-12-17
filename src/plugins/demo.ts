@@ -17,7 +17,7 @@ import { builtinPlugins } from './index';
  */
 const LEFT_OUT = new Set(import.meta.env.DEV ? [] : ['ai-assistant', 'remote-api', 'example']);
 
-const SHOWCASE: Plugin[] = [
+export const SHOWCASE: Plugin[] = [
   viewTimelinePlugin,
   formsPlugin,
   pagesPlugin,

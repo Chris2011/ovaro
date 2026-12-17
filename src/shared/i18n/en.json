@@ -5,6 +5,7 @@
     "loading": "Loading Ovaro …"
   },
   "nav": {
+    "resizeSidebar": "Drag to resize the sidebar (arrow keys; double-click resets)",
     "home": "Home",
     "settings": "Settings",
     "palette": "Command bar",
@@ -92,6 +93,7 @@
     "setTheme": "Set appearance",
     "setDefaultView": "Set the view projects open in",
     "setSidebarSort": "Sort favorites and projects",
+    "setSidebarWidth": "Set the sidebar width",
     "setCompleteShortcut": "Ctrl+Enter completes the open task",
     "taskRestore": "Restore task",
     "setConfirmDelete": "Ask before deleting a task",
@@ -266,7 +268,8 @@
     "app": {
       "invalidMode": "Unknown mode: {mode}",
       "invalidTheme": "Unknown appearance: {theme}",
-      "invalidSort": "Unknown sort order: {sort}"
+      "invalidSort": "Unknown sort order: {sort}",
+      "invalidWidth": "Not a width: {width}"
     },
     "service": {
       "missing": "The service “{id}” is not available. Is the plugin that provides it turned on?",

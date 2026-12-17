@@ -15,6 +15,12 @@
       "port": 5290
     },
     {
+      "name": "ovaro-mine",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev:mine"],
+      "port": 5291
+    },
+    {
       "name": "ovaro-signed-in",
       "runtimeExecutable": "npm",
       "runtimeArgs": [

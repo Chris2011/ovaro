@@ -163,6 +163,8 @@ export interface Conflict {
 /** One change a sync made, for the report: brought in from Asana or sent there. */
 export interface Change {
   dir: 'in' | 'out';
+  /** The Ovaro project it happened in. */
+  project?: string;
   name: string;
   /** A snapshot key, `field:<gid>` (with `label`), `created`, `deleted`, `sectionName` or `projectName`. */
   key: string;

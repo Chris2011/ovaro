@@ -130,6 +130,7 @@ export function startFormats(commands: CommandRegistry, session: WorkspaceSessio
       if (!r.ok) {
         throw r.error;
       }
+      await result.imported?.();
       const count = Object.keys(result.fragment.tasks ?? {}).length;
       toast({ kind: 'success', text: 'toast.importedTasks', params: { n: count } });
       if (result.projectId) {

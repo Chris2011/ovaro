@@ -4,6 +4,7 @@ import { AppError, type Plugin, type Workspace } from '@/plugin-api';
 import { createApi } from './api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import { isMergeable } from './merge';
 import { isBackup, readBackup, type AsanaBackup } from './restore';
 import { addReport, createSync, emptyReport, type SyncReport } from './sync';
 import pkg from '../package.json';
@@ -58,7 +59,7 @@ export const asanaSyncPlugin: Plugin = {
       to: '/asana-sync',
       connected: (project) => connected.value.has(project.id),
     });
-    // a backup ("Download all projects") opens again under Import: its projects come in as new ones
+    // a backup ("Download all projects") opens again under Import: its projects come in connected with Asana again
     const formats = ctx.services.get('formats');
     formats.register({
       id: 'asana-backup',
@@ -66,7 +67,18 @@ export const asanaSyncPlugin: Plugin = {
       extensions: ['json'],
       scopes: [],
       sniff: isBackup,
-      read: async (file, ws) => readBackup(JSON.parse(formats.text(file)) as AsanaBackup, ws),
+      read: async (file, ws) => {
+        const links = await sync.loadLinks();
+        const linked = new Set(Object.entries(links.projects).flatMap(([id, gid]) => (ws.projects[id] ? [gid] : [])));
+        const backup = readBackup(JSON.parse(formats.text(file)) as AsanaBackup, ws, linked);
+        return {
+          ...backup.result,
+          imported: async () => {
+            await sync.mergeLinks(backup.links);
+            await refresh();
+          },
+        };
+      },
     });
     const run = async (projectId: string | undefined, job: () => Promise<SyncReport>) => {
       status.value = { busy: true, projectId };
@@ -276,17 +288,25 @@ export const asanaSyncPlugin: Plugin = {
       title: 'asana-sync.commands.resolve',
       palette: false,
       description:
-        'Settles a sync conflict: keep "ovaro" sends the value here to Asana, "asana" takes the value in Asana. Then the project is synced.',
+        'Settles a sync conflict: keep "ovaro" sends the value here to Asana, "asana" takes the value in Asana, "merge" puts `value` (both merged, as asana-sync.conflicts offers it: text, or a list of gids) on both sides. Then the project is synced.',
       params: {
         type: 'object',
-        properties: { id: { type: 'string' }, key: { type: 'string' }, keep: { type: 'string', enum: ['ovaro', 'asana'] } },
+        properties: {
+          id: { type: 'string' },
+          key: { type: 'string' },
+          keep: { type: 'string', enum: ['ovaro', 'asana', 'merge'] },
+          value: {},
+        },
         required: ['id', 'key', 'keep'],
       },
-      run: async (p: { id: string; key: string; keep: 'ovaro' | 'asana' }) => {
-        if (p.keep !== 'ovaro' && p.keep !== 'asana') {
-          throw new AppError('command.failed', 'keep must be "ovaro" or "asana"');
+      run: async (p: { id: string; key: string; keep: 'ovaro' | 'asana' | 'merge'; value?: unknown }) => {
+        if (!['ovaro', 'asana', 'merge'].includes(p.keep)) {
+          throw new AppError('command.failed', 'keep must be "ovaro", "asana" or "merge"');
         }
-        await run(undefined, async () => (await sync.resolve(p.id, p.key, p.keep)) ?? emptyReport());
+        if (p.keep === 'merge' && !isMergeable(p.key)) {
+          throw new AppError('command.failed', `${p.key} cannot be merged; keep "ovaro" or "asana"`);
+        }
+        await run(undefined, async () => (await sync.resolve(p.id, p.key, p.keep, p.value)) ?? emptyReport());
       },
     });
     ctx.commands.register({ id: 'asana-sync.open', title: 'asana-sync.name', category: 'app', run: () => ctx.ui.navigate('/asana-sync') });

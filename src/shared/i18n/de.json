@@ -5,6 +5,7 @@
     "loading": "Ovaro lädt …"
   },
   "nav": {
+    "resizeSidebar": "Ziehen, um die Seitenleiste breiter oder schmaler zu machen (Pfeiltasten; Doppelklick setzt zurück)",
     "home": "Home",
     "settings": "Einstellungen",
     "palette": "Befehlsleiste",
@@ -92,6 +93,7 @@
     "setTheme": "Darstellung setzen",
     "setDefaultView": "Ansicht beim Öffnen von Projekten setzen",
     "setSidebarSort": "Favoriten und Projekte sortieren",
+    "setSidebarWidth": "Breite der Seitenleiste festlegen",
     "setCompleteShortcut": "Strg+Enter erledigt die offene Aufgabe",
     "taskRestore": "Aufgabe wiederherstellen",
     "setConfirmDelete": "Vor dem Löschen einer Aufgabe nachfragen",
@@ -266,7 +268,8 @@
     "app": {
       "invalidMode": "Unbekannter Modus: {mode}",
       "invalidTheme": "Unbekanntes Aussehen: {theme}",
-      "invalidSort": "Unbekannte Sortierung: {sort}"
+      "invalidSort": "Unbekannte Sortierung: {sort}",
+      "invalidWidth": "Keine Breite: {width}"
     },
     "service": {
       "missing": "Der Dienst „{id}“ ist nicht verfügbar. Ist das Plugin eingeschaltet, das ihn anbietet?",

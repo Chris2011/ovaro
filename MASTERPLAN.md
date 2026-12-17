@@ -433,6 +433,26 @@ Legend: `[ ] open · [~] in progress · [x] done`
 
 ## Log
 
+- 2026-12-17 – **Conflicts, plainer:** single values merge too (`CHOOSABLE`: an empty side takes the other, two values
+  → the user picks from the project's sections / linked people or a date; `setLocal` moves a task between sections and
+  refuses unknown values). `diffValue` lists each side against the base – for orders the base is `links.order`, entries
+  named via their gid, moves found by the longest common run; `SyncDiff` shows only new / removed / moved and the count.
+- 2026-12-17 – **Merging sync conflicts (Asana sync 1.4.0):** `merge.ts` `mergeText` (line-based three-way merge
+  on a longest common subsequence; overlapping hunks keep both versions, Ovaro's first, and are not `clean`), `mergeLists`
+  and `setLocal`; `asana-sync.resolve` takes `keep: 'merge'` with `value` – the value is written here (`asana-sync.setLocal`)
+  and the base moved to Asana's, so the push sends it. `asana-sync.conflicts` adds the project and the merge proposal
+  (base from the snapshot). `SyncKind` marks + added, − deleted, ~ changed; changes carry their project.
+- 2026-12-17 – **Restored backups stay connected (Asana sync 1.4.0):** `readBackup` keeps the links it builds
+  (`syncedAt` = `exportedAt`), the format hands them over through the new `ImportResult.imported` hook, which `data.import`
+  calls after the fragment is in; `sync.mergeLinks` adds them, links already there win. Gids linked here already come in
+  as paused copies. The Asana page counts projects and reloads on a workspace switch.
+- 2026-12-17 – **Sidebar width and project context menu:** `OvResizeHandle` (separator with arrow keys, double click
+  resets; the model lags one tick behind, so the handle commits its own value) and setting `sidebarWidth` through
+  `app.setSidebarWidth`; `OvContextMenu` at the pointer (or under the element from the keyboard). The project menu is
+  `ProjectMenuItems`, shared by the header and the right click in the sidebar. App 0.9.1.
+- 2026-12-16 – **`npm run dev:mine`:** `scripts/dev-mine.mjs` starts a database of its own (compose project `ovaro-mine`,
+  port 54329), the server on 127.0.0.1:8788 (`OVARO_HOST`) and Vite in the mode `mine` on 5291; `OVARO_DEV_USER` signs in
+  by itself, `src/plugins/mine.ts` has every plugin from the source. The demo no longer reads the pre-server database. App 0.9.1.
 - 2026-12-10 – **Files and desktop app** (ADR-011): `server/storage.ts` (S3 with its own Signature V4, or a folder),
   `server/files.ts` (upload, ranges, `adoptFiles`/`adoptPatches` keep every `data:` address out of the database,
   `moveFilesOut` at the start, `deleteUnusedFiles` daily), table `files`; service `files` in the app, backups embed and

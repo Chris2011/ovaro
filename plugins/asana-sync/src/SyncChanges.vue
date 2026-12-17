@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { OvIcon } from '@/shared/ui';
+import SyncKind from './SyncKind.vue';
 import type { Change } from './types';
 
 /** What a sync did, value by value: brought in from Asana or sent there, old → new. */
@@ -10,6 +11,7 @@ const { t } = useI18n();
 const MAX = 60;
 const shown = computed(() => changes.slice(0, MAX));
 const label = (c: Change) => c.label ?? t(`asana-sync.keys.${c.key}`);
+const kindOf = (c: Change) => (c.key === 'created' ? 'added' : c.key === 'deleted' ? 'deleted' : 'changed');
 </script>
 
 <template>
@@ -22,8 +24,10 @@ const label = (c: Change) => c.label ?? t(`asana-sync.keys.${c.key}`);
             c.dir === 'in' ? t('asana-sync.changesIn') : t('asana-sync.changesOut')
           }}
         </span>
+        <SyncKind :kind="kindOf(c)" />
+        <span v-if="c.project" class="opacity-60">{{ c.project }} ›</span>
         <span class="font-medium">{{ c.name }}</span>
-        <span class="opacity-60">{{ label(c) }}</span>
+        <span v-if="kindOf(c) === 'changed'" class="opacity-60">{{ label(c) }}</span>
         <span v-if="c.key !== 'created' && c.key !== 'deleted'" class="min-w-0 break-words">
           <s class="opacity-50">{{ c.from }}</s> → {{ c.to }}
         </span>

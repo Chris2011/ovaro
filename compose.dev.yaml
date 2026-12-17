@@ -1,5 +1,5 @@
 # Development: only a database, reachable from this computer (`npm run db`). The app runs with `npm run server` and
-# `npm run dev` (CONTRIBUTING.md › Setup). The tests use the database ovaro_test of the same server.
+# `npm run dev:server` (CONTRIBUTING.md › Setup). `npm run dev:mine` starts a second one of its own. The tests use the database ovaro_test of the same server.
 name: ovaro-dev
 services:
   db:
@@ -13,7 +13,12 @@ services:
       - db:/var/lib/postgresql/data
       - ./docker/test-db.sql:/docker-entrypoint-initdb.d/test-db.sql:ro
     ports:
-      - '127.0.0.1:5432:5432'
+      - '127.0.0.1:${OVARO_DB_PORT:-5432}:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ovaro -d ovaro']
+      interval: 2s
+      timeout: 5s
+      retries: 20
 
 volumes:
   db:

@@ -31,7 +31,7 @@ async function call<T>(path: string, init: { method?: string; body?: unknown } =
 /** The sign-in methods the server offers (for the sign-in page). */
 export const signInOptions = () =>
   fetch(`${BASE}/auth/providers`, { credentials: 'include' }).then(
-    (r) => r.json() as Promise<{ providers: { id: string; name: string }[]; devLogin: boolean }>,
+    (r) => r.json() as Promise<{ providers: { id: string; name: string }[]; devLogin: boolean; devUser?: { name: string; email: string } }>,
   );
 
 export const signInUrl = (provider: string, back: string) => `${BASE}/auth/login/${provider}?return=${encodeURIComponent(back)}`;

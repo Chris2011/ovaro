@@ -51,6 +51,19 @@ describe('feature commands', () => {
     expect(sortSidebar(items, 'added')).toEqual(items);
   });
 
+  it('sidebar width: set through a command, kept within its limits', async () => {
+    const { commands, settings } = setup();
+    expect(settings.sidebarWidth).toBe(240);
+    await commands.execute('app.setSidebarWidth', { width: 321.6 });
+    expect(settings.sidebarWidth).toBe(322);
+    await commands.execute('app.setSidebarWidth', { width: 5000 });
+    expect(settings.sidebarWidth).toBe(480);
+    await commands.execute('app.setSidebarWidth', { width: 10 });
+    expect(settings.sidebarWidth).toBe(200);
+    const bad = await commands.execute('app.setSidebarWidth', { width: 'wide' });
+    expect(bad.ok || bad.error.code).toBe('app.invalidWidth');
+  });
+
   it('plugin host: switch plugins through a command', async () => {
     const { commands, plugins } = setup();
     await plugins.activateAll();

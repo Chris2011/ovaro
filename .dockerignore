@@ -7,6 +7,7 @@ dist-*
 .husky
 coverage
 files
+files-mine
 test-files
 test-results
 playwright-report

@@ -24,6 +24,8 @@ export interface AuthConfig {
   providers: Provider[];
   allowed: string[];
   devLogin: boolean;
+  /** With `devLogin`: who the sign-in page signs in by itself (`npm run dev:mine`). */
+  devUser?: { name: string; email: string };
   /** Signs the short-lived cookie of a sign-in in progress. */
   secret: string;
 }
@@ -58,6 +60,12 @@ export function providersFromEnv(env: NodeJS.ProcessEnv): Provider[] {
     });
   }
   return out;
+}
+
+/** OVARO_DEV_USER, `Name <address>` – only together with the development sign-in. */
+export function devUser(env: NodeJS.ProcessEnv): AuthConfig['devUser'] {
+  const m = env.OVARO_DEV_LOGIN === '1' ? /^(.*)<(.+)>$/.exec(env.OVARO_DEV_USER ?? '') : null;
+  return m ? { name: m[1]!.trim(), email: m[2]!.trim() } : undefined;
 }
 
 /** Is this address on the list (exact, by `@domain`, or `*`)? */
@@ -242,7 +250,7 @@ export async function handleAuth(db: Db, config: AuthConfig, req: IncomingMessag
     res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(body));
   };
   if (req.method === 'GET' && action === 'providers') {
-    json(200, { providers: config.providers.map((p) => ({ id: p.id, name: p.name })), devLogin: config.devLogin });
+    json(200, { providers: config.providers.map((p) => ({ id: p.id, name: p.name })), devLogin: config.devLogin, devUser: config.devUser });
     return true;
   }
   if (req.method === 'GET' && action === 'desktop') {

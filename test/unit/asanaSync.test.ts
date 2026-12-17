@@ -444,7 +444,8 @@ describe('Asana backup', () => {
     const second = {
       ...project,
       project: { gid: 'P2', name: 'Second' },
-      tasks: [task('T9', 'Other', { memberships: [{ project: { gid: 'P2' }, section: { gid: 'S1' } }] })],
+      sections: [{ gid: 'S9', name: 'Untitled section' }],
+      tasks: [task('T9', 'Other', { memberships: [{ project: { gid: 'P2' }, section: { gid: 'S9' } }] })],
       stories: {},
     };
     return { app: 'asana', format: BACKUP_FORMAT, version: 2, user: me, projects: [project, second] };
@@ -455,7 +456,7 @@ describe('Asana backup', () => {
     expect(isBackup(file({ data: [] }))).toBe(false);
     const ws = createWorkspace('Test');
     const before = JSON.stringify(ws);
-    const result = readBackup(backup(), ws);
+    const { result, links } = readBackup({ ...backup(), exportedAt: '2026-12-02T09:51:00.000Z' }, ws);
     expect(JSON.stringify(ws)).toBe(before);
     if (result.kind !== 'fragment') {
       throw new Error('fragment expected');
@@ -473,8 +474,32 @@ describe('Asana backup', () => {
     expect(Object.values(ws.stories).some((s) => s.target.id === app.id && s.text === 'First comment')).toBe(true);
     expect(Object.values(ws.users).some((u) => u.email === 'mara@x.de')).toBe(true);
     expect(result.projectId).toBe(Object.values(ws.projects).find((p) => p.name === 'ToDos')!.id);
-    // a copy, not a synced project
-    expect(ws.projects[result.projectId!]!.source).toMatchObject({ app: 'asana', paused: true });
+    // still connected with Asana, as at the time of the backup: nothing to send, so a sync only brings what changed since
+    const projectId = result.projectId!;
+    expect(ws.projects[projectId]!.source).toMatchObject({ app: 'asana', id: 'P' });
+    expect(ws.projects[projectId]!.source?.paused).toBeUndefined();
+    expect(links.projects[projectId]).toBe('P');
+    expect(links.tasks[app.id]).toBe('T1');
+    expect(links.syncedAt[projectId]).toBe('2026-12-02T09:51:00.000Z');
+    expect(localChanges(ws, links, projectId)).toEqual({
+      reorder: { sections: false, inSections: [], inParents: [] },
+      newSections: [],
+      newTasks: [],
+      changed: [],
+      newComments: [],
+      renamed: [],
+      meta: {},
+      editedComments: [],
+    });
+  });
+
+  it('brings a project already connected here as a copy with its sync off', () => {
+    const ws = createWorkspace('Test');
+    const { result, links } = readBackup(backup(), ws, new Set(['P']));
+    mergeFragment(ws, result.fragment);
+    const copy = Object.values(ws.projects).find((p) => p.name === 'ToDos')!;
+    expect(copy.source?.paused).toBe(true);
+    expect(Object.values(links.projects)).toEqual(['P2']);
   });
 
   it('is read by its own format, not by the JSON format that shares the extension', async () => {
