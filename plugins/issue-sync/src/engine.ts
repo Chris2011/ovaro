@@ -48,7 +48,7 @@ export interface Links {
 
 export const emptyLinks = (): Links => ({ projects: {}, tasks: {}, conflicts: [], people: {}, comments: {} });
 
-export const FIELDS = ['title', 'body', 'closed', 'labels', 'assignee', 'milestone'] as const;
+export const FIELDS = ['title', 'body', 'closed', 'labels', 'assignee', 'milestone', 'start', 'due'] as const;
 export const noValues = (): IssueValues => ({ title: '', body: '', closed: false, labels: [], assignee: '', milestone: '' });
 
 /**
@@ -61,8 +61,9 @@ export interface Known {
   milestones: string[];
 }
 
-/** Labels compare as a set. */
-const norm = (field: keyof IssueValues, v: unknown) => (field === 'labels' ? [...(v as string[])].sort() : v);
+/** Labels compare as a set, upper and lower case alike (a tag here is found that way); no value is ''. */
+const norm = (field: keyof IssueValues, v: unknown) =>
+  field === 'labels' ? ((v as string[] | undefined) ?? []).map((l) => l.toLowerCase()).sort() : (v ?? '');
 const same = (field: keyof IssueValues, a: unknown, b: unknown) => JSON.stringify(norm(field, a)) === JSON.stringify(norm(field, b));
 
 /** The values of a task as an issue would have them. */
@@ -71,8 +72,14 @@ export function localValues(ws: Workspace, task: Task, known: Known, base: Issue
   const project = ws.projects[known.projectId];
   const sectionId = task.memberships.find((m) => m.projectId === known.projectId)?.sectionId;
   const section = sectionId ? ws.sections[sectionId] : undefined;
-  const milestone =
-    !section || sectionId === project?.sectionIds[0] ? '' : known.milestones.includes(section.name) ? section.name : undefined;
+  // the first section means "no milestone", unless it is one itself (the first list of a Trello board)
+  const milestone = !section
+    ? ''
+    : known.milestones.includes(section.name)
+      ? section.name
+      : sectionId === project?.sectionIds[0]
+        ? ''
+        : undefined;
   return {
     title: task.name,
     body: task.notes,
@@ -80,6 +87,8 @@ export function localValues(ws: Workspace, task: Task, known: Known, base: Issue
     labels: task.tagIds.flatMap((id) => (ws.tags[id] ? [ws.tags[id].name] : [])),
     assignee: person ?? base.assignee,
     milestone: milestone ?? base.milestone,
+    start: task.startOn,
+    due: task.dueOn,
   };
 }
 
@@ -95,7 +104,8 @@ export interface Merged {
 /**
  * The three-way merge of one task and its issue, field by field: changed on one side only, that side wins; on both
  * sides to the same value, fine; on both sides differently, a conflict – nothing is overwritten. Resolving a conflict
- * moves the base to the losing side, so the next merge carries the winner over.
+ * moves the base to the losing side, so the next merge carries the winner over. A field the service does not have
+ * (undefined there) stays out of it.
  */
 export function merge(taskId: Id, base: IssueValues, mine: IssueValues, theirs: IssueValues): Merged {
   const local: Partial<IssueValues> = {};
@@ -104,6 +114,9 @@ export function merge(taskId: Id, base: IssueValues, mine: IssueValues, theirs: 
   const conflicts: Conflict[] = [];
   let push = false;
   for (const f of FIELDS) {
+    if (theirs[f] === undefined) {
+      continue;
+    }
     if (same(f, mine[f], theirs[f])) {
       (next as Record<string, unknown>)[f] = mine[f];
     } else if (same(f, mine[f], base[f])) {
@@ -142,7 +155,7 @@ export interface Plan {
   /** New bases of linked tasks. */
   bases: Record<Id, IssueValues>;
   conflicts: Conflict[];
-  /** Links to drop: the task or the issue is gone (nothing is deleted on the other side). */
+  /** Links to drop: the task is gone (nothing is deleted on the other side). */
   unlink: Id[];
 }
 
@@ -158,8 +171,12 @@ export function planSync(ws: Workspace, links: Links, known: Known, issues: Issu
     }
     const task = ws.tasks[taskId];
     const issue = byKey.get(link.key);
-    if (!task || !issue) {
+    if (!task) {
       plan.unlink.push(taskId);
+      continue;
+    }
+    if (!issue) {
+      // deleted there: the task stays, and so does its link – without it the task would go out as a new issue
       continue;
     }
     linked.add(link.key);
@@ -296,6 +313,13 @@ export function applyIncoming(
     }
     if (v.milestone !== undefined) {
       moveTo(task, v.milestone);
+    }
+    if (v.start !== undefined) {
+      task.startOn = v.start || undefined;
+    }
+    if (v.due !== undefined) {
+      task.dueOn = v.due || undefined;
+      task.dueTime = v.due ? task.dueTime : undefined;
     }
     task.modifiedAt = deps.now();
   };

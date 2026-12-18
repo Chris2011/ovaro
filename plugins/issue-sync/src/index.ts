@@ -20,7 +20,17 @@ import IssueSyncPage from './IssueSyncPage.vue';
 import { issueOptions, LINK_PREFIX } from './linkIssues';
 import { PROVIDER_LABEL, providerFor, valuesOf } from './providers';
 import RepoActivity from './RepoActivity.vue';
-import { PROVIDERS, type Connection, type Issue, type IssueValues, type Provider, type ProviderId, type Repo } from './types';
+import {
+  PROVIDERS,
+  RELAYED,
+  TICKETS_ONLY,
+  type Connection,
+  type Issue,
+  type IssueValues,
+  type Provider,
+  type ProviderId,
+  type Repo,
+} from './types';
 import pkg from '../package.json';
 
 export interface SyncReport {
@@ -44,8 +54,8 @@ let stopAll: (() => void) | undefined;
 const colorAt = (i: number) => COLORS[i % COLORS.length]!;
 
 /**
- * Repositories and tickets (ADR-008): GitHub, GitLab and Bitbucket repositories and Jira projects become Ovaro projects,
- * their issues become tasks. Pull requests, merge requests, discussions and code stay where they are – the project's
+ * Repositories and tickets (ADR-008): GitHub, GitLab and Bitbucket repositories, Jira and Redmine projects and Trello
+ * boards become Ovaro projects, their issues (cards) become tasks. Pull requests, merge requests, discussions and code stay where they are – the project's
  * "Repository" tab lists the open ones with a link. Each project syncs both ways (three-way merge, conflicts are shown,
  * nothing is overwritten) or, after the import, not at all. Tokens stay on this device.
  */
@@ -102,7 +112,7 @@ export const issueSyncPlugin: Plugin = {
       component: RepoActivity,
       props: { ctx, state },
       order: 95,
-      when: (project) => !!project.source && PROVIDERS.includes(project.source.app as ProviderId),
+      when: ({ source }) => !!source && PROVIDERS.includes(source.app as ProviderId) && !TICKETS_ONLY.includes(source.app),
     });
     // an Ovaro before 0.7.0 does not have it yet
     ctx.ui.registerProjectSource?.({
@@ -169,8 +179,10 @@ function createSync(ctx: PluginContext) {
     return links;
   };
   const saveLinks = async (links: Links) => {
-    await ctx.storage.set(linksKey(), JSON.parse(JSON.stringify(links)));
-    state.value = { ...state.value, links };
+    // a copy for the page too: a sync goes on changing its own links, which the page would not notice
+    const copy = JSON.parse(JSON.stringify(links)) as Links;
+    await ctx.storage.set(linksKey(), copy);
+    state.value = { ...state.value, links: copy };
   };
   const refresh = async () => {
     const [list, links] = await Promise.all([connections(), loadLinks()]);
@@ -276,18 +288,38 @@ function createSync(ctx: PluginContext) {
             }
           }
         }
-        for (const [taskId, base] of Object.entries(plan.bases)) {
+        // a task that goes out takes its new base only once it is there: a call that fails is tried again next time
+        const goingOut = new Set(plan.push.map((p) => p.taskId));
+        for (const [taskId, base] of Object.entries(plan.bases).filter(([id]) => !goingOut.has(id))) {
           links.tasks[taskId]!.base = base;
         }
         plan.unlink.forEach((id) => delete links.tasks[id]);
         links.conflicts = [...links.conflicts.filter((c) => links.tasks[c.taskId]?.projectId !== projectId), ...plan.conflicts];
         await saveLinks(links);
+        // an issue the service refuses (a field it requires, say) does not hold up the others; its error shows in the end
+        let refused: unknown;
         for (const p of plan.push) {
-          const issue = p.issue ? await provider.update(link.repo, p.issue, p.values) : await provider.create(link.repo, p.values);
-          links.tasks[p.taskId] = { projectId, key: issue.key, url: issue.url, base: valuesOf(p.values) };
-          await saveLinks(links);
+          try {
+            const issue = p.issue ? await provider.update(link.repo, p.issue, p.values) : await provider.create(link.repo, p.values);
+            links.tasks[p.taskId] = {
+              ...links.tasks[p.taskId],
+              projectId,
+              key: issue.key,
+              url: issue.url,
+              base: plan.bases[p.taskId] ?? valuesOf(p.values),
+            };
+            await saveLinks(links);
+          } catch (error) {
+            if (!(error instanceof AppError && error.code === 'issue-sync.http')) {
+              throw error;
+            }
+            refused ??= new AppError(error.code, `${p.values.title}: ${error.message}`, error.params);
+          }
         }
         const comments = await syncComments(provider, links, projectId, issues, people);
+        if (refused) {
+          throw refused;
+        }
         link.syncedAt = new Date().toISOString();
         await saveLinks(links);
         const { [projectId]: _done, ...errors } = state.value.errors;
@@ -316,7 +348,7 @@ function createSync(ctx: PluginContext) {
     palette: false,
     remote: false,
     description:
-      'Adds an account (GitHub, GitLab, Bitbucket, Jira) with its token; checks it by listing the repositories. Jira calls go through the Ovaro server (Jira Cloud refuses calls from web pages).',
+      'Adds an account (GitHub, GitLab, Bitbucket, Jira, Redmine, Trello) with its token; checks it by listing the repositories. user is the Jira e-mail or the Trello API key. Jira and Redmine calls go through the Ovaro server (they refuse calls from web pages).',
     params: {
       type: 'object',
       properties: {
@@ -334,10 +366,16 @@ function createSync(ctx: PluginContext) {
         url: (p.url ?? '').trim().replace(/\/+$/, ''),
         user: (p.user ?? '').trim(),
         token: p.token.trim(),
-        ...(p.provider === 'jira' ? { relay: true } : {}),
+        ...(RELAYED.includes(p.provider) ? { relay: true } : {}),
       };
       if (p.provider === 'jira' && (!c.url || !c.user)) {
         throw new AppError('issue-sync.jiraNeeds', 'Jira needs the site address and your e-mail');
+      }
+      if (p.provider === 'redmine' && !c.url) {
+        throw new AppError('issue-sync.redmineNeeds', 'Redmine needs the address of your server');
+      }
+      if (p.provider === 'trello' && !c.user) {
+        throw new AppError('issue-sync.trelloNeeds', 'Trello needs your API key');
       }
       const repos = await providerFor(c).repos();
       const before = await connections();
@@ -381,7 +419,7 @@ function createSync(ctx: PluginContext) {
     title: 'issue-sync.commands.repos',
     palette: false,
     remote: false,
-    description: 'Lists the repositories (or Jira projects) of an account.',
+    description: 'Lists the repositories (Jira or Redmine projects, Trello boards) of an account.',
     params: { type: 'object', properties: { connectionId: { type: 'string' } }, required: ['connectionId'] },
     run: async (p: { connectionId: string }): Promise<Repo[]> => providerFor(await connection(p.connectionId)).repos(),
   });
@@ -391,7 +429,7 @@ function createSync(ctx: PluginContext) {
     palette: false,
     remote: false,
     description:
-      'Imports a repository (or Jira project) as a new project: its issues become tasks. live true keeps both sides in sync afterwards; false only imports. Returns the project id.',
+      'Imports a repository (Jira or Redmine project, Trello board) as a new project: its issues become tasks. live true keeps both sides in sync afterwards; false only imports. Returns the project id.',
     params: {
       type: 'object',
       properties: { connectionId: { type: 'string' }, repo: { type: 'object' }, live: { type: 'boolean' } },
@@ -406,8 +444,9 @@ function createSync(ctx: PluginContext) {
           project: ws().projects[existing[0]]?.name ?? '',
         });
       }
-      const issues = await providerFor(c).issues(p.repo);
-      const projectId = await exec<Id>('issue-sync.createProject', { repo: p.repo, provider: c.provider, live: p.live });
+      const provider = providerFor(c);
+      const [issues, sections] = [await provider.issues(p.repo), await provider.sections?.(p.repo)];
+      const projectId = await exec<Id>('issue-sync.createProject', { repo: p.repo, provider: c.provider, live: p.live, sections });
       // the first sync of a new project only brings things in: nothing here is new to send
       links.projects[projectId] = { connectionId: c.id, repo: p.repo, live: p.live };
       await saveLinks(links);
@@ -608,11 +647,14 @@ function createSync(ctx: PluginContext) {
     palette: false,
     remote: false,
     undoable: true,
-    run: (p: { repo: Repo; provider: ProviderId; live: boolean }) =>
+    run: (p: { repo: Repo; provider: ProviderId; live: boolean; sections?: string[] }) =>
       ctx.services.get('workspace').mutate((w) => {
         const id = newId();
-        const sid = newId();
-        w.sections[sid] = { id: sid, projectId: id, name: 'Tickets', taskIds: [] };
+        const sectionIds = (p.sections?.length ? p.sections : ['Tickets']).map((name) => {
+          const sid = newId();
+          w.sections[sid] = { id: sid, projectId: id, name, taskIds: [] };
+          return sid;
+        });
         w.projects[id] = {
           id,
           kind: 'project',
@@ -623,9 +665,9 @@ function createSync(ctx: PluginContext) {
           memberIds: [w.meId],
           privacy: 'private',
           description: '',
-          sectionIds: [sid],
+          sectionIds,
           customFieldIds: [],
-          views: ['list', 'board', 'repo'],
+          views: TICKETS_ONLY.includes(p.provider) ? ['board', 'list'] : ['list', 'board', 'repo'],
           viewConfigs: {},
           archived: false,
           resources: [{ title: p.repo.name, url: p.repo.url }],

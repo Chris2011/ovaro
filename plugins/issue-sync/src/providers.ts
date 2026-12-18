@@ -1,58 +1,11 @@
 import { AppError } from '@/plugin-api';
+import { basic, bearer, caller, MAX_PAGES, milestoneIds, type Call } from './http';
+import { redmine } from './redmine';
+import { trello } from './trello';
 import type { Activity, Connection, Fetch, Issue, IssueValues, Provider, ProviderId, RemoteComment, Repo } from './types';
 
-/** Pages fetched at most per list (100 items each): enough for a team, bounded for a huge account. */
-const MAX_PAGES = 10;
-
-type Json = Record<string, unknown>;
-type Call = <T = Json>(path: string, init?: { method?: string; body?: unknown }) => Promise<{ data: T; link: string }>;
-
-/** One authorised JSON call; offline, a bad token and other HTTP errors become AppErrors with a code. */
-function caller(base: string, auth: string, fetcher: Fetch, extra: Record<string, string> = {}): Call {
-  return async <T>(path: string, init: { method?: string; body?: unknown } = {}) => {
-    let res: Response;
-    try {
-      res = await fetcher(path.startsWith('http') ? path : base + path, {
-        method: init.method ?? (init.body ? 'POST' : 'GET'),
-        headers: { Authorization: auth, Accept: 'application/json', 'Content-Type': 'application/json', ...extra },
-        body: init.body ? JSON.stringify(init.body) : undefined,
-      });
-    } catch (error) {
-      if (error instanceof AppError) {
-        throw error;
-      }
-      throw new AppError('issue-sync.offline', 'The service is not reachable');
-    }
-    if (res.status === 401 || res.status === 403) {
-      throw new AppError('issue-sync.token', `HTTP ${res.status}`, { status: res.status });
-    }
-    if (!res.ok) {
-      throw new AppError('issue-sync.http', `HTTP ${res.status}`, { status: res.status });
-    }
-    const text = await res.text();
-    return { data: (text ? JSON.parse(text) : {}) as T, link: res.headers.get('Link') ?? '' };
-  };
-}
-
-const basic = (user: string, token: string) => `Basic ${btoa(`${user}:${token}`)}`;
-const bearer = (token: string) => `Bearer ${token}`;
 /** The next page from a `Link: <…>; rel="next"` header (GitHub, GitLab). */
 const nextLink = (link: string) => /<([^>]+)>;\s*rel="next"/.exec(link)?.[1];
-
-/** Looks a milestone up by title, once per repository and sync (a provider lives for one sync). */
-function milestoneIds<T>(load: (repo: Repo) => Promise<{ title: string; id: T }[]>) {
-  const cache = new Map<string, Promise<{ title: string; id: T }[]>>();
-  const list = (repo: Repo) => {
-    if (!cache.has(repo.id)) {
-      cache.set(repo.id, load(repo));
-    }
-    return cache.get(repo.id)!;
-  };
-  return {
-    titles: async (repo: Repo) => (await list(repo)).map((m) => m.title),
-    id: async (repo: Repo, title: string) => (title ? (await list(repo)).find((m) => m.title === title)?.id : undefined),
-  };
-}
 
 /** Follows `Link` headers (GitHub, GitLab) up to MAX_PAGES. */
 async function allPages<T>(call: Call, first: string): Promise<T[]> {
@@ -229,7 +182,7 @@ function gitlab(c: Connection, fetcher: Fetch): Provider {
   const fields = async (repo: Repo, v: IssueValues) => ({
     title: v.title,
     description: v.body,
-    labels: v.labels.join(','),
+    labels: v.labels?.join(','),
     assignee_ids: [Number(v.assignee) || 0],
     milestone_id: (await milestones.id(repo, v.milestone)) ?? 0,
   });
@@ -303,7 +256,6 @@ function bitbucket(c: Connection, fetcher: Fetch): Provider {
     title: i.title,
     body: i.content?.raw ?? '',
     closed: DONE.includes(i.state),
-    labels: [],
     assignee: personId(i.assignee),
     assigneeName: i.assignee?.display_name,
     milestone: i.milestone?.name ?? '',
@@ -521,20 +473,36 @@ export const relayed =
     return res;
   };
 
-const FACTORIES: Record<ProviderId, (c: Connection, fetcher: Fetch) => Provider> = { github, gitlab, bitbucket, jira };
+const FACTORIES: Record<ProviderId, (c: Connection, fetcher: Fetch) => Provider> = {
+  github,
+  gitlab,
+  bitbucket,
+  jira,
+  redmine,
+  trello,
+};
 
 /** The API client of a connection. */
 export const providerFor = (c: Connection, fetcher: Fetch = (url, init) => fetch(url, init)): Provider =>
   FACTORIES[c.provider](c, c.relay ? relayed(fetcher) : fetcher);
 
 /** Labels on the page and in the project badge. */
-export const PROVIDER_LABEL: Record<ProviderId, string> = { github: 'GitHub', gitlab: 'GitLab', bitbucket: 'Bitbucket', jira: 'Jira' };
+export const PROVIDER_LABEL: Record<ProviderId, string> = {
+  github: 'GitHub',
+  gitlab: 'GitLab',
+  bitbucket: 'Bitbucket',
+  jira: 'Jira',
+  redmine: 'Redmine',
+  trello: 'Trello',
+};
 
 export const valuesOf = (i: IssueValues): IssueValues => ({
   title: i.title,
   body: i.body,
   closed: i.closed,
-  labels: [...i.labels],
+  labels: i.labels && [...i.labels],
   assignee: i.assignee,
   milestone: i.milestone,
+  start: i.start,
+  due: i.due,
 });

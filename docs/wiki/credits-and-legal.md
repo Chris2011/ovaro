@@ -27,6 +27,8 @@ these go to the network, and only when you use them:
   or any OpenAI-compatible address you enter.
 - **AI assistant › Find models** searches [Hugging Face](https://huggingface.co) (public model list, no login) and
   sends the search words there; downloads go from Hugging Face to your own model server.
+- **[Connectors](connectors.md)** talk to the services you connect, with the token you enter.
+- **Miro boards** loads the board you linked from miro.com when you open its tab.
 
 ## Legal notice
 
@@ -44,7 +46,8 @@ work-management tool – tasks, projects, lists, boards, timelines, goals, portf
   endorsed by or sponsored by Asana, Inc. The name appears only in the README's notice, in this legal notice, in the
   feature research (`docs/research/`) and in the name of the importer that reads Asana's data.
 - Importers name the product whose export file they read (for example "Trello import") only to say which file they
-  understand. Those names are trademarks of their respective owners.
+  understand, and connectors the service they talk to (for example "Trello", "Redmine" or "Miro boards"). Those names
+  are trademarks of their respective owners.
 - File formats are read with Ovaro's own code. Users import only data they are allowed to use.
 - Similarities in the general user interface (a sidebar, a task list, columns of cards) follow common conventions of
   the field, not copied material.

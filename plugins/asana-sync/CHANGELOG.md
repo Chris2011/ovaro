@@ -23,6 +23,11 @@
 ### Fixed
 
 - The Asana page shows the projects of the workspace you switched to, not those of the one before.
+- **Deleting a connected project here no longer deletes its tasks in Asana.** The delete dialog asks: with "Also
+  delete it in Asana" the project goes in Asana too (30 seconds later, as long as you can bring it back here);
+  without, Asana keeps everything and only the connection ends. Needs Ovaro 0.9.1.
+- A restored backup also gets Asana's favourites (when connected); favourites come in Asana's order, Ovaro's own ones
+  stay where they are.
 
 ## [1.3.2] – 2026-12-10
 

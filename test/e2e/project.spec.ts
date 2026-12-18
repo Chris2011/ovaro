@@ -51,6 +51,18 @@ test.describe('Ovaro project setup', () => {
     await menu.getByRole('menuitem', { name: 'Archive project' }).click();
     await expect(menu).toBeHidden();
     await expect(row).toBeHidden();
+    // the message brings it back; deleting asks first, and "Restore" brings it back too
+    await page.getByRole('button', { name: 'Restore', exact: true }).click();
+    await expect(row).toBeVisible();
+    await row.click({ button: 'right' });
+    await menu.getByRole('menuitem', { name: 'Delete project' }).click();
+    const dialog = page.getByTestId('project-delete-dialog');
+    await expect(dialog).toContainText('Delete “Menu project”?');
+    await expect(page.getByTestId('project-delete-original')).toHaveCount(0);
+    await page.getByTestId('project-delete-confirm').click();
+    await expect(row).toBeHidden();
+    await page.getByRole('button', { name: 'Restore', exact: true }).click();
+    await expect(row).toBeVisible();
 
     const edge = page.getByTestId('sidebar-resize');
     const box = (await edge.boundingBox())!;

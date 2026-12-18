@@ -128,6 +128,25 @@ test('a link of the plugin portal fills in the address; a catalog plugin install
   await expect(page.getByTestId('catalog-more-formats')).toHaveText('Installed');
 });
 
+test('a Miro board shows as a project tab: the server allows its frame, other links are refused', async ({ page }) => {
+  await page.route('https://miro.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<p>The board</p>' }));
+  await installPlugins(page, ['miro']);
+  await page.goto('/home');
+  await page.getByTestId('sidebar-new-project').click();
+  await page.getByTestId('new-project-name').fill('Whiteboard');
+  await page.getByTestId('new-project-create').click();
+  await page.getByTestId('add-tab').click();
+  await page.getByRole('button', { name: 'Miro board' }).click();
+  await page.locator('a[href$="/miro"]').click();
+  await page.getByTestId('miro-link').fill('https://example.test/app/board/abc=/');
+  await page.getByTestId('miro-show').click();
+  await expect(page.getByRole('alert')).toContainText('no link of a Miro board');
+  await page.getByTestId('miro-link').fill('https://miro.com/app/board/o9J_kkQxX78=/?share_link_id=1');
+  await page.getByTestId('miro-show').click();
+  await expect(page.getByTestId('miro-frame')).toHaveAttribute('src', 'https://miro.com/app/live-embed/o9J_kkQxX78=/?autoplay=true');
+  await expect(page.frameLocator('[data-testid=miro-frame]').getByText('The board')).toBeVisible();
+});
+
 test('a webhook gets a signed call when a task is completed', async ({ page }) => {
   const calls: { event: string; signature: string; body: { event: string; task?: { name: string } } }[] = [];
   await page.route('https://hooks.example.test/**', async (route) => {

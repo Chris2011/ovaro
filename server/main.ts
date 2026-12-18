@@ -176,11 +176,12 @@ const TYPES: Record<string, string> = {
 
 /**
  * Headers of the app's pages. Plugins installed by the user load from blob: URLs; the AI assistant, connectors and
- * webhooks call the addresses the user sets up (https, and http for a model on this computer).
+ * webhooks call the addresses the user sets up (https, and http for a model on this computer). The only foreign page
+ * shown in a frame is a Miro board (plugin `miro`).
  */
 const SECURITY = {
   'Content-Security-Policy':
-    "default-src 'self'; script-src 'self' blob:; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob: https:; connect-src 'self' https: http: ws: wss:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+    "default-src 'self'; script-src 'self' blob:; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob: https:; connect-src 'self' https: http: ws: wss:; frame-src https://miro.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'no-referrer',

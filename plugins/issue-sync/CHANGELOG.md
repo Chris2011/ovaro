@@ -3,6 +3,30 @@
 The plugin `issue-sync`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.5.0] – Unreleased
+
+### Added
+
+- **Trello:** a board becomes a project, its lists the sections, its cards the tasks – with done, labels, the first
+  member as assignee, start and due date and comments, both ways. Archived cards come in as done.
+- **Redmine:** a project's tickets become tasks – with status (open or closed), assignee, versions as sections, start
+  and due date, and notes as comments, both ways. Private notes stay there. The calls go through the Ovaro server.
+- `#trello` and `#redmine` link their cards and tickets in a description or comment.
+
+### Changed
+
+- When a service says it got too many calls, the sync waits and goes on instead of failing.
+- A ticket the service refuses no longer holds up the others; the error names the ticket and the reason.
+
+### Fixed
+
+- A change that could not be sent was taken back by the next sync. It stays now and goes out later.
+- A conflict was settled by itself when another field of the same task went out.
+- A task whose issue was deleted on the service came back there as a new issue.
+- The tags of tasks from Bitbucket were removed by the sync (it has no labels).
+- A label written in capitals on one side only was sent back and forth.
+- The page said "last sync never" until it was opened again.
+
 ## [1.4.0] – 2026-12-10
 
 ### Added

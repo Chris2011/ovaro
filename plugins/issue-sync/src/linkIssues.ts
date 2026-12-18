@@ -3,7 +3,14 @@ import type { Links } from './engine';
 import type { ProviderId } from './types';
 
 /** What to type after `#` in a description or comment to link an issue of that service. */
-export const LINK_PREFIX: Record<ProviderId, string> = { github: 'gh', gitlab: 'gl', bitbucket: 'bb', jira: 'jira' };
+export const LINK_PREFIX: Record<ProviderId, string> = {
+  github: 'gh',
+  gitlab: 'gl',
+  bitbucket: 'bb',
+  jira: 'jira',
+  redmine: 'redmine',
+  trello: 'trello',
+};
 
 /**
  * The imported issues of a service as links, grouped by project: the open project (`here`) first, in a project the
@@ -23,8 +30,9 @@ export function issueOptions(ws: Workspace, links: Links, provider: ProviderId, 
       if (!words.every((w) => hay.includes(w))) {
         return [];
       }
-      const number = provider === 'jira' ? link.key : `#${link.key}`;
-      const ref = provider === 'jira' ? link.key : `${repo.name}#${link.key}`;
+      // a Trello card has no number people know
+      const number = { jira: link.key, trello: '' }[provider as string] ?? `#${link.key}`;
+      const ref = { jira: link.key, trello: `${repo.name}:` }[provider as string] ?? `${repo.name}#${link.key}`;
       const title = `${ref} ${task.name}`.replaceAll(/[[\]]/g, '');
       const url = link.url.replaceAll('(', '%28').replaceAll(')', '%29');
       return [

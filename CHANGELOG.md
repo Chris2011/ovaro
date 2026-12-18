@@ -71,7 +71,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Time tracking](plugins/time-tracking/CHANGELOG.md) (`time-tracking`)                          | **1.0.0** | **1.1.0** (installable) | **1.2.0**               | **1.2.1** (installable) | 1.2.1 (installable) | 1.2.1 (installable)     | 1.2.1 (installable) | 1.2.1 (installable) | 1.2.1 (installable) | 1.2.1 (installable)     | 1.2.1 (installable)     | 1.2.1 (installable)     | 1.2.1 (installable)     |
 | [Asana sync](plugins/asana-sync/CHANGELOG.md) (`asana-sync`)                                   | **1.0.0** | **1.1.0** (installable) | 1.1.0 (installable)     | **1.1.1** (installable) | 1.1.1 (installable) | **1.2.0** (installable) | 1.2.0 (installable) | 1.2.0 (installable) | 1.2.0 (installable) | **1.3.0** (installable) | **1.3.1** (installable) | **1.3.2** (installable) | **1.4.0** (installable) |
 | Team sync (`team-sync`)                                                                        | **1.0.0** | **1.0.1**               | 1.0.1                   | in the core             | in the core         | in the core             | in the core         | in the core         | in the core         | in the core             | in the core             | in the core             | in the core             |
-| [Repositories and tickets](plugins/issue-sync/CHANGELOG.md) (`issue-sync`)                     | **1.0.0** | **1.1.0** (installable) | 1.1.0 (installable)     | **1.2.0** (installable) | 1.2.0 (installable) | 1.2.0 (installable)     | 1.2.0 (installable) | 1.2.0 (installable) | 1.2.0 (installable) | **1.3.0** (installable) | **1.4.0** (installable) | 1.4.0 (installable)     | 1.4.0 (installable)     |
+| [Repositories and tickets](plugins/issue-sync/CHANGELOG.md) (`issue-sync`)                     | **1.0.0** | **1.1.0** (installable) | 1.1.0 (installable)     | **1.2.0** (installable) | 1.2.0 (installable) | 1.2.0 (installable)     | 1.2.0 (installable) | 1.2.0 (installable) | 1.2.0 (installable) | **1.3.0** (installable) | **1.4.0** (installable) | 1.4.0 (installable)     | **1.5.0** (installable) |
+| [Miro boards](plugins/miro/CHANGELOG.md) (`miro`)                                              | –         | –                       | –                       | –                       | –                   | –                       | –                   | –                   | –                   | –                       | –                       | –                       | **1.0.0** (installable) |
 | [Webhooks](plugins/webhooks/CHANGELOG.md) (`webhooks`)                                         | **1.0.0** | **1.1.0** (installable) | 1.1.0 (installable)     | **1.1.1** (installable) | 1.1.1 (installable) | 1.1.1 (installable)     | 1.1.1 (installable) | 1.1.1 (installable) | 1.1.1 (installable) | 1.1.1 (installable)     | 1.1.1 (installable)     | 1.1.1 (installable)     | 1.1.1 (installable)     |
 
 ## [0.9.1] – Unreleased
@@ -88,11 +89,26 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **Merge sync conflicts** _(Asana sync 1.4.0)_: besides keeping Ovaro's or taking Asana's value, text, lists and single
   values can be merged. Each side shows only what changed – new, removed, moved – by name. What a sync did and every
   conflict are marked + added, − deleted or ~ changed, with their project.
+- **Bring back a deleted or archived project** for 30 seconds, from the message that follows – with its sections, tasks
+  and its place among the favourites.
+- **Deleting a project asks first**, in a dialog. A project synced with Asana stays in Asana unless you tick "Also
+  delete it in Asana" _(Asana sync 1.4.0)_ – before, its tasks were deleted there too.
+- **Trello and Redmine** _(Repositories and tickets 1.5.0)_: the cards of a Trello board and the tickets of a Redmine
+  project become tasks and stay in sync both ways – lists and versions as sections, with start and due dates and
+  comments. Connect them under **More › GitHub, GitLab & co.**
+- **Miro boards** _(Miro boards 1.0.0, a new plugin to install)_: shows a Miro board as a tab of a project.
+- **Search projects** with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> or Tab+G: the command bar opens with `#` and
+  lists the projects.
 
 ### Changed
 
 - `npm run dev` is only the demo again: it no longer shows workspaces a browser kept from before the server.
   `npm run dev:server` still offers to upload those.
+- The command bar shows each kind in a section of its own – the open project's tasks, then projects, then tasks …
+  Many matching tasks no longer push the projects out.
+- Syncing repositories and tickets loses nothing when a call fails _(Repositories and tickets 1.5.0)_: the change goes
+  out later, and one refused ticket no longer holds up the others.
+- Restoring an Asana backup also stars the projects that are favourites in Asana _(Asana sync 1.4.0)_.
 
 ## [0.9.0] – 2026-12-10
 

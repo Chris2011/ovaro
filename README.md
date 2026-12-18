@@ -53,7 +53,7 @@ people need; the **pro mode** adds every field and option.
 - **Work together** – invite people by their e-mail address; changes show up live for everyone, with roles for
   admins, members and guests. Every task has a number (`#123`), and `#` links tasks in descriptions and comments.
   [Features](docs/wiki/features.md)
-- **Connectors** – GitHub, GitLab, Bitbucket and Jira issues as tasks, two-way, with instant updates; Asana sync.
+- **Connectors** – GitHub, GitLab, Bitbucket, Jira and Redmine issues and Trello cards as tasks, two-way; Asana sync; Miro boards as a project tab.
   [Connectors](docs/wiki/connectors.md)
 - **Remote control and webhooks** – REST API, Swagger UI and an MCP server for programs and AI agents such as Claude
   Code; webhooks call your automation when something happens. [Remote control](docs/wiki/remote-api.md) ·
@@ -88,22 +88,22 @@ Then open <http://localhost:8787>. On a server, Coolify deploys the same `compos
 
 The details live in the [wiki](docs/wiki/README.md), and every plugin has its own page:
 
-|                                                            |                                                                |
-| ---------------------------------------------------------- | -------------------------------------------------------------- |
-| [Getting started](docs/wiki/getting-started.md)            | try it, run it, sign in, simple and pro mode, your data        |
-| [Features](docs/wiki/features.md)                          | tasks, projects and their views, workflow, strategy, knowledge |
-| [Keyboard and command bar](docs/wiki/keyboard.md)          | every shortcut and the command bar's prefixes                  |
-| [Ovi and the AI assistant](docs/wiki/ai.md)                | the guide, your own AI model, AI helpers and teammates         |
-| [Import and export](docs/wiki/import-export.md)            | backup, CSV, JSON, Trello, calendar, data from before 0.4.0    |
-| [Server and accounts](docs/wiki/server.md)                 | Docker, Coolify, sign-in, inviting people, roles, backups      |
-| [Connectors](docs/wiki/connectors.md)                      | GitHub, GitLab, Bitbucket, Jira, instant updates, Asana sync   |
-| [Remote control](docs/wiki/remote-api.md)                  | REST API, Swagger UI and MCP                                   |
-| [Plugins](docs/wiki/plugins.md)                            | switch on and off, install more                                |
-| [Writing a plugin](plugins/README.md)                      | your own page, project tab, command or reaction – step by step |
-| [Plugin portal](https://chris2011.github.io/ovaro/)        | the plugins to install, each with a picture and its address    |
-| [Demo](https://chris2011.github.io/ovaro/demo/)            | Ovaro with a made-up team, right in your browser               |
-| [Contributing](CONTRIBUTING.md)                            | setup, structure, rules, checks, releases                      |
-| [Credits and legal notice](docs/wiki/credits-and-legal.md) | third-party code and assets, trademarks                        |
+|                                                            |                                                                    |
+| ---------------------------------------------------------- | ------------------------------------------------------------------ |
+| [Getting started](docs/wiki/getting-started.md)            | try it, run it, sign in, simple and pro mode, your data            |
+| [Features](docs/wiki/features.md)                          | tasks, projects and their views, workflow, strategy, knowledge     |
+| [Keyboard and command bar](docs/wiki/keyboard.md)          | every shortcut and the command bar's prefixes                      |
+| [Ovi and the AI assistant](docs/wiki/ai.md)                | the guide, your own AI model, AI helpers and teammates             |
+| [Import and export](docs/wiki/import-export.md)            | backup, CSV, JSON, Trello, calendar, data from before 0.4.0        |
+| [Server and accounts](docs/wiki/server.md)                 | Docker, Coolify, sign-in, inviting people, roles, backups          |
+| [Connectors](docs/wiki/connectors.md)                      | GitHub, GitLab, Bitbucket, Jira, Redmine, Trello, Miro, Asana sync |
+| [Remote control](docs/wiki/remote-api.md)                  | REST API, Swagger UI and MCP                                       |
+| [Plugins](docs/wiki/plugins.md)                            | switch on and off, install more                                    |
+| [Writing a plugin](plugins/README.md)                      | your own page, project tab, command or reaction – step by step     |
+| [Plugin portal](https://chris2011.github.io/ovaro/)        | the plugins to install, each with a picture and its address        |
+| [Demo](https://chris2011.github.io/ovaro/demo/)            | Ovaro with a made-up team, right in your browser                   |
+| [Contributing](CONTRIBUTING.md)                            | setup, structure, rules, checks, releases                          |
+| [Credits and legal notice](docs/wiki/credits-and-legal.md) | third-party code and assets, trademarks                            |
 
 Changes are listed in the [CHANGELOG](CHANGELOG.md); the plan is in [MASTERPLAN.md](MASTERPLAN.md).
 

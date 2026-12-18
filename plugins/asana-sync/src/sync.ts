@@ -41,6 +41,43 @@ import {
 } from './plan';
 import { emptyLinks, invert, type Change, type Conflict, type Gid, type Links, type RemoteProject, type Snapshot } from './types';
 
+/** Drops every link of a project deleted here (`links.removed`): itself, its sections and its tasks. */
+export function forgetProject(links: Links, projectId: Id): void {
+  const r = links.removed[projectId];
+  for (const id of r?.taskIds ?? []) {
+    delete links.tasks[id];
+    delete links.snapshots[id];
+    delete links.conflicts[id];
+  }
+  for (const id of r?.sectionIds ?? []) {
+    delete links.sections[id];
+    delete links.names[id];
+    delete links.conflicts[id];
+    delete links.order[`s:${id}`];
+  }
+  for (const map of [links.projects, links.names, links.conflicts, links.auto, links.syncedAt] as Record<string, unknown>[]) {
+    delete map[projectId];
+  }
+  delete links.order[`p:${projectId}`];
+  delete links.removed[projectId];
+}
+
+/** Adds the missing `refs` to `list` in their own order: behind the one before it there, else in front of the one after. How many came. */
+export function addInOrder(list: string[], refs: string[]): number {
+  let added = 0;
+  for (const [i, ref] of refs.entries()) {
+    if (!list.includes(ref)) {
+      const before = refs
+        .slice(0, i)
+        .reverse()
+        .find((r) => list.includes(r));
+      const after = refs.slice(i + 1).find((r) => list.includes(r));
+      list.splice(before ? list.indexOf(before) + 1 : after ? list.indexOf(after) : list.length, 0, ref);
+      added++;
+    }
+  }
+  return added;
+}
 export interface SyncReport {
   pulled?: PullResult;
   removed: number;
@@ -231,9 +268,7 @@ export function createSync(ctx: PluginContext) {
     run: (p: { projectIds: Id[] }) =>
       ctx.services.get('workspace').mutate((w) => {
         const refs = p.projectIds.filter((id) => w.projects[id]).map((id) => `project:${id}`);
-        const added = refs.filter((ref) => !w.favorites.includes(ref));
-        w.favorites.push(...added);
-        return added.length;
+        return addInOrder(w.favorites, refs);
       }),
   });
 
@@ -799,9 +834,12 @@ export function createSync(ctx: PluginContext) {
   async function pushDeletions(links: Links, report: SyncReport): Promise<void> {
     const w = ws();
     const idOf = invert(links.tasks);
+    // the tasks of a deleted project go with it (or stay in Asana): `pushProjectDeletions`
+    const ofProjects = new Set(Object.values(links.removed).flatMap((r) => r.taskIds));
     const gone = Object.keys(links.tasks).filter(
       // an Ovaro before 0.8.0 does not know `isRestorable`
-      (id) => !w.tasks[id] && !isRestorable?.(id) && !openKeys(links, id).has('deleted') && !heldByPause(w, links, id),
+      (id) =>
+        !w.tasks[id] && !isRestorable?.(id) && !ofProjects.has(id) && !openKeys(links, id).has('deleted') && !heldByPause(w, links, id),
     );
     if (!gone.length) {
       return;
@@ -857,9 +895,45 @@ export function createSync(ctx: PluginContext) {
     }
   }
 
+  /** Notes a linked project deleted here; what happens in Asana waits until it can no longer be brought back. */
+  const recordRemoved = (projectId: Id, r: Links['removed'][string]): Promise<void> =>
+    exclusive(async () => {
+      const links = await loadLinks();
+      if (links.projects[projectId]) {
+        links.removed[projectId] = r;
+        await saveLinks(links);
+      }
+    });
+
+  /**
+   * Linked projects deleted here, 30 seconds on: with `original` the project is deleted in Asana, its tasks with it;
+   * without, only its links go and Asana keeps everything. A project brought back keeps its links.
+   */
+  async function pushProjectDeletions(links: Links, report: SyncReport): Promise<void> {
+    for (const [projectId, r] of Object.entries(links.removed)) {
+      const gid = links.projects[projectId];
+      if (ws().projects[projectId] || !gid) {
+        delete links.removed[projectId];
+        continue;
+      }
+      if (isRestorable?.(projectId)) {
+        continue;
+      }
+      if (r.original) {
+        await (await api()).deleteProject(gid);
+        const name = links.names[projectId] ?? '';
+        report.changes.push({ dir: 'out', name, key: 'deleted', from: name, to: '', project: name });
+      }
+      forgetProject(links, projectId);
+      await saveLinks(links);
+    }
+  }
+
   /** Sections deleted here are deleted in Asana once they are empty there (their tasks were moved by the push). */
   async function pushSectionDeletions(links: Links, report: SyncReport): Promise<void> {
-    const gone = Object.keys(links.sections).filter((id) => !ws().sections[id]);
+    // the sections of a deleted project go with it (or stay in Asana)
+    const ofProjects = new Set(Object.values(links.removed).flatMap((r) => r.sectionIds));
+    const gone = Object.keys(links.sections).filter((id) => !ws().sections[id] && !ofProjects.has(id));
     if (!gone.length) {
       return;
     }
@@ -898,6 +972,7 @@ export function createSync(ctx: PluginContext) {
       const report = emptyReport();
       try {
         await pushDeletions(links, report);
+        await pushProjectDeletions(links, report);
         for (const projectId of projectIds.filter((id) => links.projects[id] && ws().projects[id] && !ws().projects[id]!.source?.paused)) {
           const from = report.changes.length;
           await push(projectId, links, report);
@@ -1051,6 +1126,7 @@ export function createSync(ctx: PluginContext) {
       const report = emptyReport();
       try {
         await pushDeletions(links, report);
+        await pushProjectDeletions(links, report);
         const from = report.changes.length;
         await pull(gid, links, report, onProgress);
         await push(projectId, links, report);
@@ -1078,6 +1154,7 @@ export function createSync(ctx: PluginContext) {
         await saveLinks(links);
       }),
     importFavorites: () => importFavorites(),
+    recordRemoved,
     pushLive,
     rememberAllNames,
     conflicts,

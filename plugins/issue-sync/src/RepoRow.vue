@@ -6,10 +6,10 @@ import type { Id, PluginContext, Workspace } from '@/plugin-api';
 import { OvButton, OvChip, OvColorDot, OvIcon, OvInput, OvToggle } from '@/shared/ui';
 import type { Links } from './engine';
 import { hookUrl } from './hooks';
-import type { Repo } from './types';
+import { TICKETS_ONLY, type Repo } from './types';
 
 /**
- * A repository (or Jira project): "Bring to Ovaro", or – once it is a project – "Sync now" at the same place, with its
+ * A repository (Jira or Redmine project, Trello board): "Bring to Ovaro", or – once it is a project – "Sync now" at the same place, with its
  * own switches below: sync on or off, open, instant updates, unlink.
  */
 const { ctx, state, repo, projectId, loading } = defineProps<{
@@ -69,6 +69,7 @@ const { copy, copied } = useClipboard({ copiedDuring: 2000 });
       />
       <OvButton size="xs" variant="ghost" :to="`/projects/${projectId}`">{{ t('issue-sync.openProject') }}</OvButton>
       <OvButton
+        v-if="!TICKETS_ONLY.includes(project.source?.app ?? '')"
         size="xs"
         variant="ghost"
         :aria-expanded="hookOpen"

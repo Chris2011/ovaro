@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { CommandRegistry } from '@/commands/registry';
 import { useSettings } from '@/settings/settingsStore';
-import { deleteQuestion, isRestorable, registerDeleteCommands, RESTORE_MS } from '@/task/deleteTasks';
+import { deleteQuestion, isRestorable, projectDeleteQuestion, registerDeleteCommands, RESTORE_MS } from '@/task/deleteTasks';
+import { domainEvents, type DomainEvent } from '@/workspace/events';
 import { toasts } from '@/toast/toasts';
 import { registerProjectCommands } from '@/workspace/projectCommands';
 import { createWorkspace } from '@/workspace/schema';
@@ -18,6 +19,7 @@ describe('deleting tasks', () => {
     vi.useRealTimers();
     toasts.splice(0);
     deleteQuestion.value = undefined;
+    projectDeleteQuestion.value = undefined;
   });
 
   async function setup() {
@@ -93,6 +95,40 @@ describe('deleting tasks', () => {
     expect(store.ws.tasks[ids[2]]!.name).toBe('c');
     expect(history.canUndo).toBe(false);
     expect(store.ws.tasks[ids[1]]).toBeUndefined();
+  });
+
+  it('a deleted project comes back with its tasks within 30 seconds, then is gone', async () => {
+    const { store, commands, run, ids, sub } = await setup();
+    const projectId = Object.values(store.ws.projects).find((p) => p.name === 'P')!.id;
+    await run('task.update', { id: ids[0], name: 'a2' });
+    await run('favorite.toggle', { ref: `project:${projectId}` });
+    const remove = async (answer: { yes: boolean; original: boolean }) => {
+      const removing = run<boolean>('project.remove', { id: projectId });
+      expect(projectDeleteQuestion.value?.id).toBe(projectId);
+      projectDeleteQuestion.value!.answer(answer);
+      return removing;
+    };
+    expect(await remove({ yes: false, original: false })).toBe(false);
+    expect(store.ws.projects[projectId]).toBeDefined();
+    const events: DomainEvent[] = [];
+    const listening = domainEvents.on((e) => events.push(e));
+    expect(await remove({ yes: true, original: true })).toBe(true);
+    listening.dispose();
+    expect(store.ws.projects[projectId]).toBeUndefined();
+    expect(events).toContainEqual(expect.objectContaining({ type: 'project.deleted', projectId, original: true }));
+    const deleted = events.find((e) => e.type === 'project.deleted');
+    expect(deleted?.type === 'project.deleted' && [...deleted.taskIds].sort()).toEqual([...ids, sub].sort());
+    expect(isRestorable(projectId) && isRestorable(ids[0]) && isRestorable(sub)).toBe(true);
+    await toasts[0]!.action!.run();
+    expect(store.ws.projects[projectId]?.name).toBe('P');
+    expect(store.ws.tasks[ids[0]]?.name).toBe('a2');
+    expect(store.ws.tasks[sub]).toBeDefined();
+    expect(store.ws.favorites).toEqual([`project:${projectId}`]);
+
+    await remove({ yes: true, original: false });
+    vi.advanceTimersByTime(RESTORE_MS + 1);
+    const r = await commands.execute('project.restore', { id: projectId });
+    expect(r.ok ? undefined : r.error.code).toBe('project.gone');
   });
 
   it('a task brought back with Undo stays undoable and stays there', async () => {

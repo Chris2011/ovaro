@@ -145,6 +145,18 @@ describe('search inside a project', () => {
     const groups = paletteItems(store.ws, commands, 'report', here).map((i) => i.group);
     expect(groups.slice(0, 3)).toEqual(['here', 'here', 'tasks']);
   });
+
+  it('many matching tasks never push the projects out; projects get their own section', async () => {
+    const { store, run, commands } = setup();
+    const pid = await run<string>('project.create', { name: 'Notes' });
+    for (let i = 0; i < 50; i++) {
+      await run('task.create', { name: `Note ${i}`, projectId: pid });
+    }
+    const items = paletteItems(store.ws, commands, 'note').filter((i) => i.group !== 'commands' && i.group !== 'create');
+    expect(items[0]).toMatchObject({ group: 'projects', label: 'Notes' });
+    expect(items.slice(1).every((i) => i.group === 'tasks')).toBe(true);
+    expect(paletteItems(store.ws, commands, '# no').map((i) => i.label)).toEqual(['Notes']);
+  });
 });
 
 describe('plugin search', () => {

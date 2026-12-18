@@ -277,6 +277,16 @@ export function createApi(token: string, fetchFn: typeof fetch = (...a) => fetch
     updateProject: async (project: Gid, data: { color?: string; notes?: string }) =>
       void (await call('PUT', `/projects/${project}`, {}, data)),
     editComment: async (story: Gid, text: string) => void (await call('PUT', `/stories/${story}`, {}, { text })),
+    deleteProject: async (project: Gid) => {
+      try {
+        await call('DELETE', `/projects/${project}`);
+      } catch (error) {
+        // already gone in Asana: nothing to do
+        if (!(error instanceof AppError && error.params.status === 404)) {
+          throw error;
+        }
+      }
+    },
     deleteTask: async (task: Gid) => {
       try {
         await call('DELETE', `/tasks/${task}`);

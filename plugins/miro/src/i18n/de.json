@@ -1,0 +1,16 @@
+{
+  "miro": {
+    "name": "Miro-Boards",
+    "description": "Zeigt ein Miro-Board als Tab eines Projekts.",
+    "tab": "Miro-Board",
+    "title": "Hier ein Miro-Board zeigen",
+    "hint": "Füge den Link eines Boards ein. Alle im Projekt sehen diesen Tab; wer das Board öffnen oder ändern darf, entscheidet Miro.",
+    "link": "Link des Miro-Boards",
+    "show": "Board zeigen",
+    "invalid": "Das ist kein Link zu einem Miro-Board. Er sieht so aus: https://miro.com/app/board/…",
+    "open": "In Miro öffnen",
+    "change": "Anderes Board",
+    "cancel": "Abbrechen",
+    "frame": "Miro-Board von {project}"
+  }
+}

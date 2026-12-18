@@ -21,6 +21,8 @@ export type DomainEvent =
   | { type: 'story.liked'; storyId: Id; userId: Id }
   | { type: 'project.created'; projectId: Id }
   | { type: 'project.updated'; projectId: Id }
+  /** `original`: its copy in the app it syncs with goes too; otherwise that stays and only the connection ends. */
+  | { type: 'project.deleted'; projectId: Id; taskIds: Id[]; sectionIds: Id[]; original: boolean }
   | { type: 'section.updated'; sectionId: Id; projectId: Id }
   | { type: 'status.posted'; statusId: Id }
   | { type: 'message.posted'; messageId: Id }

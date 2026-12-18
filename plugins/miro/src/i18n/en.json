@@ -1,0 +1,16 @@
+{
+  "miro": {
+    "name": "Miro boards",
+    "description": "Shows a Miro board as a tab of a project.",
+    "tab": "Miro board",
+    "title": "Show a Miro board here",
+    "hint": "Paste the link of a board. Everyone in the project sees this tab; Miro itself decides who may open or change the board.",
+    "link": "Link of the Miro board",
+    "show": "Show the board",
+    "invalid": "This is no link of a Miro board. It looks like https://miro.com/app/board/…",
+    "open": "Open in Miro",
+    "change": "Another board",
+    "cancel": "Cancel",
+    "frame": "Miro board of {project}"
+  }
+}

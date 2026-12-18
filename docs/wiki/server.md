@@ -52,14 +52,14 @@ Coolify deploys `compose.yaml` as it is:
 | `OVARO_OIDC_ISSUER`          | its issuer address (Ovaro reads `/.well-known/openid-configuration` there)                                                      |
 | `OVARO_OIDC_CLIENT_ID`       | its client ID                                                                                                                   |
 | `OVARO_OIDC_CLIENT_SECRET`   | its client secret                                                                                                               |
-| `OVARO_RELAY_HOSTS`          | more https hosts the server may call for [connectors](connectors.md), comma-separated – e.g. a self-hosted Jira                 |
-| `OVARO_S3_BUCKET` | the bucket for [attached files](#attached-files); empty: they stay on the server |
-| `OVARO_S3_ENDPOINT` | its service, e.g. `https://s3.eu-central-1.amazonaws.com` |
-| `OVARO_S3_REGION` | its region (default `us-east-1`; Cloudflare R2: `auto`) |
-| `OVARO_S3_ACCESS_KEY` | the access key with read, write and delete rights on the bucket |
-| `OVARO_S3_SECRET_KEY` | its secret |
-| `OVARO_FILES_DIR` | without a bucket: the folder of attached files (default `files`; the image: `/data/files`) |
-| `OVARO_MAX_FILE_MB` | the largest file people may attach, in MB (default `1024`) |
+| `OVARO_RELAY_HOSTS`          | more https hosts the server may call for [connectors](connectors.md), comma-separated – e.g. your Redmine or a self-hosted Jira |
+| `OVARO_S3_BUCKET`            | the bucket for [attached files](#attached-files); empty: they stay on the server                                                |
+| `OVARO_S3_ENDPOINT`          | its service, e.g. `https://s3.eu-central-1.amazonaws.com`                                                                       |
+| `OVARO_S3_REGION`            | its region (default `us-east-1`; Cloudflare R2: `auto`)                                                                         |
+| `OVARO_S3_ACCESS_KEY`        | the access key with read, write and delete rights on the bucket                                                                 |
+| `OVARO_S3_SECRET_KEY`        | its secret                                                                                                                      |
+| `OVARO_FILES_DIR`            | without a bucket: the folder of attached files (default `files`; the image: `/data/files`)                                      |
+| `OVARO_MAX_FILE_MB`          | the largest file people may attach, in MB (default `1024`)                                                                      |
 | `OVARO_PORT`                 | the server's port (default `8787`)                                                                                              |
 | `OVARO_STATIC`               | the folder of the built app (default `dist`; the image has it)                                                                  |
 | `OVARO_HTTP_PORT`            | `compose.yaml` only: the port on this computer (default `8787`)                                                                 |
@@ -81,11 +81,11 @@ AWS S3, Backblaze B2, or one you host yourself:
 3. Set `OVARO_S3_ENDPOINT`, `OVARO_S3_BUCKET`, `OVARO_S3_ACCESS_KEY` and `OVARO_S3_SECRET_KEY` (and `OVARO_S3_REGION`
    if the service names one), then restart. The server's log says which storage it uses.
 
-| Service               | `OVARO_S3_ENDPOINT`                           | `OVARO_S3_REGION`  |
-| --------------------- | --------------------------------------------- | ------------------ |
-| Cloudflare R2         | `https://<account id>.r2.cloudflarestorage.com` | `auto`           |
-| Hetzner               | `https://fsn1.your-objectstorage.com`         | `fsn1`             |
-| AWS                   | `https://s3.eu-central-1.amazonaws.com`       | `eu-central-1`     |
+| Service       | `OVARO_S3_ENDPOINT`                             | `OVARO_S3_REGION` |
+| ------------- | ----------------------------------------------- | ----------------- |
+| Cloudflare R2 | `https://<account id>.r2.cloudflarestorage.com` | `auto`            |
+| Hetzner       | `https://fsn1.your-objectstorage.com`           | `fsn1`            |
+| AWS           | `https://s3.eu-central-1.amazonaws.com`         | `eu-central-1`    |
 
 To move from the folder to a bucket later, copy the files of the folder into the bucket as they are (their names stay
 the same) and set the variables. A proxy in front of Ovaro may allow less than `OVARO_MAX_FILE_MB`: Cloudflare's

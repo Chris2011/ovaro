@@ -4,6 +4,8 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useServices } from '@/app/services';
 import { OvButton, OvIcon } from '@/shared/ui';
+import { RESTORE_MS } from '@/task/deleteTasks';
+import { toast } from '@/toast/toasts';
 import type { Project } from '@/workspace/types';
 import { projectMenuItems } from './projectMenu';
 
@@ -31,15 +33,27 @@ async function duplicate() {
     await router.push(`/projects/${r.value}`);
   }
 }
+async function archive() {
+  const archived = !project.archived;
+  await menu('project.update', { archived });
+  if (archived) {
+    const { id, name } = project;
+    toast({
+      kind: 'info',
+      text: 'toast.projectArchived',
+      params: { name },
+      action: { label: 'toast.restore', run: () => run('project.update', { id, archived: false }) },
+      timeoutMs: RESTORE_MS,
+    });
+  }
+}
 async function remove() {
   emit('done');
-  if (window.confirm(t('project.confirmDelete', { name: project.name }))) {
-    // leave the project's page only if it is the one open
-    const here = router.currentRoute.value.path.startsWith(`/projects/${project.id}`);
-    await run('project.delete', { id: project.id });
-    if (here) {
-      await router.push('/projects');
-    }
+  // leave the project's page only if it is the one open
+  const here = router.currentRoute.value.path.startsWith(`/projects/${project.id}`);
+  const r = await run<boolean>('project.remove', { id: project.id });
+  if (r.ok && r.value && here) {
+    await router.push('/projects');
   }
 }
 </script>
@@ -49,13 +63,7 @@ async function remove() {
     <OvButton variant="bare" role="menuitem" :class="ITEM" data-testid="project-menu-duplicate" @click="duplicate"
       ><OvIcon name="copy" />{{ t('project.duplicate') }}</OvButton
     >
-    <OvButton
-      variant="bare"
-      role="menuitem"
-      :class="ITEM"
-      data-testid="project-menu-archive"
-      @click="menu('project.update', { archived: !project.archived })"
-    >
+    <OvButton variant="bare" role="menuitem" :class="ITEM" data-testid="project-menu-archive" @click="archive">
       <OvIcon name="archive" />{{ project.archived ? t('project.unarchive') : t('project.archive') }}
     </OvButton>
     <OvButton

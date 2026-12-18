@@ -12,6 +12,8 @@ export interface ProjectSource {
   to: string;
   /** Reactive (read inside `computed`). */
   connected: (project: Project) => boolean;
+  /** It deletes a project in the other app too when the user asks for it (`project.deleted` with `original`). */
+  deletesOriginal?: boolean;
   pluginId?: string;
 }
 

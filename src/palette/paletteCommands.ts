@@ -5,7 +5,7 @@ import type { WorkspaceStore } from '@/workspace/workspaceStore';
 
 /**
  * Opens and closes the command bar (`Mod+K` for everything, `Mod+Shift+P` / `Tab+K` with the command prefix,
- * `Tab+/` to search), plus the two actions its rows use: go to a page, create a task from the typed text.
+ * `Tab+/` to search, `Mod+Shift+O` / `Tab+G` for projects), plus the two actions its rows use: go to a page, create a task from the typed text.
  */
 export function registerPaletteCommands(
   commands: CommandRegistry,
@@ -41,6 +41,14 @@ export function registerPaletteCommands(
     keybinding: 'Tab+/',
     palette: false,
     run: () => open(''),
+  });
+  commands.register({
+    id: 'app.searchProjects',
+    title: 'commands.searchProjects',
+    category: 'app',
+    keybinding: ['Mod+Shift+O', 'Tab+G'],
+    palette: false,
+    run: () => open('# '),
   });
   commands.register({
     id: 'palette.go',

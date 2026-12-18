@@ -39,6 +39,8 @@ const DEFAULT_URL: Record<ProviderId, string> = {
   gitlab: 'https://gitlab.com',
   bitbucket: 'https://bitbucket.org',
   jira: '',
+  redmine: '',
+  trello: 'https://trello.com',
 };
 const provider = shallowRef<ProviderId>('github');
 const url = shallowRef(DEFAULT_URL.github);
@@ -49,7 +51,13 @@ const pick = (p: ProviderId) => {
   provider.value = p;
   url.value = DEFAULT_URL[p];
 };
-const needsUser = computed(() => provider.value === 'bitbucket' || provider.value === 'jira');
+const needsUser = computed(() => ['bitbucket', 'jira', 'trello'].includes(provider.value));
+/** Trello hands out the token on a page of its own, for the API key typed in. */
+const tokenPage = computed(() =>
+  provider.value === 'trello' && user.value.trim()
+    ? `https://trello.com/1/authorize?expiration=never&scope=read,write&response_type=token&name=Ovaro&key=${encodeURIComponent(user.value.trim())}`
+    : '',
+);
 /** The form for one more account is open (without any account it always is). */
 const adding = shallowRef(false);
 async function connect() {
@@ -247,6 +255,16 @@ const show = (v: unknown) =>
           }}</OvButton>
         </div>
         <p class="text-xs opacity-70">{{ t(`issue-sync.tokenHint.${provider}`) }}</p>
+        <OvButton
+          v-if="tokenPage"
+          size="xs"
+          class="self-start"
+          :href="tokenPage"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-testid="issue-sync-token-page"
+          ><OvIcon name="external" />{{ t('issue-sync.getToken') }}</OvButton
+        >
       </form>
     </section>
 

@@ -79,32 +79,32 @@ together is one plugin (P16): Timeline and Gantt (`view-timeline`), Forms and wo
 (`goals`), Time tracking with Pomodoro (`time-tracking`), More formats (`more-formats`); built in Import and export
 (`import-export`) and Help and Ovi (`guide`). The table keeps the phase where each was built.
 
-| Plugin                                                               | Phase   | What                                                             |
-| -------------------------------------------------------------------- | ------- | ---------------------------------------------------------------- |
-| `languages`                                                          | P0      | UI language                                                      |
-| `home`                                                               | P1      | Home page with widgets                                           |
-| `my-tasks`                                                           | P1      | My tasks with auto sections                                      |
-| `view-list`                                                          | P1      | List view (grouping, sorting, filters, inline edit, bulk edit)   |
-| `task-pane`                                                          | P1      | Task details pane                                                |
-| `search`                                                             | P1      | Search + advanced search, saved searches                         |
-| `view-board`                                                         | P2      | Board view                                                       |
-| `view-calendar`                                                      | P2      | Calendar view                                                    |
-| `view-overview`                                                      | P2      | Project overview (brief, members, resources, milestones, status) |
-| `view-files`, `view-note`, `messages`                                | P2      | Files tab, note tab, messages                                    |
-| `custom-fields`                                                      | P3      | Field library, field editor, formulas                            |
-| `view-timeline`, `view-gantt`                                        | P4      | Timeline and Gantt with dependencies, critical path, baselines   |
-| `approvals`, `proofing`                                              | P4      | Approval tasks, image annotations                                |
-| `inbox`, `status-updates`                                            | P5      | Notifications, status updates                                    |
-| `rules`, `forms`, `templates`, `bundles`, `view-workflow`            | P6      | Automation                                                       |
-| `goals`, `portfolios`, `reporting`, `workload`, `time-tracking`      | P7      | Strategy                                                         |
-| `pages`, `tables`                                                    | P8      | Knowledge                                                        |
-| `format-csv`, `format-json`, `format-ical`, `format-trello`, `print` | P9      | Import / export                                                  |
-| `ai-assistant`, `ai-assists`, `ai-teammates`, `dash`                 | P10     | AI                                                               |
-| `guide` (Ovi), `onboarding`, `faq`                                   | P11     | Help                                                             |
-| `remote-api`, `marketplace`, `webhooks`                              | P12     | Extensibility                                                    |
-| `asana-sync`, `team-sync`                                            | P12/P13 | Asana mirror, team sync through the own server                   |
-| `issue-sync`                                                         | P14     | GitHub, GitLab, Bitbucket, Jira: issues as tasks (ADR-008)       |
-| `example`                                                            | P0      | Template for plugin authors (dev only)                           |
+| Plugin                                                               | Phase   | What                                                                        |
+| -------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------- |
+| `languages`                                                          | P0      | UI language                                                                 |
+| `home`                                                               | P1      | Home page with widgets                                                      |
+| `my-tasks`                                                           | P1      | My tasks with auto sections                                                 |
+| `view-list`                                                          | P1      | List view (grouping, sorting, filters, inline edit, bulk edit)              |
+| `task-pane`                                                          | P1      | Task details pane                                                           |
+| `search`                                                             | P1      | Search + advanced search, saved searches                                    |
+| `view-board`                                                         | P2      | Board view                                                                  |
+| `view-calendar`                                                      | P2      | Calendar view                                                               |
+| `view-overview`                                                      | P2      | Project overview (brief, members, resources, milestones, status)            |
+| `view-files`, `view-note`, `messages`                                | P2      | Files tab, note tab, messages                                               |
+| `custom-fields`                                                      | P3      | Field library, field editor, formulas                                       |
+| `view-timeline`, `view-gantt`                                        | P4      | Timeline and Gantt with dependencies, critical path, baselines              |
+| `approvals`, `proofing`                                              | P4      | Approval tasks, image annotations                                           |
+| `inbox`, `status-updates`                                            | P5      | Notifications, status updates                                               |
+| `rules`, `forms`, `templates`, `bundles`, `view-workflow`            | P6      | Automation                                                                  |
+| `goals`, `portfolios`, `reporting`, `workload`, `time-tracking`      | P7      | Strategy                                                                    |
+| `pages`, `tables`                                                    | P8      | Knowledge                                                                   |
+| `format-csv`, `format-json`, `format-ical`, `format-trello`, `print` | P9      | Import / export                                                             |
+| `ai-assistant`, `ai-assists`, `ai-teammates`, `dash`                 | P10     | AI                                                                          |
+| `guide` (Ovi), `onboarding`, `faq`                                   | P11     | Help                                                                        |
+| `remote-api`, `marketplace`, `webhooks`                              | P12     | Extensibility                                                               |
+| `asana-sync`, `team-sync`                                            | P12/P13 | Asana mirror, team sync through the own server                              |
+| `issue-sync`                                                         | P14     | GitHub, GitLab, Bitbucket, Jira, Redmine, Trello: issues as tasks (ADR-008) |
+| `example`                                                            | P0      | Template for plugin authors (dev only)                                      |
 
 ### 5.3 Plugin API
 
@@ -433,6 +433,24 @@ Legend: `[ ] open · [~] in progress · [x] done`
 
 ## Log
 
+- 2026-12-18 – **Trello, Redmine, Miro** (P14, ADR-008): issue-sync 1.5.0 with two more providers (`trello.ts`,
+  `redmine.ts`, shared calls in `http.ts`); start and due are merged fields, a service leaves out what it lacks
+  (`undefined`), a list can be the first section (`Provider.sections`). Fixed on the way: a failed push moved the base
+  (the next pull took the change back), a push settled an open conflict of the same task, an issue deleted there was
+  made again. New package `miro` 1.0.0: a board in a project tab, CSP `frame-src https://miro.com`. Checked against public
+  boards and tickets and against fakes; not tried with real accounts.
+- 2026-12-17 – **Deleting a synced project asks about the original:** `DeleteProjectDialog` (question in
+  `projectDeleteQuestion`, `project.remove`) offers "Also delete it in …" when a project source registers
+  `deletesOriginal`. `project.delete` takes `original` and emits `project.deleted` with the removed task and section
+  ids. Asana sync keeps them in `links.removed`; `pushProjectDeletions` deletes the Asana project 30 s on (`original`)
+  or only drops the links (`forgetProject`); `pushDeletions` and `pushSectionDeletions` skip them. Fixes deleting a
+  linked project deleting its tasks in Asana.
+- 2026-12-17 – **Project restore, project search, favourites:** `removeRestorable` in `deleteTasks.ts` keeps tasks
+  and projects a delete command removed for 30 s (`project.remove` / `project.restore`; the Asana sync waits through
+  `isRestorable`); archiving shows a message with "Restore". `searchWorkspace`'s limit counts per kind and the command
+  bar sorts its rows into one section per kind, so thousands of tasks no longer hide the projects. `app.searchProjects`
+  (`Mod+Shift+O`, `Tab+G`) opens it with `#`. Asana sync: a restored backup imports Asana's favourites; `addInOrder`
+  keeps their order.
 - 2026-12-17 – **Conflicts, plainer:** single values merge too (`CHOOSABLE`: an empty side takes the other, two values
   → the user picks from the project's sections / linked people or a date; `setLocal` moves a task between sections and
   refuses unknown values). `diffValue` lists each side against the base – for orders the base is `links.order`, entries

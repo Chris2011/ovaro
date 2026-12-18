@@ -174,10 +174,16 @@ export function registerProjectCommands(commands: CommandRegistry, store: Worksp
       title: 'commands.projectDelete',
       palette: false,
       undoable: true,
-      description: 'Deletes a project. Its tasks that live in no other project are deleted too.',
-      params: { type: 'object', properties: { id: PID }, required: ['id'] },
-      run: (p: { id: Id }) => {
+      description:
+        'Deletes a project. Its tasks that live in no other project are deleted too. A synced project stays in the app it syncs with (e.g. Asana) unless original is true.',
+      params: {
+        type: 'object',
+        properties: { id: PID, original: { type: 'boolean', description: 'Also delete it in the app it syncs with' } },
+        required: ['id'],
+      },
+      run: (p: { id: Id; original?: boolean }) => {
         const w = ws();
+        const taskIds: Id[] = [];
         const proj = project(p.id);
         if (proj.kind !== 'project') {
           throw new AppError('project.cannotDelete', 'My tasks cannot be deleted');
@@ -193,6 +199,7 @@ export function registerProjectCommands(commands: CommandRegistry, store: Worksp
               const drop = (id: Id) => {
                 w.tasks[id]?.subtaskIds.forEach(drop);
                 delete w.tasks[id];
+                taskIds.push(id);
               };
               drop(t.id);
             }
@@ -205,6 +212,7 @@ export function registerProjectCommands(commands: CommandRegistry, store: Worksp
         without(w.favorites, `project:${proj.id}`);
         without(w.recent, `project:${proj.id}`);
         delete w.projects[proj.id];
+        domainEvents.emit({ type: 'project.deleted', projectId: proj.id, taskIds, sectionIds: proj.sectionIds, original: !!p.original });
       },
     }),
     commands.register({

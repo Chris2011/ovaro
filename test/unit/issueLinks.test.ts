@@ -40,6 +40,12 @@ describe('issue links', () => {
     expect(issueOptions(ws, links, 'github', '#9')[0]?.insert).toBe('[acme/app#9 Fix login](https://x.test/a/9)');
   });
 
+  it('a Trello card shows no number: people do not know one', () => {
+    const board = { ...ws, projects: { ...ws.projects, a: project('a', 'Plans', 'trello') } } as unknown as Workspace;
+    const [card] = issueOptions(board, links, 'trello', 'login');
+    expect([card!.number, card!.insert]).toEqual(['', '[acme/app: Fix login](https://x.test/a/9)']);
+  });
+
   describe('typing the prefix', () => {
     afterEach(() => linkSources.splice(0));
 

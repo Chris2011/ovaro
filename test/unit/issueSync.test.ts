@@ -177,7 +177,39 @@ describe('issue sync: a project', () => {
     expect(commentWork(ws, links, 'p', [fresh], true).send).toEqual([]);
   });
 
-  it('drops the link of a deleted task or issue without deleting anything on the other side', () => {
+  it('a board list as first section counts as its milestone; dates come in and go out', () => {
+    const { ws, deps } = setup();
+    ws.sections.s!.name = 'To do';
+    const board = { ...known, milestones: ['To do', 'Done'] };
+    const card = { ...issue('1', 'A'), milestone: 'To do', start: '', due: '2026-12-24' };
+    const { created } = applyIncoming(ws, 'p', { create: [card], pull: [] }, board, deps);
+    const task = ws.tasks[created['1']!]!;
+    expect([task.dueOn, task.startOn, task.memberships[0]!.sectionId]).toEqual(['2026-12-24', undefined, 's']);
+    const links: Links = { ...emptyLinks(), tasks: { [task.id]: { projectId: 'p', key: '1', url: '', base: card } } };
+    expect(planSync(ws, links, board, [card], true)).toMatchObject({ push: [], pull: [] });
+    task.dueOn = undefined;
+    expect(planSync(ws, links, board, [card], true).push[0]!.values).toMatchObject({ milestone: 'To do', due: undefined });
+  });
+
+  it('a field the service does not have stays out: the task keeps its tags and dates', () => {
+    const { ws, deps } = setup();
+    const { created } = applyIncoming(ws, 'p', { create: [issue('1', 'A')], pull: [] }, known, deps);
+    const id = created['1']!;
+    ws.tags.x = { id: 'x', name: 'mine', color: 'blue' };
+    Object.assign(ws.tasks[id]!, { tagIds: ['x'], dueOn: '2026-12-24' });
+    const bare = { ...issue('1', 'A'), labels: undefined };
+    const links: Links = { ...emptyLinks(), tasks: { [id]: { projectId: 'p', key: '1', url: '', base: values('A', false, ['mine']) } } };
+    expect(planSync(ws, links, known, [bare], true)).toMatchObject({ push: [], pull: [], conflicts: [] });
+  });
+
+  it('a task whose issue was deleted there stays linked, so it does not come back as a new issue', () => {
+    const { ws, deps } = setup();
+    const { created } = applyIncoming(ws, 'p', { create: [issue('1', 'A')], pull: [] }, known, deps);
+    const links: Links = { ...emptyLinks(), tasks: { [created['1']!]: { projectId: 'p', key: '1', url: '', base: values('A') } } };
+    expect(planSync(ws, links, known, [], true)).toMatchObject({ push: [], unlink: [] });
+  });
+
+  it('drops the link of a deleted task without deleting anything on the other side', () => {
     const { ws } = setup();
     const links: Links = { ...emptyLinks(), tasks: { gone: { projectId: 'p', key: '9', url: '', base: values('x') } } };
     const plan = planSync(ws, links, known, [], true);

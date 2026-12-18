@@ -58,6 +58,7 @@ export const asanaSyncPlugin: Plugin = {
       apps: ['asana'],
       to: '/asana-sync',
       connected: (project) => connected.value.has(project.id),
+      deletesOriginal: true,
     });
     // a backup ("Download all projects") opens again under Import: its projects come in connected with Asana again
     const formats = ctx.services.get('formats');
@@ -75,6 +76,8 @@ export const asanaSyncPlugin: Plugin = {
           ...backup.result,
           imported: async () => {
             await sync.mergeLinks(backup.links);
+            // the backup has no favourites: Asana's stars come straight from Asana, when connected
+            await sync.importFavorites().catch(() => 0);
             await refresh();
           },
         };
@@ -423,7 +426,10 @@ export const asanaSyncPlugin: Plugin = {
     // a deleted task can be brought back for 30 seconds: its deletion goes to Asana after that
     let deletion: ReturnType<typeof setTimeout> | undefined;
     const sub = ctx.workspace.on((event) => {
-      if (event.type === 'task.deleted') {
+      if (event.type === 'project.deleted') {
+        void sync.recordRemoved(event.projectId, { original: event.original, taskIds: event.taskIds, sectionIds: event.sectionIds });
+      }
+      if (event.type === 'task.deleted' || event.type === 'project.deleted') {
         clearTimeout(deletion);
         deletion = setTimeout(() => void livePush(), 31_000);
       }

@@ -12,6 +12,7 @@ import {
   touchedHere,
 } from '../../plugins/asana-sync/src/plan';
 import { BACKUP_FORMAT, isBackup, readBackup } from '../../plugins/asana-sync/src/restore';
+import { addInOrder, forgetProject } from '../../plugins/asana-sync/src/sync';
 import { emptyLinks, type AsanaTask, type RemoteProject } from '../../plugins/asana-sync/src/types';
 import { formatFor, registerFormat } from '@/formats/formats';
 import { mergeFragment } from '@/formats/mergeFragment';
@@ -424,6 +425,30 @@ describe('Asana sync', () => {
     nas.likes = [];
     expect(localChanges(ws, links, projectId).changed).toEqual([{ id: nas.id, keys: ['liked'], fields: [] }]);
     expect(taskPayload(ws, links, nas, projectId, ['liked'])).toEqual({ liked: false });
+  });
+
+  it("stars Asana's favourites in Asana's order and leaves Ovaro's own where they are", () => {
+    const favorites = ['own', 'b'];
+    expect(addInOrder(favorites, ['a', 'b', 'c'])).toBe(2);
+    expect(favorites).toEqual(['own', 'a', 'b', 'c']);
+    const empty: string[] = [];
+    addInOrder(empty, ['x', 'y', 'z']);
+    expect(empty).toEqual(['x', 'y', 'z']);
+  });
+
+  it('forgets a project deleted here: its links, those of its sections and tasks – the rest stays', () => {
+    const links = emptyLinks();
+    Object.assign(links.projects, { P: '1', Q: '2' });
+    Object.assign(links.sections, { S: '10', T: '20' });
+    Object.assign(links.tasks, { a: '100', b: '200' });
+    Object.assign(links.order, { 'p:P': ['10'], 's:S': ['100'], 's:T': ['200'] });
+    links.removed.P = { original: false, taskIds: ['a'], sectionIds: ['S'] };
+    forgetProject(links, 'P');
+    expect(links.projects).toEqual({ Q: '2' });
+    expect(links.sections).toEqual({ T: '20' });
+    expect(links.tasks).toEqual({ b: '200' });
+    expect(links.order).toEqual({ 's:T': ['200'] });
+    expect(links.removed).toEqual({});
   });
 
   it('maps Asana colours', () => {

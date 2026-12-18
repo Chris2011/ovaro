@@ -8,6 +8,7 @@ moves the focus, and no Tab shortcut fires while you type in a field.
 | <kbd>Ctrl</kbd>+<kbd>K</kbd>                                                 | Command bar: search, open, run           |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> or Tab+K                       | Command bar with commands only           |
 | Tab+/                                                                        | Search                                   |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> or Tab+G                       | Search projects                          |
 | Tab+Q                                                                        | Quick add a task                         |
 | <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> | Undo / redo – every change, the AI's too |
 | Tab+H, Tab+Z, Tab+I                                                          | Go to Home, My tasks, Inbox              |

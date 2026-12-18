@@ -195,6 +195,8 @@ export interface Links {
   attachments: Record<string, Gid>;
   /** Order at the last sync, as gids: `p:<projectId>` its sections, `s:<sectionId>` the tasks in a section. */
   order: Record<string, Gid[]>;
+  /** Linked projects deleted here, by Ovaro id: `original` deletes them in Asana too, otherwise only the links go. */
+  removed: Record<string, { original: boolean; taskIds: string[]; sectionIds: string[] }>;
 }
 
 export const emptyLinks = (): Links => ({
@@ -213,6 +215,7 @@ export const emptyLinks = (): Links => ({
   conflicts: {},
   order: {},
   attachments: {},
+  removed: {},
 });
 
 /** gid → Ovaro id for one kind. */

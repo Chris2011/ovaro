@@ -2,19 +2,24 @@
 
 ## Repositories and tickets
 
-**More › GitHub, GitLab & co.** connects GitHub (also Enterprise), GitLab (also self-hosted), Bitbucket and Jira, with a
-token that is kept with your account on your Ovaro server – never in the workspace, so teammates do not see it.
+**More › GitHub, GitLab & co.** connects GitHub (also Enterprise), GitLab (also self-hosted), Bitbucket, Jira, Redmine and
+Trello, with a token that is kept with your account on your Ovaro server – never in the workspace, so teammates do not see it.
 
-- **Bring to Ovaro** turns a repository (or Jira project) into a project: its issues become the tasks – name, description, done, labels,
-  assignees (as people), milestones (as sections) and comments.
+- **Bring to Ovaro** turns a repository (Jira or Redmine project, Trello board) into a project: its issues become the tasks – name, description, done, labels,
+  assignees (as people), milestones (as sections; in Trello the lists) and comments, with Redmine and Trello also start and due date.
 - Choose whether it keeps syncing both ways (**Sync on**) or stays as it came in; switch any time. When a ticket was changed here and
   there, Ovaro shows both and you pick one – nothing is overwritten.
 - **Sync all** syncs every project whose sync is on.
 - **Link an issue while you write:** in a description or comment type `#gh` (GitHub), `#gl` (GitLab), `#bb`
-  (Bitbucket) or `#jira` and pick one of your imported issues, grouped by project; more words filter the list.
+  (Bitbucket), `#jira`, `#redmine` or `#trello` and pick one of your imported issues, grouped by project; more words filter the list.
 - Pull requests, discussions and code stay where they are; the project's **Repository** tab lists the open ones.
 - **Jira Cloud** does not answer web pages directly, so its calls go through your Ovaro server – nothing to set up.
   A self-hosted Jira works the same way once its host is in `OVARO_RELAY_HOSTS` ([Server and accounts](server.md)).
+- **Redmine** always goes through your Ovaro server: the Redmine needs https, its REST web service on
+  (**Administration › Settings › API**) and its host in `OVARO_RELAY_HOSTS`. Log in with your API access key.
+- **Trello** needs an API key (from a Power-Up you make at trello.com/power-ups/admin) and a token; with the key typed
+  in, Ovaro links to the page that gives you the token. Checklists, attachments and custom fields stay in Trello. To
+  bring a board over once, with its checklists, import its JSON export instead ([Import and export](import-export.md)).
 
 ![Repositories and tickets](../screenshots/issue-sync.png)
 
@@ -29,6 +34,12 @@ address's long random key is its only secret. The service must reach your Ovaro 
 address for this.
 
 More: [Repositories and tickets](../../plugins/issue-sync/README.md).
+
+## Miro boards
+
+With the plugin **Miro boards** a project gets a tab that shows a Miro board: **+** next to the tabs, **Miro board**,
+then paste the link of the board. It is live; Miro decides who may open or change it. Ovaro keeps only the link. More:
+[Miro boards](../../plugins/miro/README.md).
 
 ## Webhooks
 

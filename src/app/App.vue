@@ -11,6 +11,7 @@ import CornerItems from '@/shell/CornerItems.vue';
 import HubSidebar from '@/shell/HubSidebar.vue';
 import TopBar from '@/shell/TopBar.vue';
 import { OvButton, OvTooltipHost } from '@/shared/ui';
+import DeleteProjectDialog from '@/projects/DeleteProjectDialog.vue';
 import DeleteTaskDialog from '@/task/DeleteTaskDialog.vue';
 import QuickAddDialog from '@/task/QuickAddDialog.vue';
 import TaskPaneHost from '@/task/TaskPaneHost.vue';
@@ -56,6 +57,7 @@ const pageKey = (r: RouteLocationNormalizedLoaded) => `${String(r.name ?? r.matc
     <CommandPalette />
     <QuickAddDialog />
     <DeleteTaskDialog />
+    <DeleteProjectDialog />
     <NewProjectDialog />
     <HelpDialog />
     <TourOverlay />

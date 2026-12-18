@@ -30,6 +30,7 @@ const HIT_GROUP: Record<SearchHit['kind'], PaletteItem['group']> = {
   tag: 'tags',
   team: 'teams',
 };
+const GROUP_ORDER: PaletteItem['group'][] = ['here', 'projects', 'tasks', 'people', 'portfolios', 'goals', 'pages', 'tags', 'teams'];
 const HIT_ICON: Record<SearchHit['kind'], string> = {
   task: 'check-circle',
   project: 'board',
@@ -116,7 +117,7 @@ export function paletteItems(ws: Workspace, commands: CommandRegistry, query: st
   }
   const wanted = scope === 'people' ? 'user' : scope === 'projects' ? 'project' : scope === 'pages' ? 'page' : undefined;
   const hits = text
-    ? searchWorkspace(ws, text, 40, projectId).filter((h) => !wanted || h.kind === wanted)
+    ? searchWorkspace(ws, text, wanted ? 40 : 8, projectId).filter((h) => !wanted || h.kind === wanted)
     : wanted === 'user'
       ? Object.values(ws.users).map((u): SearchHit => ({ kind: 'user', id: u.id, title: u.name, context: u.email }))
       : wanted === 'project'
@@ -124,15 +125,18 @@ export function paletteItems(ws: Workspace, commands: CommandRegistry, query: st
             .filter((p) => p.kind === 'project')
             .map((p): SearchHit => ({ kind: 'project', id: p.id, title: p.name }))
         : Object.values(ws.pages).map((p): SearchHit => ({ kind: 'page', id: p.id, title: p.title }));
-  const things = hits.map((h) => ({
-    id: `${h.kind}:${h.id}`,
-    group: h.here ? ('here' as const) : HIT_GROUP[h.kind],
-    label: h.title,
-    hint: h.context,
-    icon: HIT_ICON[h.kind],
-    completed: h.completed,
-    ...openOf(h),
-  }));
+  const things = hits
+    .map((h) => ({
+      id: `${h.kind}:${h.id}`,
+      group: h.here ? ('here' as const) : HIT_GROUP[h.kind],
+      label: h.title,
+      hint: h.context,
+      icon: HIT_ICON[h.kind],
+      completed: h.completed,
+      ...openOf(h),
+    }))
+    // one section per kind, the open project's tasks and the projects first
+    .sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group));
   const create: PaletteItem[] =
     !scope && text
       ? [
@@ -147,5 +151,5 @@ export function paletteItems(ws: Workspace, commands: CommandRegistry, query: st
         ]
       : [];
   const cmds = scope ? [] : commandItems(commands, text).slice(0, 6);
-  return [...things.slice(0, 30), ...cmds, ...create];
+  return [...things, ...cmds, ...create];
 }

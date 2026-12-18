@@ -7,40 +7,46 @@
     "connected": "Connected",
     "addAccount": "Connect another account",
     "othersTitle": "Other linked projects",
-    "othersHint": "No connected account lists their repository. Connect the account again and they go on syncing.",
+    "othersHint": "No connected account lists their repository or board. Connect the account again and they go on syncing.",
     "linkEmpty": "No issues to link yet: bring a repository over under More › GitHub, GitLab & co.",
-    "description": "GitHub, GitLab, Bitbucket and Jira: issues become tasks and stay in sync; pull requests and code stay there.",
-    "intro": "Bring the issues of your GitHub, GitLab and Bitbucket repositories and your Jira projects in as tasks. Each repository becomes a project. Pull requests, discussions and code stay where they are – the project's Repository tab lists the open ones.",
+    "description": "GitHub, GitLab, Bitbucket, Jira, Redmine and Trello: issues and cards become tasks and stay in sync; pull requests and code stay there.",
+    "intro": "Bring the issues of your GitHub, GitLab and Bitbucket repositories, your Jira and Redmine projects and the cards of your Trello boards in as tasks. Each repository or board becomes a project. Pull requests, discussions and code stay where they are – the project's Repository tab lists the open ones.",
     "tab": "Repository",
-    "accountsTitle": "Connect GitHub, GitLab, Bitbucket or Jira",
+    "accountsTitle": "Connect GitHub, GitLab, Bitbucket, Jira, Redmine or Trello",
     "provider": "Service",
     "url": "Address",
     "urlHint": {
       "github": "https://github.com (or your GitHub Enterprise server)",
       "gitlab": "https://gitlab.com (or your own GitLab)",
       "bitbucket": "https://bitbucket.org",
-      "jira": "https://your-team.atlassian.net"
+      "jira": "https://your-team.atlassian.net",
+      "redmine": "https://redmine.your-company.com",
+      "trello": "https://trello.com"
     },
     "user": {
       "bitbucket": "Bitbucket user name (empty for an access token)",
-      "jira": "Your Jira e-mail"
+      "jira": "Your Jira e-mail",
+      "trello": "Trello API key"
     },
     "token": "Token",
     "tokenHint": {
       "github": "A personal access token with access to the repositories' issues (GitHub → Settings → Developer settings). Fine-grained: Issues read and write, Pull requests and Discussions read.",
       "gitlab": "A personal access token with the scope api (GitLab → Preferences → Access tokens).",
       "bitbucket": "An app password with Repositories read and Issues read and write – or a workspace access token (then leave the user name empty).",
-      "jira": "An API token (id.atlassian.com → Security → API tokens). Jira Cloud refuses calls from web pages, so Ovaro makes them through its server."
+      "jira": "An API token (id.atlassian.com → Security → API tokens). Jira Cloud refuses calls from web pages, so Ovaro makes them through its server.",
+      "redmine": "Your API access key (Redmine → My account → API access key; an admin turns on the REST web service under Administration → Settings → API). Redmine refuses calls from web pages, so Ovaro makes them through its server: your Redmine needs https, and its host goes into OVARO_RELAY_HOSTS there.",
+      "trello": "First the API key: make a Power-Up at trello.com/power-ups/admin and copy the key from its API key page. With the key typed in, Ovaro links to the page where Trello gives you the token. Treat the token like a password."
     },
+    "getToken": "Get the token from Trello",
     "connect": "Connect",
     "disconnect": "Remove",
-    "reposTitle": "Repositories",
-    "reposHint": "The issues of a repository become the tasks of a project. With the sync on, both sides stay the same: what you change here changes there, and the other way round.",
-    "filter": "Filter repositories",
+    "reposTitle": "Repositories and boards",
+    "reposHint": "The issues of a repository (the cards of a board) become the tasks of a project. With the sync on, both sides stay the same: what you change here changes there, and the other way round.",
+    "filter": "Filter repositories and boards",
     "keepSyncingAfter": "Keep new projects in sync",
     "keepSyncing": "Sync on",
     "loading": "Loading …",
-    "noRepos": "No repositories here.",
+    "noRepos": "No repositories or boards here.",
     "import": "Bring to Ovaro",
     "openProject": "Open",
     "never": "never",
@@ -62,7 +68,9 @@
       "closed": "Done",
       "labels": "Labels",
       "assignee": "Assignee",
-      "milestone": "Milestone"
+      "milestone": "Section (milestone, list)",
+      "start": "Start date",
+      "due": "Due date"
     },
     "conflictsFound": "{n} conflicts: changed here and there – nothing was overwritten.",
     "showConflicts": "Show",
@@ -117,7 +125,9 @@
       "notLinked": "This project is not linked to a repository.",
       "alreadyLinked": "This repository is already linked to “{project}”.",
       "jiraNeeds": "Jira needs the site address and your e-mail.",
-      "relayHost": "The Ovaro server does not relay to this address. Jira Cloud sites always work; other hosts go into OVARO_RELAY_HOSTS on the server."
+      "redmineNeeds": "Redmine needs the address of your server.",
+      "trelloNeeds": "Trello needs your API key next to the token.",
+      "relayHost": "The Ovaro server does not relay to this address. Jira Cloud sites always work; other https hosts (your Redmine, say) go into OVARO_RELAY_HOSTS on the server."
     }
   }
 }

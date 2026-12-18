@@ -315,7 +315,7 @@ export interface SearchHit {
   here?: boolean;
 }
 
-/** Plain substring search across names: the tasks of `projectId` (with subtasks) first, then best (prefix) hits first. */
+/** Plain substring search across names: the tasks of `projectId` (with subtasks) first, then best (prefix) hits first; at most `limit` hits of each kind. */
 export function searchWorkspace(ws: Workspace, query: string, limit = 30, projectId?: Id): SearchHit[] {
   const q = query.trim().toLowerCase();
   if (!q) {
@@ -367,9 +367,11 @@ export function searchWorkspace(ws: Workspace, query: string, limit = 30, projec
   for (const t of Object.values(ws.teams)) {
     consider({ kind: 'team', id: t.id, title: t.name }, t.name);
   }
+  // the limit counts per kind, so thousands of tasks never push the projects out
+  const count: Partial<Record<SearchHit['kind'], number>> = {};
   return hits
     .sort((a, b) => Number(!!b.here) - Number(!!a.here) || a.score - b.score || a.title.localeCompare(b.title))
-    .slice(0, limit)
+    .filter((h) => (count[h.kind] = (count[h.kind] ?? 0) + 1) <= limit)
     .map(({ score: _score, ...hit }) => hit);
 }
 
