@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveBase } from '../../plugins/asana-sync/src/merge';
+import { addConflict, resolveBase } from '../../plugins/asana-sync/src/merge';
 import {
   applyPull,
   deletedTasks,
@@ -266,6 +266,90 @@ describe('Asana sync', () => {
     resolveBase(links, app.id, links.conflicts[app.id]![0]!, 'ovaro');
     expect(links.conflicts[app.id]).toBeUndefined();
     expect(localChanges(ws, links, projectId).changed[0]!.keys).toEqual(['name', 'dueOn']);
+  });
+
+  it('keeping a value in Ovaro only leaves both sides alone until it is synced or Asana changes it again', () => {
+    const ws = createWorkspace('Test');
+    const links = emptyLinks();
+    const { projectId } = applyPull(ws, links, sample(), deps(ws));
+    const app = Object.values(ws.tasks).find((t) => t.name === 'ToDo App')!;
+    const there = (name: string) => {
+      const next = sample();
+      next.project.name = name;
+      next.tasks[0] = { ...next.tasks[0]!, name, modified_at: '2026-12-01T11:00:00.000Z' };
+      return applyPull(ws, links, next, deps(ws)).conflicts;
+    };
+    const sent = () => {
+      const plan = localChanges(ws, links, projectId);
+      return [plan.changed.length, plan.renamed.length];
+    };
+    const keep = () => [app.id, projectId].forEach((id) => (links.conflicts[id]![0]!.kept = true));
+    app.name = ws.projects[projectId]!.name = 'Mine';
+    expect(there('Theirs')).toBe(2);
+    keep();
+    // no question again, nothing taken, nothing sent – also after another change here
+    expect([there('Theirs'), sent()]).toEqual([0, [0, 0]]);
+    app.name = ws.projects[projectId]!.name = 'Mine, again';
+    expect([there('Theirs'), app.name, ws.projects[projectId]!.name, sent()]).toEqual([0, 'Mine, again', 'Mine, again', [0, 0]]);
+    // Asana changes it again: the user is asked again
+    expect([there('Theirs 2'), sent()]).toEqual([2, [0, 0]]);
+    keep();
+    // synced after all: now it goes out
+    for (const id of [app.id, projectId]) {
+      resolveBase(links, id, links.conflicts[id]![0]!, 'ovaro');
+    }
+    expect([there('Theirs 2'), sent()]).toEqual([0, [1, 1]]);
+    // both the same again: nothing left to keep
+    expect([there('Mine, again'), links.conflicts]).toEqual([0, {}]);
+  });
+
+  it('an ignored conflict is never asked about again, whatever Asana changes, until both sides agree', () => {
+    const ws = createWorkspace('Test');
+    const links = emptyLinks();
+    const { projectId } = applyPull(ws, links, sample(), deps(ws));
+    const app = Object.values(ws.tasks).find((t) => t.name === 'ToDo App')!;
+    const there = (name: string) => {
+      const next = sample();
+      next.tasks[0] = { ...next.tasks[0]!, name, modified_at: '2026-12-01T11:00:00.000Z' };
+      return applyPull(ws, links, next, deps(ws)).conflicts;
+    };
+    app.name = 'Mine';
+    expect(there('Theirs')).toBe(1);
+    Object.assign(links.conflicts[app.id]![0]!, { kept: true, ignored: true });
+    expect([there('Theirs 2'), there('Theirs 3'), app.name]).toEqual([0, 0, 'Mine']);
+    expect(links.conflicts[app.id]).toMatchObject([{ remote: 'Theirs 3', kept: true, ignored: true }]);
+    expect(localChanges(ws, links, projectId).changed).toEqual([]);
+    expect([there('Mine'), links.conflicts]).toEqual([0, {}]);
+  });
+
+  it('an order kept in Ovaro only stays, also when Asana gets a new task', () => {
+    const ws = createWorkspace('Test');
+    const links = emptyLinks();
+    const names = (...gids: string[]) => remote(gids.map((g) => task(g, g)));
+    const { projectId } = applyPull(ws, links, names('A', 'B', 'C'), deps(ws));
+    const section = ws.sections[ws.projects[projectId]!.sectionIds[0]!]!;
+    const order = () => section.taskIds.map((id) => ws.tasks[id]!.name).join('');
+    section.taskIds.reverse();
+    expect(applyPull(ws, links, names('B', 'A', 'C'), deps(ws)).conflicts).toBe(1);
+    links.conflicts[`s:${section.id}`]![0]!.kept = true;
+    expect([applyPull(ws, links, names('B', 'A', 'C', 'D'), deps(ws)).conflicts, order()]).toEqual([0, 'CBAD']);
+    expect(localChanges(ws, links, projectId).reorder.inSections).toEqual([]);
+    expect(applyPull(ws, links, names('A', 'B', 'C', 'D'), deps(ws)).conflicts).toBe(1);
+  });
+
+  it('sends nothing about a task deleted in Asana that is kept here, nor about its subtasks', () => {
+    const ws = createWorkspace('Test');
+    const links = emptyLinks();
+    const { projectId } = applyPull(ws, links, sample(), deps(ws));
+    const app = Object.values(ws.tasks).find((t) => t.name === 'ToDo App')!;
+    ws.tasks[app.subtaskIds[0]!]!.name = 'Login (here)';
+    app.name = 'Mine';
+    expect(localChanges(ws, links, projectId).changed).toHaveLength(2);
+    const conflict = { key: 'deletedThere', projectId, name: '', local: null, remote: null };
+    const texts = { localText: '', remoteText: '', localAt: '', remoteAt: '' };
+    expect(addConflict(links, app.id, { ...conflict, ...texts, kept: true })).toBe(0);
+    expect(addConflict(links, app.id, { ...conflict, ...texts })).toBe(0);
+    expect(localChanges(ws, links, projectId).changed).toEqual([]);
   });
 
   it('taking Asana in a conflict lets the next pull bring its value', () => {

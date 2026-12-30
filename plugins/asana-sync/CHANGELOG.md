@@ -31,6 +31,8 @@
 - The sync starts as soon as Ovaro opens instead of after three minutes, and at once when you switch it on.
 - **Sync all** with "Keep syncing afterwards" switches the sync on for projects from a restored backup too. The page
   counts for how many projects it is on.
+- The subtasks of a task deleted here and changed in Asana wait with it for your decision; the next sync no longer
+  deletes them in Asana.
 - **Deleting a connected project here no longer deletes its tasks in Asana.** The delete dialog asks: with "Also
   delete it in Asana" the project goes in Asana too (30 seconds later, as long as you can bring it back here);
   without, Asana keeps everything and only the connection ends. Needs Ovaro 0.9.1.

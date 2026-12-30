@@ -433,6 +433,12 @@ Legend: `[ ] open · [~] in progress · [x] done`
 
 ## Log
 
+- 2026-12-30 – **Conflicts: ignore:** `asana-sync.resolve` takes `keep: 'ignore'`: a kept conflict with `ignored`, which
+  stays kept whatever Asana changes. Listed closed at the end of the conflicts (`SyncKept` with `ignored`).
+- 2026-12-26 – **Conflicts: keep in Ovaro only:** `asana-sync.resolve` takes `keep: 'here'`, which marks the conflict
+  `kept` instead of settling it. An open conflict already holds a value back on both ways, so a kept one is simply not
+  asked again until Asana's side changes (`stillKept` in `merge.ts`). Fixed on the way: subtasks of a deletion that
+  waits for the user were deleted in Asana by the next sync.
 - 2026-12-25 – **"Connected" means connected:** `projectSync` / `isSynced` (`projectSource.ts`) are the one answer for
   header, sidebar group and badge; a plugin gives it with `ProjectSource.sync` (on, off, failed, disconnected, unknown)
   and `turnOn`. Asana sync: `syncIsOn` (links.auto and not paused) also decides what `pushLive` and the deletions send –

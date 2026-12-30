@@ -8,6 +8,7 @@ import {
   diffValue,
   dropConflict,
   fieldLabel,
+  keptKeys,
   keysOf,
   mergeConflict,
   mergeOrder,
@@ -347,9 +348,9 @@ export function createSync(ctx: PluginContext) {
       if (!gid || (await client.exists(gid))) {
         continue;
       }
-      if (touchedHere(ws(), links, id, r.value.projectId)) {
+      if (keptKeys(links, id).includes('deletedThere') || touchedHere(ws(), links, id, r.value.projectId)) {
         const task = ws().tasks[id]!;
-        addConflict(links, id, {
+        report.conflicts += addConflict(links, id, {
           key: 'deletedThere',
           projectId: r.value.projectId,
           name: task.name,
@@ -360,7 +361,6 @@ export function createSync(ctx: PluginContext) {
           localAt: task.modifiedAt,
           remoteAt: '',
         });
-        report.conflicts++;
       } else {
         gone.push(id);
         report.changes.push({ dir: 'in', name: ws().tasks[id]?.name ?? '', key: 'deleted', from: ws().tasks[id]?.name ?? '', to: '' });
@@ -402,7 +402,7 @@ export function createSync(ctx: PluginContext) {
     }
     const persist = () => saveLinks(links);
     const plan = localChanges(w, links, projectId);
-    const projectTreeIds = new Set(projectTree(w, projectId).map((t) => t.id));
+    const projectTreeIds = new Set(projectTree(w, projectId, links).map((t) => t.id));
     const done = report.pushed;
     for (const r of plan.renamed) {
       const theirs = r.kind === 'project' ? (await client.project(projectGid)).name : (await client.section(links.sections[r.id]!)).name;
@@ -835,11 +835,22 @@ export function createSync(ctx: PluginContext) {
   async function pushDeletions(links: Links, report: SyncReport, manual?: Id): Promise<void> {
     const w = ws();
     const idOf = invert(links.tasks);
+    // the subtasks of a task whose deletion waits for the user (or is kept here only) wait with it
+    const waits = (id: Id): boolean => {
+      let at: Id | undefined = id;
+      for (let i = 0; at && i < 60; i++) {
+        if (openKeys(links, at).has('deleted')) {
+          return true;
+        }
+        at = idOf[links.snapshots[at]?.parent ?? ''];
+      }
+      return false;
+    };
     // the tasks of a deleted project go with it (or stay in Asana): `pushProjectDeletions`
     const ofProjects = new Set(Object.values(links.removed).flatMap((r) => r.taskIds));
     const gone = Object.keys(links.tasks).filter(
       // an Ovaro before 0.8.0 does not know `isRestorable`
-      (id) => !w.tasks[id] && !isRestorable?.(id) && !ofProjects.has(id) && !openKeys(links, id).has('deleted') && !heldByPause(w, links, id, manual),
+      (id) => !w.tasks[id] && !isRestorable?.(id) && !ofProjects.has(id) && !waits(id) && !heldByPause(w, links, id, manual),
     );
     if (!gone.length) {
       return;
@@ -1072,15 +1083,28 @@ export function createSync(ctx: PluginContext) {
   }
 
   /**
-   * Settles a conflict: `ovaro` keeps the value here (sent to Asana), `asana` takes Asana's. For a task deleted here
-   * and changed in Asana, `ovaro` deletes it in Asana too and `asana` brings it back; for a task deleted in Asana and
-   * changed here, `ovaro` makes it anew in Asana and `asana` removes it here. Then the project is synced.
+   * Settles a conflict: `ovaro` sends the value here to Asana, `asana` takes Asana's; `here` keeps Ovaro's in Ovaro
+   * only – both sides stay as they are, and it can still be synced later; `ignore` does the same and never asks again,
+   * whatever Asana changes. For a task deleted here and changed in Asana, `ovaro` deletes it in Asana too and `asana`
+   * brings it back; for a task deleted in Asana and changed here, `ovaro` makes it anew in Asana and `asana` removes it
+   * here. Then the project is synced.
    */
-  async function resolve(id: Id, key: string, keep: 'ovaro' | 'asana' | 'merge', value?: unknown): Promise<SyncReport | undefined> {
+  async function resolve(
+    id: Id,
+    key: string,
+    keep: 'here' | 'ignore' | 'ovaro' | 'asana' | 'merge',
+    value?: unknown,
+  ): Promise<SyncReport | undefined> {
     const projectId = await exclusive(async () => {
       const links = await loadLinks();
       const conflict = links.conflicts[id]?.find((c) => c.key === key);
       if (!conflict) {
+        return undefined;
+      }
+      if (keep === 'here' || keep === 'ignore') {
+        conflict.kept = true;
+        conflict.ignored = keep === 'ignore';
+        await saveLinks(links);
         return undefined;
       }
       if (key === 'deleted') {

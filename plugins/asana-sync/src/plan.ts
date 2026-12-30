@@ -4,6 +4,7 @@ import {
   describe,
   dropConflict,
   fieldLabel,
+  keptKeys,
   keysOf,
   merge,
   mergeOrder,
@@ -222,12 +223,15 @@ export type SnapshotKey =
   | 'followers'
   | 'liked';
 
-/** The tasks of an Ovaro project: its top-level tasks and all their subtasks, parents before children. */
-export function projectTree(ws: Workspace, projectId: Id): Task[] {
+/**
+ * The tasks of an Ovaro project: its top-level tasks and all their subtasks, parents before children. With `links`
+ * without those deleted in Asana that wait for the user or are kept here only: nothing about them can be sent.
+ */
+export function projectTree(ws: Workspace, projectId: Id, links?: Links): Task[] {
   const project = ws.projects[projectId];
   const out: Task[] = [];
   const walk = (t: Task | undefined) => {
-    if (t && !out.includes(t)) {
+    if (t && !out.includes(t) && !(links && openKeys(links, t.id).has('deletedThere'))) {
       out.push(t);
       t.subtaskIds.forEach((id) => walk(ws.tasks[id]));
     }
@@ -329,7 +333,7 @@ export function applyPull(ws: Workspace, links: Links, remote: RemoteProject, de
     theirs: Gid[],
     label: (g: Gid) => string,
   ) => {
-    addConflict(links, id, {
+    result.conflicts += addConflict(links, id, {
       key,
       projectId: projectId!,
       name,
@@ -340,7 +344,16 @@ export function applyPull(ws: Workspace, links: Links, remote: RemoteProject, de
       localAt: '',
       remoteAt: '',
     });
-    result.conflicts++;
+  };
+
+  /** `mergeOrder` against the last sync; an order kept in Ovaro only stays apart until both agree. */
+  const orderWay = (id: string, key: 'sectionOrder' | 'taskOrder', local: Gid[], theirs: Gid[]) => {
+    const kept = keptKeys(links, id).includes(key);
+    const way = mergeOrder(kept ? [] : links.order[id], local, theirs);
+    if (way !== 'conflict') {
+      dropConflict(links, id, key);
+    }
+    return way;
   };
 
   /** Project and section names: merged against the name at the last sync, like task values. */
@@ -352,16 +365,17 @@ export function applyPull(ws: Workspace, links: Links, remote: RemoteProject, de
     set: (name: string) => void,
   ) => {
     const base = links.names[id];
+    const kept = keptKeys(links, id).includes(key);
     if (local === theirs) {
       links.names[id] = theirs;
       dropConflict(links, id, key);
-    } else if (base === undefined || local === base) {
+    } else if (!kept && (base === undefined || local === base)) {
       set(theirs);
       links.names[id] = theirs;
       dropConflict(links, id, key);
       result.changes.push({ dir: 'in', name: theirs, key, from: local, to: theirs });
-    } else if (theirs !== base) {
-      addConflict(links, id, {
+    } else if (kept || theirs !== base) {
+      result.conflicts += addConflict(links, id, {
         key,
         projectId: projectId!,
         name: local,
@@ -372,7 +386,6 @@ export function applyPull(ws: Workspace, links: Links, remote: RemoteProject, de
         localAt: '',
         remoteAt: '',
       });
-      result.conflicts++;
     }
     // else: renamed here only – the push sends it
   };
@@ -438,8 +451,9 @@ export function applyPull(ws: Workspace, links: Links, remote: RemoteProject, de
   }
   // section order: merged like a value (only Ovaro's change stays and goes to Asana; both → a conflict, Ovaro's stays)
   const gidsOf = (ids: Id[], map: Record<string, Gid>) => ids.map((id) => map[id]).filter((g): g is Gid => !!g);
-  const sectionWay = mergeOrder(
-    links.order[`p:${projectId}`],
+  const sectionWay = orderWay(
+    `p:${projectId}`,
+    'sectionOrder',
     gidsOf(project.sectionIds, links.sections),
     gidsOf(remoteSectionIds, links.sections),
   );
@@ -614,7 +628,7 @@ export function applyPull(ws: Workspace, links: Links, remote: RemoteProject, de
     }
     const old = links.snapshots[task.id];
     const before = isNew ? undefined : localSnapshot(ws, task, links, projectId!);
-    const m = before ? merge(old, before, snap) : { take: keysOf(snap), keep: [], conflicts: [], base: snap };
+    const m = before ? merge(old, before, snap, keptKeys(links, task.id)) : { take: keysOf(snap), keep: [], conflicts: [], base: snap };
     for (const key of m.take) {
       take(task, rt, key);
       if (!isNew) {
@@ -654,8 +668,7 @@ export function applyPull(ws: Workspace, links: Links, remote: RemoteProject, de
       localAt: task.modifiedAt,
       remoteAt: rt.modified_at ?? '',
     }));
-    setConflicts(links, task.id, conflicts);
-    result.conflicts += conflicts.length;
+    result.conflicts += setConflicts(links, task.id, conflicts);
     links.snapshots[task.id] = { ...m.base, remoteModifiedAt: snap.remoteModifiedAt };
     if (m.take.includes('followers')) {
       links.snapshots[task.id]!.followers = localSnapshot(ws, task, links, projectId!).followers;
@@ -694,7 +707,7 @@ export function applyPull(ws: Workspace, links: Links, remote: RemoteProject, de
     if (section) {
       const own = sectionOrder.get(sid) ?? [];
       const stays = section.taskIds.filter((id) => !placed.has(id) || inSection(id, sid));
-      const way = mergeOrder(links.order[`s:${sid}`], gidsOf(stays, links.tasks), gidsOf(own, links.tasks));
+      const way = orderWay(`s:${sid}`, 'taskOrder', gidsOf(stays, links.tasks), gidsOf(own, links.tasks));
       if (way === 'remote') {
         section.taskIds = [...own, ...stays.filter((id) => !own.includes(id))];
         links.order[`s:${sid}`] = gidsOf(own, links.tasks);
@@ -712,7 +725,7 @@ export function applyPull(ws: Workspace, links: Links, remote: RemoteProject, de
     if (own.length || t.subtaskIds.some((id) => placed.has(id))) {
       const stays = t.subtaskIds.filter((id) => !placed.has(id) || ws.tasks[id]?.parentId === t.id);
       // subtask order: merged like the order in a section
-      const way = mergeOrder(links.order[`t:${t.id}`], gidsOf(stays, links.tasks), gidsOf(own, links.tasks));
+      const way = orderWay(`t:${t.id}`, 'taskOrder', gidsOf(stays, links.tasks), gidsOf(own, links.tasks));
       if (way === 'remote') {
         t.subtaskIds = [...own, ...stays.filter((id) => !own.includes(id))];
         links.order[`t:${t.id}`] = gidsOf(own, links.tasks);
@@ -892,7 +905,7 @@ export interface PushPlan {
 
 export function localChanges(ws: Workspace, links: Links, projectId: Id): PushPlan {
   const project = ws.projects[projectId];
-  const tasks = projectTree(ws, projectId);
+  const tasks = projectTree(ws, projectId, links);
   const newTasks = tasks.filter((t) => !links.tasks[t.id]).map((t) => t.id);
   const changed = tasks
     .filter((t) => links.tasks[t.id] && links.snapshots[t.id])

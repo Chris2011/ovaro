@@ -68,11 +68,17 @@ export interface MergeResult {
   base: Snapshot;
 }
 
-export function merge(base: Snapshot | undefined, local: Values, remote: Snapshot): MergeResult {
+/** `kept`: keys whose value the user keeps in Ovaro only – they stay apart, whichever side changes. */
+export function merge(base: Snapshot | undefined, local: Values, remote: Snapshot, kept: string[] = []): MergeResult {
   const out: MergeResult = { take: [], keep: [], conflicts: [], base: { ...remote, fields: { ...remote.fields } } };
   for (const key of keysOf(base, local, remote)) {
     const [b, l, r] = [valueOf(base, key), valueOf(local, key), valueOf(remote, key)];
     if (same(l, r)) {
+      continue;
+    }
+    if (kept.includes(key)) {
+      out.conflicts.push(key);
+      setValue(out.base, key, b);
       continue;
     }
     // followers only come in as additions: nothing to take when Ovaro has all of Asana's already
@@ -166,17 +172,38 @@ export function mergeOrder(base: Gid[] | undefined, local: Gid[], remote: Gid[])
 /** The conflicts still open for a thing, by key. */
 export const openKeys = (links: Links, id: Id): Set<string> => new Set((links.conflicts[id] ?? []).map((c) => c.key));
 
-/** Adds a conflict (or replaces the one with the same key). */
-export function addConflict(links: Links, id: Id, conflict: Conflict): void {
-  links.conflicts[id] = [...(links.conflicts[id] ?? []).filter((c) => c.key !== conflict.key), conflict];
+/** The keys of a thing whose value the user keeps in Ovaro only. */
+export const keptKeys = (links: Links, id: Id): string[] => (links.conflicts[id] ?? []).filter((c) => c.kept).map((c) => c.key);
+
+/** A conflict found again stays kept in Ovaro only while Asana's side is still the one the user saw; an ignored one always. */
+function stillKept(links: Links, id: Id, conflict: Conflict): Conflict {
+  const old = links.conflicts[id]?.find((c) => c.key === conflict.key);
+  const unchanged =
+    old && ORDER_KEYS.includes(conflict.key)
+      ? mergeOrder([], old.remote as Gid[], conflict.remote as Gid[]) === 'remote' // new tasks there are no new order
+      : same(old?.remote, conflict.remote);
+  if (old?.ignored) {
+    return { ...conflict, kept: true, ignored: true };
+  }
+  return old?.kept && unchanged ? { ...conflict, kept: true } : conflict;
 }
 
-export function setConflicts(links: Links, id: Id, conflicts: Conflict[]): void {
-  if (conflicts.length) {
-    links.conflicts[id] = conflicts;
+/** Sets the conflicts of a thing; returns how many of them wait for the user. */
+export function setConflicts(links: Links, id: Id, conflicts: Conflict[]): number {
+  const next = conflicts.map((c) => stillKept(links, id, c));
+  if (next.length) {
+    links.conflicts[id] = next;
   } else {
     delete links.conflicts[id];
   }
+  return next.filter((c) => !c.kept).length;
+}
+
+/** Adds a conflict (or replaces the one with the same key); returns 1 when it waits for the user, 0 when it is kept. */
+export function addConflict(links: Links, id: Id, conflict: Conflict): number {
+  const next = stillKept(links, id, conflict);
+  links.conflicts[id] = [...(links.conflicts[id] ?? []).filter((c) => c.key !== conflict.key), next];
+  return next.kept ? 0 : 1;
 }
 
 export function dropConflict(links: Links, id: Id, key: string): void {

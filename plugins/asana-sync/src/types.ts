@@ -158,6 +158,10 @@ export interface Conflict {
   /** When each side last changed (ISO), to tell which is newer. */
   localAt: string;
   remoteAt: string;
+  /** The user keeps Ovaro's value here only: nothing goes in or out for it until they sync it or Asana changes it again. */
+  kept?: boolean;
+  /** Kept for good: the user does not care, so they are not asked again even when Asana changes it. */
+  ignored?: boolean;
 }
 
 /** One change a sync made, for the report: brought in from Asana or sent there. */

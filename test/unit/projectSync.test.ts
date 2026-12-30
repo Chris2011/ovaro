@@ -3,7 +3,7 @@ import type { DomainEvent, PluginContext, Project, Result, Workspace } from '@/p
 import { isSynced, projectSources, projectSync, registerProjectSource, type ProjectSource } from '@/projects/projectSource';
 import { createWorkspace } from '@/workspace/schema';
 import { asanaSyncPlugin, status } from '../../plugins/asana-sync/src/index';
-import { emptyLinks, type Links } from '../../plugins/asana-sync/src/types';
+import { emptyLinks, type Conflict, type Links } from '../../plugins/asana-sync/src/types';
 
 const project = (over: Partial<NonNullable<Project['source']>> | null = {}): Project =>
   ({ id: 'P', source: over ? { app: 'asana', label: 'Asana', id: '1', ...over } : undefined }) as Project;
@@ -137,5 +137,30 @@ describe('Asana sync: connected or not', () => {
 
     const again = await setup({ auto: true });
     expect(again.calls.length).toBeGreaterThan(0);
+  });
+
+  it.each(['here', 'ignore'])('a task kept deleted here only (%s) stays in Asana, its subtasks too', async (keep) => {
+    const values = { ...({} as Links['snapshots'][string]), fields: {}, remoteModifiedAt: '' };
+    const conflict = { key: 'deleted', projectId: '', name: 'Gone', local: null, remote: null };
+    const { execute, calls, answerWith } = await setup({
+      more: {
+        tasks: { G: '10', SUB: '11' },
+        snapshots: { G: { ...values, name: 'Gone', parent: null }, SUB: { ...values, name: 'Sub', parent: '10' } },
+        conflicts: { G: [{ ...conflict, localText: '—', remoteText: 'Gone', localAt: '', remoteAt: '' }] },
+      },
+    });
+    const kept = async () => ((await execute('asana-sync.conflicts')) as { value: Conflict[] }).value.map((c) => [c.kept, c.ignored]);
+    expect((await execute('asana-sync.resolve', { id: 'G', key: 'deleted', keep })).ok).toBe(true);
+    expect([calls, await kept()]).toEqual([[], [[true, keep === 'ignore']]]);
+    answerWith(
+      () => new Response(JSON.stringify({ data: { gid: '11', name: 'Sub', memberships: [], parent: { gid: '10' } } }), { status: 200 }),
+    );
+    await execute('asana-sync.sync', { projectId: 'P' });
+    expect(calls.length).toBeGreaterThan(0);
+    expect(calls.filter((c) => c.startsWith('DELETE'))).toEqual([]);
+    // and deleted there too once the user says so
+    await execute('asana-sync.resolve', { id: 'G', key: 'deleted', keep: 'ovaro' });
+    expect(calls.filter((c) => c.startsWith('DELETE'))).toHaveLength(1);
+    expect(await kept()).toEqual([]);
   });
 });

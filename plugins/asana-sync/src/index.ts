@@ -331,7 +331,7 @@ export const asanaSyncPlugin: Plugin = {
       palette: false,
       readOnly: true,
       description:
-        'Open sync conflicts: things changed in Ovaro and in Asana differently since the last sync (nothing was overwritten). Each has the id, key, both values as text and when each side changed.',
+        'Open sync conflicts: things changed in Ovaro and in Asana differently since the last sync (nothing was overwritten); `kept`: the user keeps it in Ovaro only, `ignored`: and does not want to be asked again. Each has the id, key, both values as text and when each side changed.',
       run: () => sync.conflicts(),
     });
     ctx.commands.register({
@@ -339,20 +339,24 @@ export const asanaSyncPlugin: Plugin = {
       title: 'asana-sync.commands.resolve',
       palette: false,
       description:
-        'Settles a sync conflict: keep "ovaro" sends the value here to Asana, "asana" takes the value in Asana, "merge" puts `value` (both merged, as asana-sync.conflicts offers it: text, or a list of gids) on both sides. Then the project is synced.',
+        'Settles a sync conflict: keep "here" keeps the value here in Ovaro only (nothing is sent; it can be synced later), "ignore" does the same and never asks again, "ovaro" sends the value here to Asana, "asana" takes the value in Asana, "merge" puts `value` (both merged, as asana-sync.conflicts offers it: text, or a list of gids) on both sides. After the last three the project is synced.',
       params: {
         type: 'object',
         properties: {
           id: { type: 'string' },
           key: { type: 'string' },
-          keep: { type: 'string', enum: ['ovaro', 'asana', 'merge'] },
+          keep: { type: 'string', enum: ['here', 'ignore', 'ovaro', 'asana', 'merge'] },
           value: {},
         },
         required: ['id', 'key', 'keep'],
       },
-      run: async (p: { id: string; key: string; keep: 'ovaro' | 'asana' | 'merge'; value?: unknown }) => {
-        if (!['ovaro', 'asana', 'merge'].includes(p.keep)) {
-          throw new AppError('command.failed', 'keep must be "ovaro", "asana" or "merge"');
+      run: async (p: { id: string; key: string; keep: 'here' | 'ignore' | 'ovaro' | 'asana' | 'merge'; value?: unknown }) => {
+        if (!['here', 'ignore', 'ovaro', 'asana', 'merge'].includes(p.keep)) {
+          throw new AppError('command.failed', 'keep must be "here", "ignore", "ovaro", "asana" or "merge"');
+        }
+        if (p.keep === 'here' || p.keep === 'ignore') {
+          await sync.resolve(p.id, p.key, p.keep);
+          return;
         }
         if (p.keep === 'merge' && !isMergeable(p.key)) {
           throw new AppError('command.failed', `${p.key} cannot be merged; keep "ovaro" or "asana"`);
