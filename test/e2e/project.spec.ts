@@ -69,8 +69,10 @@ test.describe('Ovaro project setup', () => {
     await page.mouse.move(box.x + box.width / 2, box.y + 200);
     await page.mouse.down();
     await page.mouse.move(box.x + box.width / 2 + 100, box.y + 200, { steps: 5 });
+    const saved = page.waitForResponse((r) => r.request().method() === 'PUT' && /\/settings\/.*sidebarWidth/.test(r.url()));
     await page.mouse.up();
     await expect(edge).toHaveAttribute('aria-valuenow', '340');
+    await saved;
     await page.reload();
     await expect(page.getByTestId('sidebar-resize')).toHaveAttribute('aria-valuenow', '340');
   });

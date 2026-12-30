@@ -433,6 +433,10 @@ Legend: `[ ] open · [~] in progress · [x] done`
 
 ## Log
 
+- 2026-12-25 – **"Connected" means connected:** `projectSync` / `isSynced` (`projectSource.ts`) are the one answer for
+  header, sidebar group and badge; a plugin gives it with `ProjectSource.sync` (on, off, failed, disconnected, unknown)
+  and `turnOn`. Asana sync: `syncIsOn` (links.auto and not paused) also decides what `pushLive` and the deletions send –
+  linked projects that were never switched on (restored backup) sent but never received. Syncs when the workspace opens.
 - 2026-12-18 – **Trello, Redmine, Miro** (P14, ADR-008): issue-sync 1.5.0 with two more providers (`trello.ts`,
   `redmine.ts`, shared calls in `http.ts`); start and due are merged fields, a service leaves out what it lacks
   (`undefined`), a list can be the first section (`Provider.sections`). Fixed on the way: a failed push moved the base

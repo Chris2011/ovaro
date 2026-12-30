@@ -108,6 +108,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   Many matching tasks no longer push the projects out.
 - Syncing repositories and tickets loses nothing when a call fails _(Repositories and tickets 1.5.0)_: the change goes
   out later, and one refused ticket no longer holds up the others.
+- **"Connected" means connected** _(Asana sync 1.4.0, Repositories and tickets 1.5.0)_: a project synced with another
+  app says so only while its sync is on and gets through, with the time of the last one. Otherwise it says
+  "Disconnected from …" with **Turn sync on**, or what is wrong. The sidebar's "Synced with …" goes by the same.
 - Restoring an Asana backup also stars the projects that are favourites in Asana _(Asana sync 1.4.0)_.
 
 ## [0.9.0] – 2026-12-10

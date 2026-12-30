@@ -31,7 +31,7 @@ updated: 2026-12-02
 | `ctx.ui.registerCreateItem({ id, label, icon, command })`                                            | an entry of the top bar's Create menu                                                 | –                                        |
 | `ctx.ui.registerProjectMenuItem({ id, label, icon, command })`                                       | the project's "…" menu; command gets `{ id, projectId }`                              | –                                        |
 | `ctx.ui.registerLinkSource({ id, prefix, find, empty })` | what `#<prefix>` offers to link in descriptions and comments | `plugins/issue-sync/src/index.ts` |
-| `ctx.ui.registerProjectSource({ id, apps, to, connected })` | a sync plugin: is a project with this `source.app` connected right now? (note under its name) | `plugins/asana-sync/src/index.ts` |
+| `ctx.ui.registerProjectSource({ id, apps, to, connected, sync, turnOn })` | a sync plugin: does a project with this `source.app` really sync right now? Everything that says "synced" asks `projectSync`, never `source.paused` | `plugins/asana-sync/src/index.ts` |
 | `ctx.ui.registerSettingsSection`, `ctx.ui.registerCornerItem`                                        | settings page; bottom-right corner (Ovi)                                              | `src/plugins/builtin/guide/index.ts`     |
 
 - Settings sections and corner items take a component wrapped in `defineAsyncComponent(() => import(…))`; a bare `() => import()` works only for routes.

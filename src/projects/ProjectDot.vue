@@ -3,19 +3,20 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { OvColorDot } from '@/shared/ui';
 import type { Project } from '@/workspace/types';
+import { isSynced } from './projectSource';
 
 /**
  * A project's colour; one from another app carries that app's initials in the lower right corner (A for Asana, GH, GL
  * …) – letters, not logos: Ovaro shows no other product's marks.
  */
-const { project } = defineProps<{ project: Pick<Project, 'color' | 'source'> }>();
+const { project } = defineProps<{ project: Project }>();
 const { t } = useI18n();
 const initials = computed(() => {
   const label = project.source?.label ?? '';
   return (label.match(/\p{Lu}/gu) ?? [label.charAt(0).toUpperCase()]).slice(0, 2).join('');
 });
 const title = computed(() =>
-  project.source ? t(project.source.paused ? 'project.fromApp' : 'project.syncedApp', { app: project.source.label }) : undefined,
+  project.source ? t(isSynced(project) ? 'project.syncedApp' : 'project.fromApp', { app: project.source.label }) : undefined,
 );
 </script>
 

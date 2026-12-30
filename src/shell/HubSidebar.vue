@@ -6,6 +6,7 @@ import { useServices } from '@/app/services';
 import { tr } from '@/shared/i18n/i18n';
 import ProjectDot from '@/projects/ProjectDot.vue';
 import ProjectMenuItems from '@/projects/ProjectMenuItems.vue';
+import { isSynced } from '@/projects/projectSource';
 import { SIDEBAR_WIDTH, useSettings } from '@/settings/settingsStore';
 import {
   OvButton,
@@ -123,14 +124,13 @@ const projectsByTeam = computed(() => {
     settings.sidebarSort,
   );
   // projects another app keeps in sync get a group per app ("Synced with GitHub"); imported ones whose sync is off do not
-  const synced = (p: (typeof projects)[number]) => !!p.source && !p.source.paused;
-  const apps = [...new Set(projects.filter(synced).map((p) => p.source!.label))].sort((a, b) => a.localeCompare(b));
+  const apps = [...new Set(projects.filter(isSynced).map((p) => p.source!.label))].sort((a, b) => a.localeCompare(b));
   const bySource = apps.map((app) => ({
     id: `source:${app}`,
     name: t('nav.syncedGroup', { app }),
-    projects: projects.filter((p) => synced(p) && p.source!.label === app),
+    projects: projects.filter((p) => isSynced(p) && p.source!.label === app),
   }));
-  const own = projects.filter((p) => !synced(p));
+  const own = projects.filter((p) => !isSynced(p));
   const groups = teams.value.map((team) => ({ id: team.id, name: team.name, projects: own.filter((p) => p.teamId === team.id) }));
   const loose = own.filter((p) => !p.teamId || !store.ws.teams[p.teamId]);
   return [...(loose.length ? [{ id: 'none', name: t('nav.noTeam'), projects: loose }] : []), ...groups, ...bySource].filter(

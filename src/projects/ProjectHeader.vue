@@ -8,7 +8,7 @@ import type { Project } from '@/workspace/types';
 import { useWorkspaceStore } from '@/workspace/workspaceStore';
 import ProjectCustomize from './ProjectCustomize.vue';
 import ProjectMenuItems from './ProjectMenuItems.vue';
-import { projectSources } from './projectSource';
+import { isSynced, projectSync } from './projectSource';
 import ProjectShare from './ProjectShare.vue';
 
 /**
@@ -17,7 +17,7 @@ import ProjectShare from './ProjectShare.vue';
  */
 const { project, split = false } = defineProps<{ project: Project; split?: boolean }>();
 const emit = defineEmits<{ split: [] }>();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const { run } = useServices();
 const store = useWorkspaceStore();
 const colorOpen = shallowRef(false);
@@ -29,19 +29,23 @@ const starred = computed(() => store.ws.favorites.includes(`project:${project.id
 const status = computed(() => (project.statusId ? store.ws.statusUpdates[project.statusId] : undefined));
 const members = computed(() => project.memberIds.map((id) => store.ws.users[id]).filter((u) => !!u));
 const STATUS_COLOR: Record<string, string> = { on_track: 'green', at_risk: 'yellow', off_track: 'red', on_hold: 'blue', complete: 'blue' };
-/** The sync of a project from another app: connected, not connected, or no plugin here that could say. */
+const SYNC_NOTE = {
+  on: { text: 'project.syncNote', link: 'project.syncStatus', icon: 'repeat' },
+  off: { text: 'project.syncPaused', link: 'project.syncStatus', icon: 'ban' },
+  failed: { text: 'project.syncFailed', link: 'project.syncStatus', icon: 'bell' },
+  disconnected: { text: 'project.syncOff', link: 'project.syncConnect', icon: 'ban' },
+  unknown: { text: 'project.syncUnknown', link: 'project.syncPlugins', icon: 'bell' },
+} as const;
+/** The sync of a project from another app, as it really is; nothing for the moment its plugin still looks it up. */
 const sync = computed(() => {
-  const app = project.source?.paused ? undefined : project.source?.app;
-  if (!app) {
+  const s = projectSync(project);
+  if (!s || (s.state === 'unknown' && s.source)) {
     return undefined;
   }
-  const source = projectSources.find((s) => s.apps.includes(app));
-  if (!source) {
-    return { text: 'project.syncUnknown', link: 'project.syncPlugins', to: '/plugins?tab=available', on: false };
-  }
-  return source.connected(project)
-    ? { text: 'project.syncNote', link: 'project.syncStatus', to: source.to, on: true }
-    : { text: 'project.syncOff', link: 'project.syncConnect', to: source.to, on: false };
+  const last =
+    s.syncedAt && new Date(s.syncedAt).toLocaleString(locale.value, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const turnOn = s.state === 'off' ? s.source?.turnOn : undefined;
+  return { ...SYNC_NOTE[s.state], on: s.state === 'on', error: s.error ?? '', last, turnOn, to: s.source?.to ?? '/plugins?tab=available' };
 });
 </script>
 
@@ -93,10 +97,10 @@ const sync = computed(() => {
       target="_blank"
       rel="noopener noreferrer"
       class="flex items-center gap-1 rounded-full bg-base-200 px-2 py-0.5 text-xs hover:bg-base-300"
-      :title="t(project.source.paused ? 'project.importedFrom' : 'project.syncedWith', { app: project.source.label })"
+      :title="t(isSynced(project) ? 'project.syncedWith' : 'project.importedFrom', { app: project.source.label })"
       data-testid="project-source"
     >
-      <OvIcon :name="project.source.paused ? 'download' : 'repeat'" :size="12" />{{ project.source.label }}
+      <OvIcon :name="isSynced(project) ? 'repeat' : 'download'" :size="12" />{{ project.source.label }}
     </OvButton>
     <div class="ml-auto flex items-center gap-2">
       <OvButton
@@ -143,10 +147,14 @@ const sync = computed(() => {
       data-testid="project-sync-note"
       :data-connected="sync.on"
     >
-      <OvIcon :name="sync.on ? 'repeat' : 'bell'" :size="12" class="mt-0.5 shrink-0" />
+      <OvIcon :name="sync.icon" :size="12" class="mt-0.5 shrink-0" />
       <span>
-        {{ t(sync.text, { app: project.source.label }) }}
-        <OvButton variant="bare" :to="sync.to" class="underline" data-testid="project-sync-link">{{ t(sync.link) }}</OvButton>
+        {{ t(sync.text, { app: project.source.label, error: sync.error }) }}
+        <template v-if="sync.last">{{ t('project.syncLast', { when: sync.last }) }}</template>
+        <OvButton v-if="sync.turnOn" variant="bare" class="ml-1 underline" data-testid="project-sync-on" @click="sync.turnOn(project)">{{
+          t('project.syncTurnOn')
+        }}</OvButton>
+        <OvButton v-else variant="bare" :to="sync.to" class="ml-1 underline" data-testid="project-sync-link">{{ t(sync.link) }}</OvButton>
       </span>
     </p>
   </header>
