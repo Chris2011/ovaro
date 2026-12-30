@@ -14,6 +14,11 @@
   changed stay in both versions for you to edit –, lists (tags, followers, dependencies) take what each side added or
   removed, and a single value (section, assignee, start or due date) takes the side that has one; when both have one,
   you choose it. The merged value goes to both sides.
+- **Keep in Ovaro** next to **Sync to Asana** in a conflict: both sides stay as they are and nothing is sent. What you
+  keep is listed under "Kept in Ovaro only", where you can still sync it either way. If Asana changes it again, Ovaro
+  asks you again.
+- **Ignore** a conflict you do not care about: both sides stay as they are and Ovaro never asks about it again, even if
+  Asana changes it. Ignored ones are in a closed list on the Asana page, where you can still sync them.
 - **Only the differences:** each side of a conflict lists just what changed since the last sync – new, removed or
   moved, with the place in an order and how many entries there are now –, by name, not by id.
 - Changes and conflicts are marked as in git – **+ added**, **− deleted**, **~ changed** – and name their project.
@@ -31,6 +36,7 @@
 - The sync starts as soon as Ovaro opens instead of after three minutes, and at once when you switch it on.
 - **Sync all** with "Keep syncing afterwards" switches the sync on for projects from a restored backup too. The page
   counts for how many projects it is on.
+- The buttons of a conflict say what they do: **Sync to Asana** and **Sync to Ovaro**.
 - The subtasks of a task deleted here and changed in Asana wait with it for your decision; the next sync no longer
   deletes them in Asana.
 - **Deleting a connected project here no longer deletes its tasks in Asana.** The delete dialog asks: with "Also

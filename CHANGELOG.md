@@ -111,6 +111,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **"Connected" means connected** _(Asana sync 1.4.0, Repositories and tickets 1.5.0)_: a project synced with another
   app says so only while its sync is on and gets through, with the time of the last one. Otherwise it says
   "Disconnected from …" with **Turn sync on**, or what is wrong. The sidebar's "Synced with …" goes by the same.
+- Sync conflicts with Asana _(Asana sync 1.4.0)_: **Keep in Ovaro** now sends nothing; next to it are **Sync to Asana**
+  and **Sync to Ovaro**. What you keep stays listed on the Asana page and can be synced later. **Ignore** leaves both
+  sides as they are and never asks again.
 - Restoring an Asana backup also stars the projects that are favourites in Asana _(Asana sync 1.4.0)_.
 
 ## [0.9.0] – 2026-12-10

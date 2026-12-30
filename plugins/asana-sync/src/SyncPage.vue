@@ -7,6 +7,7 @@ import { toColor } from './plan';
 import SyncChanges from './SyncChanges.vue';
 import SyncConflicts from './SyncConflicts.vue';
 import type { SyncReport } from './sync';
+import type { Conflict } from './types';
 
 interface RemoteRow {
   gid: string;
@@ -210,8 +211,9 @@ watch(
   () => status.value.busy,
   async (busy) => {
     if (!busy && conflictsBox.value) {
-      const r = await ctx.commands.execute<unknown[]>('asana-sync.conflicts');
-      newConflicts.value = r.ok && r.value.length > (conflictsBox.value?.count ?? 0) ? r.value.length : 0;
+      const r = await ctx.commands.execute<Conflict[]>('asana-sync.conflicts');
+      const open = r.ok ? r.value.filter((c) => !c.kept).length : 0;
+      newConflicts.value = open > (conflictsBox.value?.count ?? 0) ? open : 0;
     }
   },
 );
