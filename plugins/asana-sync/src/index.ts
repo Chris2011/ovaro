@@ -5,8 +5,10 @@ import { createApi } from './api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import { isMergeable } from './merge';
+import { syncIsOn } from './plan';
 import { isBackup, readBackup, type AsanaBackup } from './restore';
 import { addReport, createSync, emptyReport, type SyncReport } from './sync';
+import type { Links } from './types';
 import pkg from '../package.json';
 
 /** What the page shows while a sync runs and after it. */
@@ -43,11 +45,24 @@ export const asanaSyncPlugin: Plugin = {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
     const sync = createSync(ctx);
-    // the projects connected with Asana right now: a token, and a link to the project there
-    const connected = shallowRef(new Set<string>());
+    // what the projects say about their sync; nothing until it is loaded
+    const info = shallowRef<{ token: boolean; links: Links }>();
     const refresh = async () => {
       const [c, links] = await Promise.all([sync.connection(), sync.loadLinks()]);
-      connected.value = new Set(c.token ? Object.keys(links.projects) : []);
+      info.value = { token: !!c.token, links };
+    };
+    /** Why the last try did not get through, by project; under '*' what stops them all (no network, a refused token). */
+    const failed = shallowRef<Record<string, string>>({});
+    const note = (projectIds: string[], error?: unknown) => {
+      const next = { ...failed.value };
+      ['*', ...projectIds].forEach((id) => delete next[id]);
+      if (error) {
+        const app = error instanceof AppError ? error : undefined;
+        const text = app ? ctx.i18n.t(`errors.${app.code}`, app.params) : String(error);
+        const all = ['asana-sync.offline', 'asana-sync.unauthorized'].includes(app?.code ?? '');
+        (all ? ['*'] : projectIds).forEach((id) => (next[id] = text));
+      }
+      failed.value = next;
     };
     const stopWatch = watch([() => (ctx.workspace.get() as Workspace).id, () => status.value.busy], () => void refresh(), {
       immediate: true,
@@ -57,7 +72,23 @@ export const asanaSyncPlugin: Plugin = {
       id: 'source',
       apps: ['asana'],
       to: '/asana-sync',
-      connected: (project) => connected.value.has(project.id),
+      connected: (project) => !!info.value?.token && !!info.value.links.projects[project.id],
+      sync: (project) => {
+        if (!info.value) {
+          return { state: 'unknown' };
+        }
+        const { token, links } = info.value;
+        const syncedAt = links.syncedAt[project.id];
+        if (!token || !links.projects[project.id]) {
+          return { state: 'disconnected', syncedAt };
+        }
+        if (!syncIsOn(ctx.workspace.get() as Workspace, links, project.id)) {
+          return { state: 'off', syncedAt };
+        }
+        const error = failed.value['*'] ?? failed.value[project.id];
+        return error ? { state: 'failed', syncedAt, error } : { state: 'on', syncedAt };
+      },
+      turnOn: (project) => ctx.commands.execute('asana-sync.setAuto', { projectId: project.id, on: true }),
       deletesOriginal: true,
     });
     // a backup ("Download all projects") opens again under Import: its projects come in connected with Asana again
@@ -87,9 +118,11 @@ export const asanaSyncPlugin: Plugin = {
       status.value = { busy: true, projectId };
       try {
         const report = await job();
+        note(projectId ? [projectId] : []);
         status.value = { busy: false, projectId: projectId ?? report.pulled?.projectId, report };
         return report;
       } catch (error) {
+        note(projectId ? [projectId] : [], error);
         status.value = { busy: false, projectId, error: error instanceof Error ? error.message : String(error) };
         throw error;
       }
@@ -208,6 +241,7 @@ export const asanaSyncPlugin: Plugin = {
     const setAuto = async (projectId: string, on: boolean) => {
       await sync.setAuto(projectId, on);
       await ctx.commands.execute('asana-sync.markPaused', { projectId, paused: !on });
+      await refresh();
     };
     ctx.commands.register({
       id: 'asana-sync.sync',
@@ -224,17 +258,27 @@ export const asanaSyncPlugin: Plugin = {
       id: 'asana-sync.publish',
       title: 'asana-sync.commands.publish',
       palette: false,
-      description: 'Creates an Ovaro project in the chosen Asana workspace and sends all its tasks there; afterwards it stays linked.',
+      description: 'Creates an Ovaro project in the chosen Asana workspace and sends all its tasks there; afterwards both stay in sync.',
       params: { type: 'object', properties: { projectId: { type: 'string' } }, required: ['projectId'] },
-      run: (p: { projectId: string }) => run(p.projectId, () => sync.publishProject(p.projectId)),
+      run: async (p: { projectId: string }) => {
+        const report = await run(p.projectId, () => sync.publishProject(p.projectId));
+        await setAuto(p.projectId, true);
+        return report;
+      },
     });
     ctx.commands.register({
       id: 'asana-sync.setAuto',
       title: 'asana-sync.commands.setAuto',
       palette: false,
       remote: false,
+      description: 'Switches the sync of a linked project on (it syncs right away) or off.',
       params: { type: 'object', properties: { projectId: { type: 'string' }, on: { type: 'boolean' } }, required: ['projectId', 'on'] },
-      run: (p: { projectId: string; on: boolean }) => setAuto(p.projectId, p.on),
+      run: async (p: { projectId: string; on: boolean }) => {
+        await setAuto(p.projectId, p.on);
+        if (p.on) {
+          void ctx.commands.execute('asana-sync.sync', { projectId: p.projectId });
+        }
+      },
     });
     ctx.commands.register({
       id: 'asana-sync.syncAll',
@@ -242,7 +286,7 @@ export const asanaSyncPlugin: Plugin = {
       category: 'app',
       remote: false,
       description:
-        'Syncs every linked project whose sync is on and mirrors the Asana projects not here yet (auto: whether those keep syncing). Projects with the sync off stay as they are.',
+        'Syncs every linked project whose sync is not switched off and mirrors the Asana projects not here yet (auto: whether those, and linked ones never switched on or off, keep syncing). Projects with the sync off stay as they are.',
       params: { type: 'object', properties: { auto: { type: 'boolean' } } },
       run: async (p: { auto?: boolean }) => {
         const c = await sync.connection();
@@ -265,13 +309,17 @@ export const asanaSyncPlugin: Plugin = {
             status.value = { busy: true, step };
             const report = id ? await sync.syncProject(id) : await sync.pullProject(r.gid);
             sum = addReport(sum, report);
-            if (!id && report.pulled?.projectId && p.auto !== undefined) {
-              await setAuto(report.pulled.projectId, p.auto);
+            // new here, or from a restored backup: nobody has said yet whether it keeps syncing
+            const projectId = id ?? report.pulled?.projectId;
+            if (projectId && p.auto !== undefined && links.auto[projectId] === undefined) {
+              await setAuto(projectId, p.auto);
             }
           }
+          note(jobs.flatMap((r) => linked[r.gid] ?? []));
           status.value = { busy: false, report: sum };
           return { projects: jobs.length, conflicts: sum.conflicts };
         } catch (error) {
+          note([], error);
           status.value = { busy: false, error: error instanceof Error ? error.message : String(error) };
           throw error;
         }
@@ -381,6 +429,12 @@ export const asanaSyncPlugin: Plugin = {
       }
     };
     const timer = useIntervalFn(() => void autoSync(), 3 * 60_000);
+    // and as soon as the workspace opens: what the projects say about their sync is true from the start
+    const stopFirst = watch(
+      () => (ctx.workspace.get() as Workspace).id,
+      () => void autoSync(),
+      { immediate: true },
+    );
 
     // live push: every change to a linked project goes to Asana a moment later (changes close together go as one)
     const dirty = new Set<string>();
@@ -406,6 +460,7 @@ export const asanaSyncPlugin: Plugin = {
       }
       status.value = { busy: true, step: ctx.i18n.t('asana-sync.livePushing') };
       try {
+        // clears no failure: it may have had nothing to send, so it proves no connection – the next sync does
         const report = await sync.pushLive(projectIds);
         status.value = { busy: false, step: '' };
         if (report.conflicts) {
@@ -419,6 +474,7 @@ export const asanaSyncPlugin: Plugin = {
         }
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
+        note(projectIds, error);
         status.value = { busy: false, error: message };
         ctx.ui.toast({ kind: 'error', text: 'asana-sync.livePushFailed', params: { error: message } });
       }
@@ -456,6 +512,7 @@ export const asanaSyncPlugin: Plugin = {
     void sync.rememberAllNames().catch(() => undefined);
     stop = () => {
       stopWatch();
+      stopFirst();
       timer.pause();
       sub.dispose();
       clearTimeout(pending);

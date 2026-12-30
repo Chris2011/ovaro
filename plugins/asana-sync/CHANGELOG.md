@@ -23,6 +23,14 @@
 ### Fixed
 
 - The Asana page shows the projects of the workspace you switched to, not those of the one before.
+- **A project says "connected" only when it really syncs.** Until now a token and a link were enough: projects from a
+  restored backup said so although their sync was never switched on. Now they say "Disconnected from Asana" with
+  **Turn sync on** next to it, and a sync that does not get through says so and why, with the time of the last one.
+- A project whose sync was never switched on sent changes to Asana but got none back. Now nothing goes in or out by
+  itself while the sync is off; what changed meanwhile goes out once it is on, or with **Sync now**.
+- The sync starts as soon as Ovaro opens instead of after three minutes, and at once when you switch it on.
+- **Sync all** with "Keep syncing afterwards" switches the sync on for projects from a restored backup too. The page
+  counts for how many projects it is on.
 - **Deleting a connected project here no longer deletes its tasks in Asana.** The delete dialog asks: with "Also
   delete it in Asana" the project goes in Asana too (30 seconds later, as long as you can bring it back here);
   without, Asana keeps everything and only the connection ends. Needs Ovaro 0.9.1.

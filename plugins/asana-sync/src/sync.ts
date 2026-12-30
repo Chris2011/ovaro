@@ -24,6 +24,7 @@ import {
   applyPull,
   deletedTasks,
   heldByPause,
+  syncIsOn,
   fromColor,
   toColor,
   localChanges,
@@ -831,15 +832,14 @@ export function createSync(ctx: PluginContext) {
    * for the task and its subtasks). Otherwise the deletion waits for the user as a conflict. A task that can still be
    * brought back (30 seconds) waits too: in Asana a deletion cannot be taken back with its comments.
    */
-  async function pushDeletions(links: Links, report: SyncReport): Promise<void> {
+  async function pushDeletions(links: Links, report: SyncReport, manual?: Id): Promise<void> {
     const w = ws();
     const idOf = invert(links.tasks);
     // the tasks of a deleted project go with it (or stay in Asana): `pushProjectDeletions`
     const ofProjects = new Set(Object.values(links.removed).flatMap((r) => r.taskIds));
     const gone = Object.keys(links.tasks).filter(
       // an Ovaro before 0.8.0 does not know `isRestorable`
-      (id) =>
-        !w.tasks[id] && !isRestorable?.(id) && !ofProjects.has(id) && !openKeys(links, id).has('deleted') && !heldByPause(w, links, id),
+      (id) => !w.tasks[id] && !isRestorable?.(id) && !ofProjects.has(id) && !openKeys(links, id).has('deleted') && !heldByPause(w, links, id, manual),
     );
     if (!gone.length) {
       return;
@@ -930,10 +930,16 @@ export function createSync(ctx: PluginContext) {
   }
 
   /** Sections deleted here are deleted in Asana once they are empty there (their tasks were moved by the push). */
-  async function pushSectionDeletions(links: Links, report: SyncReport): Promise<void> {
+  async function pushSectionDeletions(links: Links, report: SyncReport, manual?: Id): Promise<void> {
     // the sections of a deleted project go with it (or stay in Asana)
     const ofProjects = new Set(Object.values(links.removed).flatMap((r) => r.sectionIds));
-    const gone = Object.keys(links.sections).filter((id) => !ws().sections[id] && !ofProjects.has(id));
+    // those of projects whose sync is off wait
+    const waiting = new Set(
+      Object.keys(links.projects)
+        .filter((id) => id !== manual && !syncIsOn(ws(), links, id))
+        .flatMap((id) => links.order[`p:${id}`] ?? []),
+    );
+    const gone = Object.keys(links.sections).filter((id) => !ws().sections[id] && !ofProjects.has(id) && !waiting.has(links.sections[id]!));
     if (!gone.length) {
       return;
     }
@@ -964,7 +970,7 @@ export function createSync(ctx: PluginContext) {
 
   /**
    * Sends what changed here right away: deletions (when Asana did not change those tasks), then each changed linked
-   * project, then deleted sections. Unlinked projects are skipped.
+   * project, then deleted sections. Projects that are not linked or have their sync off are skipped.
    */
   const pushLive = (projectIds: Id[]): Promise<SyncReport> =>
     exclusive(async () => {
@@ -973,7 +979,7 @@ export function createSync(ctx: PluginContext) {
       try {
         await pushDeletions(links, report);
         await pushProjectDeletions(links, report);
-        for (const projectId of projectIds.filter((id) => links.projects[id] && ws().projects[id] && !ws().projects[id]!.source?.paused)) {
+        for (const projectId of projectIds.filter((id) => links.projects[id] && ws().projects[id] && syncIsOn(ws(), links, id))) {
           const from = report.changes.length;
           await push(projectId, links, report);
           inProject(report, projectId, from);
@@ -1125,13 +1131,13 @@ export function createSync(ctx: PluginContext) {
       }
       const report = emptyReport();
       try {
-        await pushDeletions(links, report);
+        await pushDeletions(links, report, projectId);
         await pushProjectDeletions(links, report);
         const from = report.changes.length;
         await pull(gid, links, report, onProgress);
         await push(projectId, links, report);
         inProject(report, projectId, from);
-        await pushSectionDeletions(links, report);
+        await pushSectionDeletions(links, report, projectId);
         return report;
       } finally {
         await saveLinks(links);

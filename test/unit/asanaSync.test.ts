@@ -191,8 +191,11 @@ describe('Asana sync', () => {
     ws.tasks[app!.id] = app!;
     expect(deletedTasks(ws, links, [app!.id])).toEqual([]);
     // the sync of the project is off: deletions there wait (subtasks through their top parent)
-    expect(heldByPause(ws, links, deep!.id)).toBe(false);
     const project = Object.values(ws.projects).find((p) => p.source?.app === 'asana')!;
+    // never switched on (a restored backup) is off as well; a sync by hand sends them
+    expect([heldByPause(ws, links, deep!.id), heldByPause(ws, links, deep!.id, project.id)]).toEqual([true, false]);
+    links.auto[project.id] = true;
+    expect(heldByPause(ws, links, deep!.id)).toBe(false);
     project.source!.paused = true;
     expect([heldByPause(ws, links, app!.id), heldByPause(ws, links, deep!.id)]).toEqual([true, true]);
   });

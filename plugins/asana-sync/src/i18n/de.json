@@ -21,7 +21,7 @@
     "busy": "Synchronisiere… {n} Aufgaben gelesen",
     "report": "Fertig: {created} neu und {updated} geändert hier, {removed} entfernt; {pushedNew} neue und {pushedChanged} geänderte Aufgaben und {comments} Kommentare an Asana gesendet.",
     "remoteProjects": "Projekte in Asana",
-    "projectCount": "Ein Projekt, davon {linked} hier verbunden | {total} Projekte, davon {linked} hier verbunden",
+    "projectCount": "Ein Projekt, davon {linked} hier, Sync an bei {on} | {total} Projekte, davon {linked} hier, Sync an bei {on}",
     "linkedHere": "Ein Projekt hier ist mit Asana verknüpft – es synchronisiert wieder, sobald du verbunden bist. | {n} Projekte hier sind mit Asana verknüpft – sie synchronisieren wieder, sobald du verbunden bist.",
     "loading": "Lade Projekte …",
     "linked": "Verbunden · letzter Sync {when}",
@@ -68,7 +68,7 @@
     "backupDone": "Backup gespeichert: {projects} Projekte mit {tasks} Aufgaben in „{name}“ (dein Download-Ordner).",
     "csvFields": "Feldwerte aus CSV …",
     "livePush": "Änderungen sofort senden",
-    "livePushHint": "Jede Änderung an einem verknüpften Projekt – abhaken, umbenennen, löschen, verschieben, ein umbenannter Abschnitt oder ein umbenanntes Projekt – geht einen Moment später nach Asana.",
+    "livePushHint": "Jede Änderung an einem Projekt mit eingeschaltetem Sync – abhaken, umbenennen, löschen, verschieben, ein umbenannter Abschnitt oder ein umbenanntes Projekt – geht einen Moment später nach Asana.",
     "livePushing": "Sende Änderungen an Asana …",
     "livePushFailed": "Die Änderung konnte nicht an Asana gesendet werden: {error}",
     "favorites": "Favoriten übernehmen",
@@ -142,8 +142,8 @@
       "liked": "Von mir gelikt"
     },
     "syncAll": "Alle synchronisieren",
-    "keepSyncing": "Nach dem Import weiter synchronisieren",
-    "syncAllHint": "Holt jedes Projekt dieses Workspaces her: Verknüpfte werden synchronisiert, die anderen jetzt gespiegelt. Projekte mit ausgeschaltetem Sync bleiben, wie sie sind.",
+    "keepSyncing": "Danach weiter synchronisieren",
+    "syncAllHint": "Holt jedes Projekt dieses Workspaces her: Verknüpfte werden synchronisiert, die anderen jetzt gespiegelt. Mit eingeschaltetem Schalter bleiben danach alle synchron. Projekte, deren Sync du ausgeschaltet hast, bleiben, wie sie sind.",
     "syncAllConfirm": "{linked} verknüpfte Projekte synchronisieren und {added} neue aus Asana spiegeln?",
     "syncAllProgress": "Synchronisiere {done} von {total}: {name}"
   },

@@ -1013,18 +1013,23 @@ export function rememberNames(ws: Workspace, links: Links, projectId: Id, all = 
   return changed;
 }
 
+/** The project syncs by itself. Off – or never switched on, as after a restored backup – nothing goes in or out by itself. */
+export const syncIsOn = (ws: Workspace, links: Links, projectId: Id): boolean =>
+  !!links.auto[projectId] && !ws.projects[projectId]?.source?.paused;
+
 /**
- * A linked task deleted here whose project has its sync off: the deletion waits until the sync is on again. The
- * project is found through the remembered section of the task (or of its top parent).
+ * A linked task deleted here whose project has its sync off: the deletion waits until the sync is on again, or the user
+ * syncs the project by hand (`manual`). The project is found through the remembered section of the task (or of its top
+ * parent).
  */
-export function heldByPause(ws: Workspace, links: Links, id: Id): boolean {
+export function heldByPause(ws: Workspace, links: Links, id: Id, manual?: Id): boolean {
   const idOf = invert(links.tasks);
   let snap = links.snapshots[id];
   for (let depth = 0; snap?.parent && depth < 20; depth++) {
     snap = links.snapshots[idOf[snap.parent] ?? ''];
   }
   const projectId = ws.sections[invert(links.sections)[snap?.section ?? ''] ?? '']?.projectId;
-  return !!(projectId && ws.projects[projectId]?.source?.paused);
+  return !!projectId && projectId !== manual && !syncIsOn(ws, links, projectId);
 }
 
 /**
