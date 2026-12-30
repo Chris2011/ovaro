@@ -74,9 +74,15 @@ export const issueSyncPlugin: Plugin = {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
     const sync = createSync(ctx);
+    const loaded = shallowRef(false);
+    // live projects sync as soon as the workspace opens: what they say about their sync is true from the start
     const stopWatch = watch(
       () => (ctx.workspace.get() as Workspace).id,
-      () => void sync.refresh(),
+      () =>
+        void sync.refresh().then(() => {
+          loaded.value = true;
+          return syncLive();
+        }),
       { immediate: true },
     );
 
@@ -123,6 +129,19 @@ export const issueSyncPlugin: Plugin = {
         const link = state.value.links.projects[project.id];
         return !!link && state.value.connections.some((c) => c.id === link.connectionId);
       },
+      sync: (project) => {
+        const link = state.value.links.projects[project.id];
+        const syncedAt = link?.syncedAt;
+        if (!loaded.value) {
+          return { state: 'unknown' };
+        }
+        if (!link || !state.value.connections.some((c) => c.id === link.connectionId)) {
+          return { state: 'disconnected', syncedAt };
+        }
+        const error = state.value.errors[project.id];
+        return !link.live ? { state: 'off', syncedAt } : error ? { state: 'failed', syncedAt, error } : { state: 'on', syncedAt };
+      },
+      turnOn: (project) => ctx.commands.execute('issue-sync.setLive', { projectId: project.id, live: true }),
     });
     ctx.ui.registerProjectMenuItem({ id: 'sync', label: 'issue-sync.commands.sync', icon: 'repeat', command: 'issue-sync.syncFromMenu' });
 

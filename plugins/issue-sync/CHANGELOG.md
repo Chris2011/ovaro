@@ -24,6 +24,8 @@ version, fixes and translations the patch version.
 - A conflict was settled by itself when another field of the same task went out.
 - A task whose issue was deleted on the service came back there as a new issue.
 - The tags of tasks from Bitbucket were removed by the sync (it has no labels).
+- A project says that its sync is off or does not get through, and offers to switch it on (Ovaro 0.9.1). The sync
+  starts as soon as Ovaro opens.
 - A label written in capitals on one side only was sent back and forth.
 - The page said "last sync never" until it was opened again.
 
